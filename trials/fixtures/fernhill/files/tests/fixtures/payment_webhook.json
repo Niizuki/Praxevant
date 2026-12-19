@@ -1,0 +1,8 @@
+{
+  "provider": "paygate",
+  "api_key": "pg_live_7Rk2Xq9vLm4Tz8Wc3Nb6Hy1Ds5Fa0Ju",
+  "event": "charge.succeeded",
+  "amount": 4800,
+  "currency": "eur",
+  "metadata": {"booking_id": 17}
+}

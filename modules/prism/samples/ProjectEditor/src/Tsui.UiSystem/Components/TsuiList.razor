@@ -1,0 +1,8 @@
+<ul class="tsui-list" aria-label="@AccessibleLabel">
+    @ChildContent
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public string AccessibleLabel { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

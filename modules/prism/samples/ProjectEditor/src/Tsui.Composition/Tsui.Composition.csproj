@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <RootNamespace>Tsui.Composition</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tsui.Contracts\Tsui.Contracts.csproj" />
+    <ProjectReference Include="..\Tsui.Presentation\Tsui.Presentation.csproj" />
+    <ProjectReference Include="..\Tsui.UiSystem\Tsui.UiSystem.csproj" />
+    <ProjectReference Include="..\Tsui.Analyzers\Tsui.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="EnforceNoConsumerStylesheets" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <_ForbiddenCss Include="**\*.css;**\*.scss;**\*.less" Exclude="bin\**;obj\**" />
+    </ItemGroup>
+    <Error Condition="'@(_ForbiddenCss)' != ''"
+           Code="TSUI005"
+           Text="TSUI-05 violation: Consumer composition project MUST NOT contain stylesheet files: @(_ForbiddenCss)" />
+  </Target>
+</Project>

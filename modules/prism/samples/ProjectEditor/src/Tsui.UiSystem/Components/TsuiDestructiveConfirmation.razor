@@ -1,0 +1,40 @@
+@if (IsOpen)
+{
+    <div class="tsui-dialog-backdrop" @onkeydown="HandleKeyDown">
+        <div class="tsui-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="@_titleId"
+             tabindex="-1">
+            <h2 id="@_titleId">@Title</h2>
+            <p>Delete <strong>@TargetName</strong>? This action cannot be undone.</p>
+            @if (HasUnsavedChanges)
+            {
+                <p>Your unsaved draft edits will be discarded if deletion succeeds.</p>
+            }
+            <div class="tsui-stack tsui-stack--horizontal">
+                <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Cancel")))"
+                            Intent="ActionIntent.Secondary"
+                            OnClick="@(() => OnOutcome.InvokeAsync(UiConfirmationResult.Dismissed))" />
+                <TsuiButton Content="@(new ButtonContent.IconWithLabel(IconRole.Delete, UiText.Create("Confirm delete")))"
+                            Intent="ActionIntent.Destructive"
+                            OnClick="@(() => OnOutcome.InvokeAsync(UiConfirmationResult.Confirmed))" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string Title { get; set; } = "Confirm deletion";
+    [Parameter] public string TargetName { get; set; } = string.Empty;
+    [Parameter] public bool HasUnsavedChanges { get; set; }
+    [Parameter] public EventCallback<UiConfirmationResult> OnOutcome { get; set; }
+
+    private readonly string _titleId = $"tsui-dlg-{Guid.NewGuid():N}";
+
+    private Task HandleKeyDown(KeyboardEventArgs args) =>
+        args.Key == "Escape"
+            ? OnOutcome.InvokeAsync(UiConfirmationResult.Dismissed)
+            : Task.CompletedTask;
+}

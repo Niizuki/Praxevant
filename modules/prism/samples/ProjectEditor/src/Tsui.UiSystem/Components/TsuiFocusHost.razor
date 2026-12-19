@@ -1,0 +1,65 @@
+@typeparam TTarget
+@inject IFocusDriver FocusDriver
+
+<CascadingValue Value="_registry" IsFixed="true">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter] public long? FocusSequence { get; set; }
+    [Parameter] public TTarget? FocusTarget { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly Dictionary<object, ElementReference> _anchors = new();
+    private readonly FocusRegistry _registry;
+    private long? _lastAppliedSequence;
+    private bool _pendingDeferredCheck;
+
+    public TsuiFocusHost()
+    {
+        _registry = new FocusRegistry(this);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await TryApplyPendingFocusAsync();
+    }
+
+    private async Task TryApplyPendingFocusAsync()
+    {
+        if (FocusSequence is not { } seq || seq == _lastAppliedSequence || FocusTarget is null)
+        {
+            return;
+        }
+
+        if (_anchors.TryGetValue(FocusTarget, out var element))
+        {
+            _lastAppliedSequence = seq;
+            _pendingDeferredCheck = false;
+            await FocusDriver.FocusElementAsync(element);
+        }
+    }
+
+    private sealed class FocusRegistry(TsuiFocusHost<TTarget> host) : ITsuiFocusRegistry
+    {
+        public void Register(object key, ElementReference element)
+        {
+            host._anchors[key] = element;
+
+            if (host.FocusSequence is { } seq
+                && seq != host._lastAppliedSequence
+                && EqualityComparer<object>.Default.Equals(host.FocusTarget, key)
+                && !host._pendingDeferredCheck)
+            {
+                host._pendingDeferredCheck = true;
+                _ = host.InvokeAsync(async () =>
+                {
+                    host._pendingDeferredCheck = false;
+                    await host.TryApplyPendingFocusAsync();
+                });
+            }
+        }
+
+        public void Unregister(object key) => host._anchors.Remove(key);
+    }
+}

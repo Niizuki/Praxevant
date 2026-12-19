@@ -1,0 +1,22 @@
+@using System.Globalization
+
+<div class="tsui-split" style="@GridStyle">
+    <div>@Primary</div>
+    <div>@Secondary</div>
+</div>
+
+@code {
+    [Parameter] public SplitFraction Ratio { get; set; } = SplitFraction.Default;
+    [Parameter] public RenderFragment? Primary { get; set; }
+    [Parameter] public RenderFragment? Secondary { get; set; }
+
+    private string GridStyle
+    {
+        get
+        {
+            var left = (Ratio.Value * 100.0).ToString("F1", CultureInfo.InvariantCulture);
+            var right = ((1.0 - Ratio.Value) * 100.0).ToString("F1", CultureInfo.InvariantCulture);
+            return $"grid-template-columns: {left}% {right}%;";
+        }
+    }
+}

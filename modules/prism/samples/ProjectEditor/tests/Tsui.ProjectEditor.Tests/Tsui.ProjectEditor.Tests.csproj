@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Tsui.ProjectEditor.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bunit" Version="2.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Tsui.Contracts\Tsui.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Tsui.Presentation\Tsui.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Tsui.UiSystem\Tsui.UiSystem.csproj" />
+    <ProjectReference Include="..\..\src\Tsui.Composition\Tsui.Composition.csproj" />
+    <ProjectReference Include="..\..\src\Tsui.Analyzers\Tsui.Analyzers.csproj" />
+    <ProjectReference Include="..\..\src\Tsui.App\Tsui.App.csproj" />
+  </ItemGroup>
+</Project>

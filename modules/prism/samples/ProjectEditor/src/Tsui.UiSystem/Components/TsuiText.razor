@@ -1,0 +1,13 @@
+<p class="@ToneClass">@Text</p>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public TextTone Tone { get; set; } = TextTone.Default;
+
+    private string ToneClass => Tone switch
+    {
+        TextTone.Muted => "tsui-text--muted",
+        TextTone.Danger => "tsui-text--danger",
+        _ => string.Empty
+    };
+}

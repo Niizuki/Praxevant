@@ -1,0 +1,62 @@
+@page "/"
+@page "/projects"
+@page "/projects/{ProjectId}"
+@implements IDisposable
+@inject ProjectEditorPresenter Presenter
+@inject BlazorNavigationAdapter NavigationAdapter
+@inject NavigationManager NavigationManager
+
+<NavigationLock ConfirmExternalNavigation="@Presenter.State.HasUnsavedChanges"
+                OnBeforeInternalNavigation="HandleBeforeInternalNavigation" />
+
+<ProjectEditorPage Presenter="Presenter" />
+
+@code {
+    [Parameter] public string? ProjectId { get; set; }
+
+    private string? _lastHandledUri;
+
+    protected override void OnInitialized() =>
+        NavigationManager.LocationChanged += HandleLocationChanged;
+
+    protected override void OnParametersSet() => SyncRouteIfChanged();
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        SyncRouteIfChanged();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void SyncRouteIfChanged()
+    {
+        if (string.Equals(_lastHandledUri, NavigationManager.Uri, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _lastHandledUri = NavigationManager.Uri;
+        Presenter.OpenRoute(NavigationAdapter.ParseCurrent());
+    }
+
+    private async Task HandleBeforeInternalNavigation(LocationChangingContext context)
+    {
+        if (!Presenter.State.HasUnsavedChanges)
+        {
+            return;
+        }
+
+        context.PreventNavigation();
+        var relative = "/" + NavigationManager.ToBaseRelativePath(context.TargetLocation);
+        if (NavigationAdapter.Parse(relative) is NavigationParseResult.Matched matched)
+        {
+            await Presenter.RequestNavigationAsync(matched.Route);
+        }
+        else
+        {
+            await Presenter.RequestNavigationAsync(new AppRoute.ProjectList());
+        }
+    }
+
+    public void Dispose() =>
+        NavigationManager.LocationChanged -= HandleLocationChanged;
+}

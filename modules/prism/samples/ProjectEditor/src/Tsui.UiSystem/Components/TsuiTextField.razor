@@ -1,0 +1,41 @@
+@implements IDisposable
+
+<div class="tsui-field">
+    <label for="@_inputId">@Label</label>
+    <input id="@_inputId"
+           @ref="_inputRef"
+           class="tsui-input"
+           value="@Value"
+           aria-invalid="@HasError"
+           aria-describedby="@(HasError ? _errorId : null)"
+           @oninput="HandleInput" />
+    @if (HasError)
+    {
+        <span id="@_errorId" class="tsui-field-error" role="alert">@ErrorMessage</span>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private ITsuiFocusRegistry? FocusRegistry { get; set; }
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public object? FocusKey { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private readonly string _inputId = $"tsui-field-{Guid.NewGuid():N}";
+    private readonly string _errorId = $"tsui-err-{Guid.NewGuid():N}";
+    private ElementReference _inputRef;
+    private readonly TsuiFocusAnchor _focusAnchor = new();
+
+    private bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+
+    protected override void OnAfterRender(bool firstRender) =>
+        _focusAnchor.Sync(FocusRegistry, FocusKey, _inputRef);
+
+    private Task HandleInput(ChangeEventArgs args) =>
+        ValueChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+
+    public void Dispose() => _focusAnchor.Clear(FocusRegistry);
+}

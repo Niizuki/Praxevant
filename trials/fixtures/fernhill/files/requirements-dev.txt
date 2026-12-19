@@ -1,0 +1,4 @@
+# Used by the old Docker image and by some laptops
+fastapi==0.110.0
+pytest==8.3.4
+httpx==0.28.1

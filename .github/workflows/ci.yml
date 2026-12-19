@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install the Markdown parser
+        run: python -m pip install -r tools/requirements.txt
+      - name: Check links and rule identifiers
+        run: |
+          python3 -W error tools/check_spec.py
+          python3 -W error tools/check_spec.py --self-test
+      - name: Check Invariant's reference scripts
+        run: |
+          python3 -W error modules/invariant/tools/list_instruction_reads.py --self-test
+          python3 -W error modules/invariant/tools/compare_installed.py --self-test
+      - name: Check Concord's reference script
+        run: python3 -W error modules/concord/tools/check_leftover_branch.py --self-test
+      - name: Check the trial scorer
+        run: python3 -W error trials/score.py --self-test
+
+  prism:
+    name: Prism sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and test
+        run: dotnet test modules/prism/samples/ProjectEditor/Tsui.ProjectEditor.sln

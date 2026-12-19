@@ -1,0 +1,33 @@
+@if (IsOpen)
+{
+    <div class="tsui-dialog-backdrop" @onkeydown="HandleKeyDown">
+        <div class="tsui-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="@_titleId"
+             tabindex="-1">
+            <h2 id="@_titleId">Unsaved changes</h2>
+            <p>You have unsaved edits. Leave this project and discard your draft?</p>
+            <div class="tsui-stack tsui-stack--horizontal">
+                <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Stay and keep editing")))"
+                            Intent="ActionIntent.Primary"
+                            OnClick="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Stay))" />
+                <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Discard changes")))"
+                            Intent="ActionIntent.Destructive"
+                            OnClick="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Discard))" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<UiUnsavedResult> OnOutcome { get; set; }
+
+    private readonly string _titleId = $"tsui-unsaved-{Guid.NewGuid():N}";
+
+    private Task HandleKeyDown(KeyboardEventArgs args) =>
+        args.Key == "Escape"
+            ? OnOutcome.InvokeAsync(UiUnsavedResult.Stay)
+            : Task.CompletedTask;
+}

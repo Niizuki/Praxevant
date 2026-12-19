@@ -1,0 +1,71 @@
+@implements IDisposable
+
+<button type="button"
+        @ref="_buttonRef"
+        class="tsui-btn @IntentClass"
+        disabled="@Disabled"
+        aria-label="@AriaLabel"
+        @onclick="OnClick">
+    @if (IconGlyph is not null)
+    {
+        <span aria-hidden="true">@IconGlyph</span>
+    }
+    @if (VisibleText is not null)
+    {
+        <span>@VisibleText</span>
+    }
+</button>
+
+@code {
+    [CascadingParameter] private ITsuiFocusRegistry? FocusRegistry { get; set; }
+    [Parameter, EditorRequired] public ButtonContent Content { get; set; } = default!;
+    [Parameter] public ActionIntent Intent { get; set; } = ActionIntent.Secondary;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public object? FocusKey { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private ElementReference _buttonRef;
+    private readonly TsuiFocusAnchor _focusAnchor = new();
+
+    protected override void OnAfterRender(bool firstRender) =>
+        _focusAnchor.Sync(FocusRegistry, FocusKey, _buttonRef);
+
+    public void Dispose() => _focusAnchor.Clear(FocusRegistry);
+
+    private string IntentClass => Intent switch
+    {
+        ActionIntent.Primary => "tsui-btn--primary",
+        ActionIntent.Destructive => "tsui-btn--destructive",
+        _ => "tsui-btn--secondary"
+    };
+
+    private string? AriaLabel => Content switch
+    {
+        ButtonContent.IconOnly iconOnly => iconOnly.AccessibleLabel.Value,
+        _ => null
+    };
+
+    private string? VisibleText => Content switch
+    {
+        ButtonContent.LabelOnly labelOnly => labelOnly.Text.Value,
+        ButtonContent.IconWithLabel iconWithLabel => iconWithLabel.Text.Value,
+        _ => null
+    };
+
+    private string? IconGlyph => Content switch
+    {
+        ButtonContent.IconWithLabel iconWithLabel => MapGlyph(iconWithLabel.Icon),
+        ButtonContent.IconOnly iconOnly => MapGlyph(iconOnly.Icon),
+        _ => null
+    };
+
+    private static string MapGlyph(IconRole role) => role switch
+    {
+        IconRole.Delete => "[Del]",
+        IconRole.Save => "[Save]",
+        IconRole.Back => "<-",
+        IconRole.Close => "X",
+        IconRole.Warning => "!",
+        _ => "*"
+    };
+}

@@ -1,0 +1,3 @@
+# Test-only dependencies of tools/check_spec.py. Adopting projects install nothing.
+# cmarkgfm binds cmark-gfm, the parser GitHub renders Markdown with.
+cmarkgfm==2025.10.22

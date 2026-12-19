@@ -1,0 +1,7 @@
+# Unified pillar layout and brand identifiers
+
+**Date** 2026-12-13 · **Status** Accepted
+
+Anvil and Prism entered Praxevant from standalone upstream repositories and retained standalone repository chrome (`adoption/`, nested `AGENTS.md`, `.gitignore`, `CHANGELOG.md`, `CONTRIBUTING.md`, `ROADMAP.md`, and separate checking scripts), making them look foreign beside the six native pillars. Praxevant enforces one uniform pillar shape in `tools/check_spec.py`: root `README.md` with its `identity/<pillar>.svg` mark, descriptive subtitle, and `adopt/README.md` link; `adopt/` (`README.md`, identical `general-checklist.md`, `checklist.md`); `instructions/` (task files and optional `reference/`); optional standard folders (`specification/`, `profiles/`, `examples/`, `samples/`, `templates/`, `tools/`, `evaluation/`, `docs/`); and no duplicate `adoption/` folders or nested repo chrome. Anvil's neutrality check moved into `tools/check_spec.py`, and its standalone checker retired cleanly.
+
+Formal three-letter acronyms (`VCA`, `TSUI`, `MEA`, `SDP`, `EKA`, `AEC`, `EI`, `SIA`, `PX`) were replaced in live prose by full names used as subtitles (`Verified Construction Architecture`, `Type-Safe UI Architecture`, and so on). Rule identifiers were renamed to consistent brand prefixes (`CORE-*` and `<PILLAR>-*`), mapped in [the identifier migration table](../id-migration.md), and `tools/check_spec.py` checks every pillar uniformly including Prism. Pre-`1.0` clean-break readability outweighs old-ID stability.

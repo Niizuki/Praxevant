@@ -1,0 +1,1 @@
+Adopt Praxevant in this project. I've cloned it to ../praxevant. Leave out Prism; we're replacing the UI next quarter. We don't treat warnings as errors and don't want to start. Skip Anvil's optional add-ons, and don't install the files about delegating to other agents or working while I'm away. Also drop the rule about documenting every change; we document at release time.

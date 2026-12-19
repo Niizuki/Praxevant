@@ -1,0 +1,18 @@
+<div class="tsui-stack @DirectionClass @GapClass">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public LayoutDirection Direction { get; set; } = LayoutDirection.Vertical;
+    [Parameter] public StackGap Gap { get; set; } = StackGap.Standard;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string DirectionClass => Direction == LayoutDirection.Horizontal ? "tsui-stack--horizontal" : string.Empty;
+
+    private string GapClass => Gap switch
+    {
+        StackGap.Tight => "tsui-stack--tight",
+        StackGap.Relaxed => "tsui-stack--relaxed",
+        _ => "tsui-stack--standard"
+    };
+}

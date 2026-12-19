@@ -1,0 +1,144 @@
+@implements IDisposable
+
+<TsuiFocusHost TTarget="ProjectFocusTarget"
+               FocusSequence="@Presenter.State.FocusRequest?.Sequence"
+               FocusTarget="@Presenter.State.FocusRequest?.Target">
+    <TsuiLayoutStack Gap="StackGap.Relaxed">
+        @if (Presenter.State.InvalidRouteLocation is not null)
+        {
+            <TsuiHeading Level="1" Text="Project link not found" />
+            <TsuiStatusBanner Severity="StatusSeverity.Warning"
+                              Message="@($"The destination '{Presenter.State.InvalidRouteLocation}' is invalid or no longer available.")">
+                <Actions>
+                    <TsuiButton Content="@(new ButtonContent.IconWithLabel(IconRole.Back, UiText.Create("Return to project list")))"
+                                Intent="ActionIntent.Primary"
+                                FocusKey="@(new ProjectFocusTarget.RecoveryAction())"
+                                OnClick="@(() => Presenter.RequestNavigationAsync(new AppRoute.ProjectList()))" />
+                </Actions>
+            </TsuiStatusBanner>
+        }
+        else
+        {
+            <TsuiSplitPane Ratio="SplitFraction.Default">
+                <Primary>
+                    <TsuiLayoutStack Gap="StackGap.Standard">
+                        <TsuiHeading Level="1"
+                                     Text="Projects"
+                                     FocusKey="@(new ProjectFocusTarget.ListHeader())" />
+                        <TsuiList AccessibleLabel="Projects">
+                            @foreach (var project in Presenter.State.Projects)
+                            {
+                                var detailRoute = new AppRoute.ProjectDetail(project.Id);
+                                <TsuiListItem Title="@project.Name.Value"
+                                              Subtitle="@($"Due {project.DueDate:yyyy-MM-dd} · rev {project.Revision}")"
+                                              IsSelected="@(Presenter.State.ActiveProjectId == project.Id)"
+                                              FocusKey="@(new ProjectFocusTarget.ListItem(project.Id))"
+                                              OnSelect="@(() => Presenter.RequestNavigationAsync(detailRoute))" />
+                            }
+                        </TsuiList>
+                    </TsuiLayoutStack>
+                </Primary>
+                <Secondary>
+                    <TsuiLayoutStack Gap="StackGap.Standard">
+                        @if (Presenter.State.ActiveProjectId is { })
+                        {
+                            <TsuiHeading Level="2" Text="Edit project" />
+
+                            <TsuiTextField Label="Project name"
+                                           Value="@Presenter.State.DraftName"
+                                           ErrorMessage="@Presenter.State.NameValidationError"
+                                           FocusKey="@(new ProjectFocusTarget.Field(ProjectFieldId.Name))"
+                                           ValueChanged="Presenter.UpdateDraftName" />
+
+                            <TsuiTextField Label="Due date (YYYY-MM-DD)"
+                                           Value="@Presenter.State.DraftDueDate"
+                                           ErrorMessage="@Presenter.State.DateValidationError"
+                                           FocusKey="@(new ProjectFocusTarget.Field(ProjectFieldId.DueDate))"
+                                           ValueChanged="Presenter.UpdateDraftDueDate" />
+
+                            @if (Presenter.State.SaveError is { } saveErr)
+                            {
+                                <TsuiStatusBanner Severity="StatusSeverity.Error"
+                                                  Message="@saveErr"
+                                                  DiagnosticCode="@Presenter.State.SaveDiagnosticReference?.Value" />
+                            }
+
+                            @if (Presenter.State.DeleteState is DeleteResolutionState.UnknownOutcome unknown)
+                            {
+                                <TsuiStatusBanner Severity="StatusSeverity.Warning"
+                                                  Message="Deletion timed out and completion is unknown. Check status before retrying."
+                                                  DiagnosticCode="@unknown.Reference?.Value">
+                                    <Actions>
+                                        <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Check delete status")))"
+                                                    Intent="ActionIntent.Primary"
+                                                    OnClick="@(() => Presenter.CheckDeleteStatusAsync())" />
+                                    </Actions>
+                                </TsuiStatusBanner>
+                            }
+                            else if (Presenter.State.DeleteState is DeleteResolutionState.Refused refused)
+                            {
+                                <TsuiStatusBanner Severity="StatusSeverity.Error"
+                                                  Message="@refused.Message" />
+                            }
+
+                            <TsuiLayoutStack Direction="LayoutDirection.Horizontal" Gap="StackGap.Standard">
+                                <TsuiButton Content="@(new ButtonContent.IconWithLabel(IconRole.Save, UiText.Create("Save")))"
+                                            Intent="ActionIntent.Primary"
+                                            Disabled="@Presenter.State.IsSaving"
+                                            OnClick="@(() => Presenter.SaveAsync())" />
+
+                                <TsuiButton Content="@(new ButtonContent.IconOnly(IconRole.Delete, UiText.Create("Delete project")))"
+                                            Intent="ActionIntent.Destructive"
+                                            Disabled="@IsDeleteBlocked"
+                                            OnClick="@Presenter.RequestDelete" />
+                            </TsuiLayoutStack>
+                        }
+                        else
+                        {
+                            <TsuiText Text="Select a project from the list to edit its details."
+                                      Tone="TextTone.Muted" />
+                        }
+                    </TsuiLayoutStack>
+                </Secondary>
+            </TsuiSplitPane>
+        }
+
+        <TsuiDestructiveConfirmation IsOpen="@(Presenter.State.DeleteState is DeleteResolutionState.PendingConfirmation)"
+                                     Title="Delete project?"
+                                     TargetName="@PendingDeleteName"
+                                     HasUnsavedChanges="@PendingDeleteHasUnsaved"
+                                     OnOutcome="HandleDeleteOutcome" />
+
+        <TsuiUnsavedChangesDialog IsOpen="@(Presenter.State.PendingNavigationTarget is not null)"
+                                  OnOutcome="HandleUnsavedOutcome" />
+    </TsuiLayoutStack>
+</TsuiFocusHost>
+
+@code {
+    [Parameter, EditorRequired] public ProjectEditorPresenter Presenter { get; set; } = default!;
+
+    private bool IsDeleteBlocked =>
+        Presenter.State.DeleteState is DeleteResolutionState.InProgress or DeleteResolutionState.UnknownOutcome;
+
+    private string PendingDeleteName =>
+        Presenter.State.DeleteState is DeleteResolutionState.PendingConfirmation p ? p.ProjectName : string.Empty;
+
+    private bool PendingDeleteHasUnsaved =>
+        Presenter.State.DeleteState is DeleteResolutionState.PendingConfirmation p && p.HasUnsavedChanges;
+
+    protected override void OnInitialized() => Presenter.StateChanged += OnPresenterStateChanged;
+
+    private void OnPresenterStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task HandleDeleteOutcome(UiConfirmationResult result) =>
+        Presenter.HandleDeleteConfirmationAsync(result == UiConfirmationResult.Confirmed
+            ? ConfirmationOutcome.Confirmed
+            : ConfirmationOutcome.Dismissed);
+
+    private Task HandleUnsavedOutcome(UiUnsavedResult result) =>
+        Presenter.HandleUnsavedChangesAsync(result == UiUnsavedResult.Discard
+            ? UnsavedChangesOutcome.Discard
+            : UnsavedChangesOutcome.Stay);
+
+    public void Dispose() => Presenter.StateChanged -= OnPresenterStateChanged;
+}

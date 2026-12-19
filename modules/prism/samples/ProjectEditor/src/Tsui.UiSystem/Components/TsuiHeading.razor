@@ -1,0 +1,25 @@
+@implements IDisposable
+
+@if (Level <= 1)
+{
+    <h1 @ref="_headingRef" class="tsui-heading" tabindex="@(FocusKey is not null ? "-1" : null)">@Text</h1>
+}
+else
+{
+    <h2 @ref="_headingRef" class="tsui-heading" tabindex="@(FocusKey is not null ? "-1" : null)">@Text</h2>
+}
+
+@code {
+    [CascadingParameter] private ITsuiFocusRegistry? FocusRegistry { get; set; }
+    [Parameter] public int Level { get; set; } = 1;
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public object? FocusKey { get; set; }
+
+    private ElementReference _headingRef;
+    private readonly TsuiFocusAnchor _focusAnchor = new();
+
+    protected override void OnAfterRender(bool firstRender) =>
+        _focusAnchor.Sync(FocusRegistry, FocusKey, _headingRef);
+
+    public void Dispose() => _focusAnchor.Clear(FocusRegistry);
+}

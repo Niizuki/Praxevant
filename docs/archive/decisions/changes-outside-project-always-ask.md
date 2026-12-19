@@ -1,0 +1,5 @@
+# Changes outside the project are asked for and explained
+
+**Date** 2026-12-12 · **Status** Superseded on 2026-12-12 by [Owner settings and authority](../../decisions/owner-settings-and-authority.md#changes-outside-the-project-and-fixing-defects-are-settings)
+
+In the [pre-release trials](../../audits/adoption-trials-2026-12-12.md), one session installed a test browser into the owner's profile so that the acceptance tests could run. Two others left those tests unrun and said so. All three wrote scratch folders beside the project. No rule covered it, because EXE-GEN-4 covers only destructive or externally consequential verification. The owner chose that such a change is asked for, whatever the settings, and recommended when the work needs it, with the reason always given (AEC-OUTSIDE). The owner can allow a kind of change in a standing rule. Scratch files go in the temporary folder. Later the same day, [changes outside the project became a setting](../../decisions/owner-settings-and-authority.md#changes-outside-the-project-and-fixing-defects-are-settings) whose default still asks.

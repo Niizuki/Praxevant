@@ -1,0 +1,27 @@
+<div class="tsui-banner @SeverityClass" role="@AriaRole">
+    <p>@Message</p>
+    @if (!string.IsNullOrWhiteSpace(DiagnosticCode))
+    {
+        <p class="tsui-text--muted">Support reference: <code>@DiagnosticCode</code></p>
+    }
+    @if (Actions is not null)
+    {
+        <div class="tsui-stack tsui-stack--horizontal">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Message { get; set; } = string.Empty;
+    [Parameter] public StatusSeverity Severity { get; set; } = StatusSeverity.Info;
+    [Parameter] public string? DiagnosticCode { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    private string SeverityClass => Severity switch
+    {
+        StatusSeverity.Warning => "tsui-banner--warning",
+        StatusSeverity.Error => "tsui-banner--error",
+        _ => "tsui-banner--info"
+    };
+
+    private string AriaRole => Severity == StatusSeverity.Error ? "alert" : "status";
+}

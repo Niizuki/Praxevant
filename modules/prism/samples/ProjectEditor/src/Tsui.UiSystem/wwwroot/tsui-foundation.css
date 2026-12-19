@@ -1,0 +1,147 @@
+:root {
+  --tsui-surface: #ffffff;
+  --tsui-surface-alt: #f5f7fa;
+  --tsui-border: #d0d7de;
+  --tsui-text: #1f2328;
+  --tsui-text-muted: #59636e;
+  --tsui-primary: #0969da;
+  --tsui-primary-text: #ffffff;
+  --tsui-danger: #cf222e;
+  --tsui-danger-text: #ffffff;
+  --tsui-warning-bg: #fff8c5;
+  --tsui-warning-border: #d4a72c;
+  --tsui-error-bg: #ffebe9;
+  --tsui-info-bg: #ddf4ff;
+  --tsui-focus-ring: 2px solid #0969da;
+  --tsui-space-1: 0.25rem;
+  --tsui-space-2: 0.5rem;
+  --tsui-space-3: 1rem;
+  --tsui-space-4: 1.5rem;
+  --tsui-radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tsui-surface: #0d1117;
+    --tsui-surface-alt: #161b22;
+    --tsui-border: #30363d;
+    --tsui-text: #e6edf3;
+    --tsui-text-muted: #8b949e;
+    --tsui-warning-bg: #3b2e00;
+    --tsui-error-bg: #490202;
+    --tsui-info-bg: #0c2d6b;
+  }
+}
+
+.tsui-app-shell {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--tsui-surface);
+  color: var(--tsui-text);
+  padding: var(--tsui-space-4);
+}
+
+.tsui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tsui-space-3);
+}
+
+.tsui-stack--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.tsui-stack--tight { gap: var(--tsui-space-1); }
+.tsui-stack--standard { gap: var(--tsui-space-3); }
+.tsui-stack--relaxed { gap: var(--tsui-space-4); }
+
+.tsui-split {
+  display: grid;
+  gap: var(--tsui-space-4);
+}
+
+@media (max-width: 720px) {
+  .tsui-split {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.tsui-btn {
+  padding: var(--tsui-space-2) var(--tsui-space-3);
+  border-radius: var(--tsui-radius);
+  border: 1px solid var(--tsui-border);
+  cursor: pointer;
+  font: inherit;
+}
+
+.tsui-btn:focus-visible,
+.tsui-input:focus-visible,
+.tsui-list-item:focus-visible,
+.tsui-heading:focus-visible {
+  outline: var(--tsui-focus-ring);
+  outline-offset: 2px;
+}
+
+.tsui-btn--primary { background: var(--tsui-primary); color: var(--tsui-primary-text); border-color: var(--tsui-primary); }
+.tsui-btn--secondary { background: var(--tsui-surface-alt); color: var(--tsui-text); }
+.tsui-btn--destructive { background: var(--tsui-danger); color: var(--tsui-danger-text); border-color: var(--tsui-danger); }
+.tsui-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.tsui-field { display: flex; flex-direction: column; gap: var(--tsui-space-1); }
+.tsui-input {
+  padding: var(--tsui-space-2);
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius);
+  background: var(--tsui-surface);
+  color: var(--tsui-text);
+  font: inherit;
+}
+.tsui-field-error { color: var(--tsui-danger); font-size: 0.875rem; }
+
+.tsui-banner {
+  padding: var(--tsui-space-3);
+  border-radius: var(--tsui-radius);
+  border: 1px solid var(--tsui-border);
+}
+.tsui-banner--info { background: var(--tsui-info-bg); }
+.tsui-banner--warning { background: var(--tsui-warning-bg); border-color: var(--tsui-warning-border); }
+.tsui-banner--error { background: var(--tsui-error-bg); border-color: var(--tsui-danger); }
+
+.tsui-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--tsui-space-2); }
+.tsui-list-item {
+  width: 100%;
+  text-align: left;
+  padding: var(--tsui-space-2) var(--tsui-space-3);
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius);
+  background: var(--tsui-surface-alt);
+  color: var(--tsui-text);
+  cursor: pointer;
+}
+
+.tsui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  padding: var(--tsui-space-3);
+}
+
+.tsui-dialog {
+  background: var(--tsui-surface);
+  color: var(--tsui-text);
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius);
+  padding: var(--tsui-space-4);
+  max-width: 28rem;
+  width: 100%;
+}
+
+.tsui-text--muted { color: var(--tsui-text-muted); }
+.tsui-text--danger { color: var(--tsui-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

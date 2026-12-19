@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Tsui.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tsui.Contracts\Tsui.Contracts.csproj" />
+    <ProjectReference Include="..\Tsui.Presentation\Tsui.Presentation.csproj" />
+    <ProjectReference Include="..\Tsui.UiSystem\Tsui.UiSystem.csproj" />
+    <ProjectReference Include="..\Tsui.Composition\Tsui.Composition.csproj" />
+  </ItemGroup>
+</Project>
