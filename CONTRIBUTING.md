@@ -2,7 +2,7 @@
 
 Praxevant improves from what happens when projects use it.
 
-- **Feedback from using Praxevant.** Open an issue as [Feedback to Praxevant](modules/invariant/feedback.md) describes: one situation per issue, as a problem or as something that worked. Issues here are public. Feedback is anonymous: leave out your project's name and code, secrets, personal data and the names of people, and describe the project generically.
+- **Feedback from using Praxevant.** Open an issue as [Feedback to Praxevant](modules/invariant/feedback.md) describes: one situation per issue, as a problem or as something that worked. Issues here are public. Leave out your project's name and code, secrets, personal data and the names of people, and describe the project generically. GitHub shows the account you post from, so feedback hides your project but not you.
 - **Plain defects**, such as a broken link, a missing file or a repeated line, may come as a pull request against `main`, titled and described as the [feedback format](modules/invariant/feedback.md#format) says. A change to what a rule requires starts as an issue.
 - **Security problems** go through private vulnerability reporting, as [the security policy](SECURITY.md) says, never as an issue.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.3 · 2026-12-22
+
+Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.3`. No installed file changes, so existing adopters only move their recorded revision, as the [identifier migration map](docs/id-migration.md#023) says. Composition verified with [`tools/check_spec.py`](tools/check_spec.py) and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.3.md).
+
+- **A front page for newcomers.** The [README](README.md) says what problem Praxevant solves, how to try it with one command and one sentence, and what an adoption leaves in a project, before it names the pillars.
+- **An update keeps what a project already decided.** The [update procedure](adoption/README.md#updating-an-existing-adoption) told the agent to install each new owner setting at its default. In two of the first nine updates to 0.2.2 that replaced a standing project rule that review findings are fixed, which the normative deltas said to keep; a fresh reviewer caught both. The step now says to search the project for such a rule first.
+- **The feedback question says who can be seen.** It called feedback anonymous, but a GitHub issue shows the account that posts it. The [question](modules/invariant/feedback.md#asking-the-owner) and [CONTRIBUTING](CONTRIBUTING.md) now say that the project is left out and the account name is visible. An owner who allowed feedback on the earlier wording may want to confirm or change the level.
+- **Source provenance.** [Upstream imports](docs/upstream.md) says that the two archived source repositories are private, so their links open only for the maintainer.
+
 ## 0.2.2 · 2026-12-22
 
 Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.2`. Praxevant is offered under CC0 1.0 or MIT. Existing adopters update as [the update procedure](adoption/README.md#updating-an-existing-adoption) says, with the per-file deltas in the [identifier migration map](docs/id-migration.md#022). Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [standard adoption trial round](docs/audits/adoption-trials-2026-12-22.md) of four sessions on both fixtures, which met every gate after one rerun on `Larkspur`.

@@ -8,7 +8,7 @@ The feedback question is one of the adoption’s few [questions for the owner](.
 
 | Question | Ask when | Without an answer |
 | --- | --- | --- |
-| May agents send anonymous feedback on Praxevant to Praxevant, and how much? Use the words of the [feedback guide](../feedback.md#asking-the-owner). | Every adoption, whichever pillars are adopted, unless the owner’s [own defaults](../../../adoption/owner-settings.md#your-own-defaults-for-every-project) name a level | Level none: nothing is sent. |
+| May agents send feedback on Praxevant, without naming the project, to Praxevant, and how much? Use the words of the [feedback guide](../feedback.md#asking-the-owner). | Every adoption, whichever pillars are adopted, unless the owner’s [own defaults](../../../adoption/owner-settings.md#your-own-defaults-for-every-project) name a level | Level none: nothing is sent. |
 | Is each feedback issue shown as a draft first, or posted at once? | Never asked | Shown first where the owner can answer before the work ends, and posted and reported otherwise. |
 | At the regular level, when is a sample of finished work reviewed? | Never asked | After the first three merged pull requests, then every ten, and at each stage or milestone the project closes. |
 

@@ -2,6 +2,7 @@
 
 | Date | Scope | Method | Disposition |
 | --- | --- | --- | --- |
+| 2026-12-22 | Adoption trials, minimal round, revisions `8c65a8b` and `e770c64` | One bare session on `Fernhill` and one stopped at its first question, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included | [All gates met; two wording gaps, on conflicting owner rules and on committing the adoption, follow the release](adoption-trials-0.2.3.md) |
 | 2026-12-22 | Adoption trials, standard round, revision `dd7db16` | Four sessions on `Fernhill` and `Larkspur` in a safe-mode harness, three bare and one opting out, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included | [All gates met after one rerun on `Larkspur`; one check missed twice is queued for Keystone's checklist](adoption-trials-2026-12-22.md) |
 | 2026-12-21 | Release 0.2.2 before publication, changes since `v0.2.1`, read at `55888f0` | One fresh reviewer and a second reading by the author; tool fixes pinned by self-test cases that failed first | [All findings fixed](release-review-0-2-2.md) |
 | 2026-12-21 | Eighth-round adopter feedback, issues #355 to #359 and #361 to #370, from four projects, read at `415cc53` | Each issue evaluated against the rules at `5f5ea06` | [All 15 dispositioned](adopter-feedback-2026-12-eighth-round.md) |

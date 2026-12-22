@@ -40,7 +40,7 @@ An owner allowed a sweep's deletions, and the agent's tool refused them (#208). 
 
 *Updated 2026-12-13.*
 
-Evaluating open feedback item [`#246`](https://github.com/Niizuki/Praxevant-dev/issues/246) moved `CONCORD-STEWARD` into [Concord’s Owner settings](../../modules/concord/README.md#foundational--authority-and-communication) and [owner settings](../../adoption/owner-settings.md) as a three-rung directive (`necessary only`, `targeted improvement` default, `proactive deep rework`), guiding how broadly agents exercise existing authority across code, specifications, workflows and comparable work products without weakening scope, architectural rulings, preservation or owner approvals.
+Evaluating open feedback item 246 moved `CONCORD-STEWARD` into [Concord’s Owner settings](../../modules/concord/README.md#foundational--authority-and-communication) and [owner settings](../../adoption/owner-settings.md) as a three-rung directive (`necessary only`, `targeted improvement` default, `proactive deep rework`), guiding how broadly agents exercise existing authority across code, specifications, workflows and comparable work products without weakening scope, architectural rulings, preservation or owner approvals.
 
 ## Candor as Concord’s 8th standing setting (#283)
 

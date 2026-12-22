@@ -10,6 +10,10 @@ The `Scope` column classifies each identifier:
 
 ## Normative deltas by instruction file
 
+### 0.2.3
+
+No installed file changes. Move the recorded revision to 0.2.3. An owner who allowed feedback was told that it is anonymous; it leaves out the project, but GitHub shows the account that posts it ([CORE-FEEDBACK](../modules/invariant/feedback.md#asking-the-owner)). Tell them in the update's report, and change the level if they ask.
+
 ### 0.2.2
 
 - **Manifest** `docs/adoption/praxevant.json` (optional): written once by `update_installed.py init`, as the [update procedure](../adoption/README.md#updating-an-existing-adoption) says. Check that its pillars and revisions match the adoption record.
