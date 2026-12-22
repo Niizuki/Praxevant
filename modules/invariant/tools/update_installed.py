@@ -39,6 +39,12 @@ Every command takes --root DIR, the project's repository root (default the
 current directory). Relative paths in the manifest and in --manifest, --output,
 --record, --main, --installed, --deviations and --copy are taken from it.
 
+A manifest may come with a project someone else wrote, so every path in it has to
+stay inside the project, with `..` and links followed. One that leads outside
+stops the run with exit code 2 before anything is written, and init refuses to
+record it. --manifest, --output and --record are the caller's own and may name
+a place elsewhere, but not reach one through a link inside the project.
+
 init writes a manifest for an existing adoption pinned at --revision, recorded
 as a tag when it is one and otherwise as its full commit, to --output or else
 --manifest: it detects the adopted pillars from the installed
@@ -832,6 +838,30 @@ def at_root(root: Path, path: str | Path) -> Path:
     return path if path.is_absolute() else root / path
 
 
+def leads_outside(root: Path, path: Path) -> bool:
+    """Whether a path ends up outside the project, with every `..` and link in it followed."""
+    try:
+        return not path.resolve().is_relative_to(root)
+    except (OSError, RuntimeError):  # a link that leads to itself
+        return True
+
+
+def in_project(root: Path, path: str | Path, what: str) -> Path:
+    """A path the manifest names. The manifest may have come with a cloned project, so it stays inside."""
+    full = at_root(root, path)
+    if leads_outside(root, full):
+        raise UpdateError(f"{what} {str(path)!r} leads outside the project {root}; nothing was written")
+    return full
+
+
+def as_given(root: Path, path: str | Path, what: str) -> Path:
+    """A path from the command line, which may be anywhere, but not outside through a link in the project."""
+    full = at_root(root, path)
+    if Path(os.path.normpath(full)).is_relative_to(root) and leads_outside(root, full):
+        raise UpdateError(f"{what} {str(path)!r} leads outside the project {root} through a link; nothing was written")
+    return full
+
+
 def load_manifest(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -930,8 +960,14 @@ def record_text(reports: list[Report], revisions: list[tuple[str, str, str]], ta
 
 def update(args: argparse.Namespace, root: Path, write: bool) -> int:
     repo = args.praxevant
-    manifest_path = at_root(root, args.manifest)
+    manifest_path = as_given(root, args.manifest, "--manifest")
     manifest = load_manifest(manifest_path)
+    # Every path is checked before anything is read through it or written.
+    installed = in_project(root, manifest["installed"], "the manifest's `installed`")
+    main_path = in_project(root, manifest["main"], "the manifest's `main`") if manifest.get("main") else None
+    dev_path = (in_project(root, manifest["deviations"], "the manifest's `deviations`")
+                if manifest.get("deviations") else None)
+    copy_paths = {name: in_project(root, name, "the manifest's `copies` entry") for name in manifest["copies"]}
     pins: dict[str, str] = dict(manifest["pillars"])
     if not args.to:
         raise UpdateError("--to is required")
@@ -943,22 +979,19 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
             raise UpdateError(f"not adopted in the manifest: {', '.join(unknown)}")
     else:
         scope = list(pins)
-    with_main = manifest.get("main") is not None and not args.no_main and (args.main_flag or not args.pillars)
+    with_main = main_path is not None and not args.no_main and (args.main_flag or not args.pillars)
     for rev in [pins[p] for p in pins] + [manifest["revision"]]:
         resolve(repo, rev)
     to_label = label_for(repo, args.to)
-    record = at_root(root, args.record) if write and getattr(args, "record", None) else None
+    record = as_given(root, args.record, "--record") if write and getattr(args, "record", None) else None
     if record is not None and record.exists() and not args.force:
         raise UpdateError(f"{record} exists; pass --force to overwrite it")
     deviations: list[tuple[str | None, str]] = []
-    if manifest.get("deviations"):
-        dev_path = at_root(root, manifest["deviations"])
-        if dev_path.exists():
-            try:
-                deviations = parse_deviations(dev_path.read_text(encoding="utf-8").splitlines())
-            except UnicodeDecodeError as error:
-                raise UpdateError(f"{dev_path} is not UTF-8 text ({error.reason})") from error
-    installed = at_root(root, manifest["installed"])
+    if dev_path is not None and dev_path.exists():
+        try:
+            deviations = parse_deviations(dev_path.read_text(encoding="utf-8").splitlines())
+        except UnicodeDecodeError as error:
+            raise UpdateError(f"{dev_path} is not UTF-8 text ({error.reason})") from error
     reports: list[Report] = []
 
     def display(path: Path) -> str:
@@ -1004,7 +1037,6 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
                                      " installed", f"line {unit.start + 1}: {unit.norm}"])
 
     if with_main:
-        main_path = at_root(root, manifest["main"])
         old = manifest["revision"]
         report = Report(f"{display(main_path)} (main file, {old} -> {args.to})", display(main_path))
         base_template, new_template = show(repo, old, TEMPLATE), show(repo, target, TEMPLATE)
@@ -1044,6 +1076,7 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
             rel = path.relative_to(installed).as_posix()
             if owners.get(rel) != [pillar]:
                 continue
+            in_project(root, path, "the installed file")
             new = show(repo, target, base_files[rel])
             if new is None:
                 continue
@@ -1057,7 +1090,7 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
         if (owner is None and not with_main) or (owner is not None and owner not in scope):
             continue
         old = pins[owner] if owner else manifest["revision"]
-        path = at_root(root, project_path)
+        path = copy_paths[project_path]
         report = Report(f"{display(path)} (copy of {upstream}, {old} -> {args.to})", display(path))
         base, new = show(repo, old, upstream), show(repo, target, upstream)
         mine = path.read_bytes() if path.exists() else None
@@ -1120,7 +1153,7 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
 
 
 def init(args: argparse.Namespace, root: Path) -> int:
-    out = at_root(root, args.output or args.manifest)
+    out = as_given(root, args.output or args.manifest, "--output" if args.output else "--manifest")
     if out.exists() and not args.force:
         raise UpdateError(f"{out} exists; pass --force to overwrite it")
     repo = args.praxevant
@@ -1135,7 +1168,10 @@ def init(args: argparse.Namespace, root: Path) -> int:
             by_rel.setdefault("/".join(parts[3:]), set()).add(parts[1])
         if len(parts) == 4 and parts[0] == "modules" and parts[2] == "tools" and name.endswith(".py"):
             tools.setdefault(parts[3], []).append(name)
-    installed = at_root(root, args.installed)
+    in_project(root, args.main_path, "--main")
+    if args.deviations:
+        in_project(root, args.deviations, "--deviations")
+    installed = in_project(root, args.installed, "--installed")
     if not installed.is_dir():
         raise UpdateError(f"the installed folder {installed} does not exist")
     pillars = sorted({p for path in installed.rglob("*.md")
@@ -1146,6 +1182,7 @@ def init(args: argparse.Namespace, root: Path) -> int:
         project_path, sep, upstream = given.partition("=")
         if not sep or not project_path or not upstream:
             raise UpdateError(f"--copy takes PROJECT_PATH=UPSTREAM_PATH, not {given!r}")
+        in_project(root, project_path, "--copy")
         copies[project_path] = upstream
     unsure: list[str] = []
     if not args.copy:
@@ -1156,7 +1193,8 @@ def init(args: argparse.Namespace, root: Path) -> int:
         if home.is_dir():
             found.update(home.iterdir())
         for path in sorted(found):
-            if not path.is_relative_to(root) or not path.is_file() or len(tools.get(path.name, [])) != 1:
+            if (not path.is_relative_to(root) or leads_outside(root, path) or not path.is_file()
+                    or len(tools.get(path.name, [])) != 1):
                 continue
             name, upstream = path.relative_to(root).as_posix(), tools[path.name][0]
             if path.parent == home or same_but_endings(path.read_bytes(), show(repo, rev, upstream) or b""):
@@ -1629,7 +1667,96 @@ def self_test() -> int:
                 "- Outside: anything goes (chosen 2026-01-01). [X-OUT]\n"
                 "- Pace: slow (inferred 2026-01-01). [X-PACE]\n")))
 
+
+        # A manifest may have come with a cloned project, so no path in it may lead out of the project. Each of
+        # these leads to files the update would change; `linked` cases do it through a link inside the project.
+        outward = {TEMPLATE: "# `<Project>`\n\nA primary rule.\n", "modules/p/instructions/f.md": "# X\n\nOld.\n",
+                   "modules/p/tools/h.py": "print(1)\n"}
+        outward_new = {TEMPLATE: "# `<Project>`\n\nA new rule.\n", "modules/p/instructions/f.md": "# X\n\nNew.\n",
+                       "modules/p/tools/h.py": "print(2)\n"}
+        out_files = {"main.md": "# Demo\n\nA primary rule.\n", "eng/f.md": "# X\n\nOld.\n", "h.py": "print(1)\n",
+                     "deviations.txt": "f.md:Old.\n"}
+
+        def link(place: Path, target: Path) -> None:
+            """A folder link; Windows lets every user make a junction, but not a symbolic link."""
+            place.parent.mkdir(parents=True, exist_ok=True)
+            if os.name == "nt":
+                subprocess.run(["cmd", "/c", "mklink", "/J", str(place), str(target)], check=True, capture_output=True)
+            else:
+                place.symlink_to(target, target_is_directory=True)
+
+        def leads_out(change):
+            def prepare(proj: Path) -> None:
+                for rel, text in out_files.items():
+                    write(proj.parent / "out" / rel, text)
+                manifest = json.loads((proj / "docs/adoption/praxevant.json").read_text(encoding="utf-8"))
+                manifest.update(change(proj, proj.parent / "out"))
+                write(proj / "docs/adoption/praxevant.json", json.dumps(manifest))
+                write(proj.parent / "manifest-before.json", json.dumps(manifest))
+            return prepare
+
+        def linked(place: str, change: dict):
+            def make(proj: Path, out: Path) -> dict:
+                link(proj / place, out)
+                return change
+            return make
+
+        def linked_part(proj: Path, out: Path) -> dict:
+            """Path.rglob enters a junction but not a symbolic folder link, so link the file itself there."""
+            if os.name == "nt":
+                link(proj / "docs/eng/sub", out / "eng")
+            else:
+                (proj / "docs/eng/sub").mkdir()
+                (proj / "docs/eng/sub/f.md").symlink_to(out / "eng/f.md")
+            return {}
+
+        def moved_adoption(proj: Path) -> None:
+            leads_out(lambda _proj, _out: {})(proj)
+            shutil.move(proj / "docs/adoption", proj.parent / "out/adoption")
+            link(proj / "docs/adoption", proj.parent / "out/adoption")
+
+        outside = {
+            "main": lambda proj, out: {"main": "../out/main.md"},
+            "main-absolute": lambda proj, out: {"main": str(out / "main.md")},
+            "installed": lambda proj, out: {"installed": "docs/../../out/eng"},
+            "installed-absolute": lambda proj, out: {"installed": str(out / "eng")},
+            "deviations": lambda proj, out: {"deviations": "../out/deviations.txt"},
+            "copies": lambda proj, out: {"copies": {"../out/h.py": "modules/p/tools/h.py"}},
+            "copies-absolute": lambda proj, out: {"copies": {str(out / "h.py"): "modules/p/tools/h.py"}},
+            "main-linked": linked("shared", {"main": "shared/main.md"}),
+            "installed-linked": linked("shared", {"installed": "shared/eng"}),
+            "installed-part-linked": linked_part,
+        }
+        for name, change in outside.items():
+            upstream_files = [outward, outward_new]
+            if name == "installed-part-linked":
+                upstream_files = [{**files, "modules/p/instructions/sub/f.md": files["modules/p/instructions/f.md"]}
+                                  for files in upstream_files]
+            scenario(f"outside-{name}", *upstream_files, mine("# X\n\nOld.\n"), prepare=leads_out(change))
+        scenario("outside-manifest-linked", outward, outward_new, mine("# X\n\nOld.\n"), prepare=moved_adoption)
+        scenario("outside-plan", outward, outward_new, mine("# X\n\nOld.\n"), command="plan",
+                 prepare=leads_out(outside["main"]))
+        scenario("inside-absolute", outward, outward_new, mine("# X\n\nOld.\n"), prepare=leads_out(
+            lambda proj, out: {"installed": str(proj / "docs/eng"), "main": "docs/../AGENTS.md"}))
+
+        init_outside = [pool.submit(run, spread, "init", "--manifest", "refused.json", "--revision", base,
+                            *(part for flag, value in {"--main": "AGENTS.md", "--installed": "docs/engineering",
+                                                       **bad}.items() for part in (flag, value)))
+                        for bad in ({"--main": "../project/AGENTS.md"}, {"--installed": "../project/docs/engineering"},
+                                    {"--deviations": "../project/docs/adoption/deviations.txt"},
+                                    {"--copy": "../elsewhere/helper.py=modules/one/tools/helper.py"})]
+
         pool.shutdown()
+
+        def kept_in(name: str) -> bool:
+            """The run was refused, and neither the project nor a file outside it changed."""
+            rc, output, proj, changed = cases[name].result()
+            out = proj.parent / "out"
+            same_pins = load(proj / "docs/adoption/praxevant.json") == load(proj.parent / "manifest-before.json")
+            return (rc == 2 and "outside the project" in output and not changed and same_pins
+                    and all(read(out / rel) == text for rel, text in out_files.items()))
+
+        inside_rc, _, inside_proj, _ = cases["inside-absolute"].result()
         moved_rc, moved_out, moved, _ = cases["moved"].result()
         sections_rc, _, sections, _ = cases["sections"].result()
         tail_rc, tail_out, tail, _ = cases["tail"].result()
@@ -1823,6 +1950,14 @@ def self_test() -> int:
             "new placeholder in a setting": "new placeholder <things> needs a value" in settings_out,
             "setting the template also changed": (settings_rc == 1
                                                   and "also changed by the project template" in settings_out),
+            **{f"path outside the project refused: {name[len('outside-'):]}": kept_in(name)
+               for name in cases if name.startswith("outside-")},
+            "absolute path inside the project": (inside_rc == 0 and got(inside_proj) == b"# X\n\nNew.\n"
+                                                 and "A new rule." in read(inside_proj / "AGENTS.md")),
+            "init refuses paths outside the project": (
+                all(rc == 2 and "outside the project" in output
+                    for rc, output in (done.result() for done in init_outside))
+                and not (spread / "refused.json").exists()),
             "plain words are not options": ("new setting: 3. Tempo · X-TEMPO" in settings_out
                                             and "new setting option" not in settings_out
                                             and "Scope by adoption set" not in settings_out),

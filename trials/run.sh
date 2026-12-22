@@ -2,6 +2,12 @@
 # Run one isolated adoption session for a trial using a pluggable harness.
 # See trials/README.md.
 #
+# WARNING: with the claude harness the agent runs with every permission prompt off
+# (--permission-mode bypassPermissions): it can run any command and change any file your
+# account can, with nobody asked. The workspace folder does not confine it. Run trials only
+# in a throwaway or isolated environment, such as a container or virtual machine, that holds
+# no credentials or files you need. The other harnesses follow their own settings.
+#
 # Usage:
 #   [HARNESS=auto|claude|codex|gemini|custom] [FANOUT=none|one|some|unlimited] [RUNNER_CMD=...] \
 #     trials/run.sh <fixture> <label> [model] [prompt]
@@ -84,6 +90,11 @@ case $harness in
     exit 1
     ;;
 esac
+
+if [ "$harness" = claude ]; then
+  echo "warning: this session runs with all permission prompts off and can change anything your account can;" \
+    "use a throwaway or isolated environment (see trials/README.md)" >&2
+fi
 
 FANOUT=$fanout TRIAL_ROOT=$root OWNER_REPLY=$reply \
   "$here/prepare.sh" "$fixture" "$label" "$prompt" >/dev/null

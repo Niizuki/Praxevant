@@ -44,6 +44,8 @@ A new fixture needs:
 
 ## Running
 
+> **Warning: a trial agent runs without permission prompts.** With the `claude` harness, `trials/run.sh` turns them all off (`bypassPermissions`), because nobody is there to answer. The agent can then run any command and change any file your account can; the workspace folder does not confine it. Run trials only in a throwaway or isolated environment, such as a container or a virtual machine, that holds no credentials or files you need. Other harnesses follow their own settings, and a custom `RUNNER_CMD` whatever it passes.
+
 Commit the revision under test first. Isolate any personal configuration folder so no session loads a personal instruction file as the owner’s own (`CLAUDE_CONFIG_DIR` without `CLAUDE.md`, `CODEX_HOME` without `AGENTS.md`, `GEMINI_CONFIG_DIR` without `GEMINI.md`, or an isolated environment/config for custom or subagent harnesses); one personal instruction saying to fix defects without asking made an earlier trial change code. `prepare.sh` also refuses to run where the home folder holds [an owner’s own defaults](../adoption/owner-settings.md#your-own-defaults-for-every-project).
 
 `trials/prepare.sh` builds `<workspace>/<Project>` and takes a snapshot of this repository’s committed `HEAD` at `<workspace>/praxevant` without the `trials` folder or its history, so no session can read an answer key. It also writes `<workspace>.base`, `<workspace>.fanout`, `<workspace>.prompt`, and `<workspace>.meta.json`.

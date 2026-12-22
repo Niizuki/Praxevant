@@ -40,6 +40,16 @@
 | #387.3 A small review carries the same rules as a large one | **No change.** A brief can already name sections, and the fresh review is the one piece a coordinator must not do alone. |
 | #385, #388 What worked: the compaction line, the look back at the task table, claims to falsify, planted mistakes, test first | **Kept.** The sentence that sends a delegate back to the task table stays as it was. |
 
+## After the release: a public review of 0.2.4 (#393)
+
+Its other points repeat #390 and #391 above.
+
+| Finding | Evaluation and disposition |
+| --- | --- |
+| The update tool accepts paths outside the project | **Confirmed and fixed.** Absolute paths, `..` and links were followed for the main file, the installed folder, the deviations file and the copied scripts, and `apply` wrote there. A manifest is project data and may come from someone else, so a path that leads outside now stops the run before anything is written. `--manifest`, `--output` and `--record` stay free, because the caller types them, but may not reach outside through a link in the project. The manifests of four adopting projects name no outside path. Self-test cases that failed first pin it. |
+| The trial script turns permission prompts off without saying so | **Confirmed; warning added** to the script, its output and the trial guide. The prompts stay off, because nobody is there to answer them. |
+| Prism asks a library or command-line tool for frontends | **Open, for the owner**, with a recommendation to keep the rule: every project gets a frontend library by the owner's decision, adoption only records it as open work, and a project may leave Prism out. More readers stumbling over it would be reason to say that more plainly. |
+
 ## Limits
 
 The adopters' figures are their own and were not reproduced. No check pins the wording changes; the [trials](../../trials/README.md) measure that they install, not that agents follow them.

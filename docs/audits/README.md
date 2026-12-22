@@ -2,6 +2,8 @@
 
 | Date | Scope | Method | Disposition |
 | --- | --- | --- | --- |
+| 2026-12-22 | Adoption trials, minimal round, revision `4f0178c` | One bare session on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included; the update tool's dry run in four adopting projects | [All gates met](adoption-trials-0.2.6.md) |
+| 2026-12-22 | A public reader's review of 0.2.4, issue #393 | Each new point checked in the code; the tool fix pinned by self-test cases that failed first | [Two defects fixed; one question for the owner](adopter-feedback-2026-12-tenth-round.md#after-the-release-a-public-review-of-024-393) |
 | 2026-12-22 | Adoption trials, minimal round with an opt-out session, revision `44a07e7` | Two sessions on `Fernhill`, one bare and one opting out, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included; the install-and-update skill tried in three short sessions | [All gates met; the closing checklist now asks for the three zones](adoption-trials-0.2.5.md) |
 | 2026-12-22 | Tenth-round feedback, issues #384, #385, #387, #388, #390 and #391, from two projects and a reader of the public release | Each finding evaluated against the rules at `0e2adf0`; the tool fix pinned by a self-test case that failed first | [All dispositioned; two contradictions and four gaps closed](adopter-feedback-2026-12-tenth-round.md) |
 | 2026-12-22 | Adoption trials, minimal round, revision `9d9150d` | One bare session on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included | [All gates met; the fidelity gate now excepts a rule an owner's rule displaces](adoption-trials-0.2.4.md) |

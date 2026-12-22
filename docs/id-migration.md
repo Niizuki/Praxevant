@@ -10,6 +10,11 @@ The `Scope` column classifies each identifier:
 
 ## Normative deltas by instruction file
 
+### 0.2.6
+
+- No rule, installed file or owner setting changes. A project at 0.2.5 needs only its recorded revision moved.
+- **Tool:** run updates with [`update_installed.py`](../modules/invariant/tools/update_installed.py) from this release or later, and replace a copy the project keeps. It refuses a manifest whose paths lead outside the project; where yours does so on purpose, move that file into the project or update it by hand.
+
 ### 0.2.5
 
 - **Main file, the three zones** ([CONCORD-BOUNDS](../modules/concord/README.md#scope-boundaries-and-tool-permissions)): the reserved list under `## Owner` now stands between *On your own* and *Never*. Add both, and the *Rules* line in the reserved list. Its *Git & public* line no longer covers shared branches, which are in *Never*. Where a rule or grant of the owner's conflicts with a *never* line, it stays in force until they decide: write beside that line *open: the owner’s rule of `<date>` stands until they decide*, and put the question to them with a recommendation (`CORE-AUTHORITY`). List the three zones in plain words in the update's report.

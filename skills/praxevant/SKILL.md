@@ -12,7 +12,7 @@ This skill gets the source and opens the right guide. The guides hold every step
 
 - Use the copy the user names, or one at `../praxevant`. Fetch its branches and tags, and leave its checked-out files as they are unless the user agrees.
 - Without one, clone `https://github.com/Niizuki/Praxevant.git` into the system's temporary folder, with its full history, because an update compares two revisions. Use no other address unless the user gives it.
-- Work from the newest release tag, such as `v0.2.5`, unless the user names another revision; a copy without tags is used as it is. In the user's own copy, read it through a separate worktree in the temporary folder if something else is checked out.
+- Work from the newest release tag, such as `v0.2.6`, unless the user names another revision; a copy without tags is used as it is. In the user's own copy, read it through a separate worktree in the temporary folder if something else is checked out.
 
 ## 2. Choose the guide
 

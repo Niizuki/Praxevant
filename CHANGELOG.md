@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6 · 2026-12-22
+
+Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.6`; only Invariant changed, in its update tool. No rule and no installed file changes, so a project at 0.2.5 has nothing to carry over; use the 0.2.6 tool for the next update ([identifier migration map](docs/id-migration.md#026)). Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.6.md). The dispositions are in the [tenth-round register](docs/audits/adopter-feedback-2026-12-tenth-round.md#after-the-release-a-public-review-of-024-393).
+
+- **The update tool stays inside the project.** [`update_installed.py`](modules/invariant/tools/update_installed.py) followed any path its manifest named, so a manifest that came with a project someone else wrote could make an update change files elsewhere on the computer. It now stops before writing anything when a path in the manifest, or a link on the way, leads outside the project, and `init` refuses to record such a path (#393).
+- **A warning before trials.** [`trials/run.sh`](trials/run.sh) runs the `claude` harness with every permission prompt off and did not say so. The script and the [trial guide](trials/README.md#running) now do, and ask for a throwaway or isolated environment (#393).
+
 ## 0.2.5 · 2026-12-22
 
 Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.5`; Concord, Compass, Invariant, Anvil and Folio changed. The main file and eight installed files change, and one rule is new; the [identifier migration map](docs/id-migration.md#025) lists what to carry over. Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.5.md). The dispositions are in the [tenth-round register](docs/audits/adopter-feedback-2026-12-tenth-round.md).

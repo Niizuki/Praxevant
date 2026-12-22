@@ -132,7 +132,7 @@ Two lightweight isolation options (never mutate the active working tree as a fal
 
 ## 4. Concise completion report ("what good looks like")
 
-> **Scope:** Implemented `PromoCodeValidator.Validate` (`subtotal >= 100m`, `expiresAtUtc > utcNow`) under Anvil at Praxevant `0.2.5` (`software-engineering` profile).
+> **Scope:** Implemented `PromoCodeValidator.Validate` (`subtotal >= 100m`, `expiresAtUtc > utcNow`) under Anvil at Praxevant `0.2.6` (`software-engineering` profile).
 >
 > **Observed positive checks:**
 > - Baseline: `dotnet test` — 18 passed, 0 failed.

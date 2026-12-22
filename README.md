@@ -82,7 +82,7 @@ How agents work, in any repository.
 | --- | --- | --- |
 | [Concord](modules/concord/README.md) | Working with you, Git, delegation and reviews | 0.2.5 |
 | [Compass](modules/compass/README.md) | Planning larger work in stages, and audits | 0.2.5 |
-| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read | 0.2.5 |
+| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read | 0.2.6 |
 
 ### Software engineering
 
@@ -98,7 +98,7 @@ What agents build.
 
 ## Where it stands
 
-This is version **0.2.5**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
+This is version **0.2.6**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
 
 Tried it? [Tell us what helped and what got in the way](CONTRIBUTING.md).
 
