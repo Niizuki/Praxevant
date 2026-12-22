@@ -16,6 +16,14 @@ Praxevant writes those answers into the project itself, as plain Markdown the ag
 - **Ask before anything paid,** and keep secrets out of code and logs.
 - **Write in plain words.** You shouldn't need to be an engineer to follow a report or make a decision.
 
+Think of it as **a skill that lives in your repository**. A skill usually sits with the agent, which loads it when a task calls for it. Praxevant is written into the project itself:
+
+- **Always on.** It applies from the start of every session, and nobody has to call it.
+- **Fitted to your project.** It holds your own settings and keeps the rules you already had.
+- **Kept with your code.** Everyone who clones the project gets the same rules, and a change to them shows in Git like any other.
+
+Like a skill, it keeps the details in separate guides, which the agent opens only when its task needs them.
+
 ## Try it
 
 In your project's folder, get a copy of Praxevant beside it:
