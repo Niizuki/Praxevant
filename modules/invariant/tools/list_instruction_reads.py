@@ -12,7 +12,7 @@ started in, or the project above it that holds the instruction files (found on
 the machine running this script, not past the repository's root), such as
 another repository's AGENTS.md, is not counted, unless it is
 under a folder given with --root, such as a worktree a delegate made in the
-temporary folder. A full path must name the instruction file itself in one of
+temporary folder; a last line starting with # says which calls were left out for it. A full path must name the instruction file itself in one of
 those folders, so a file of the same name deeper in the tree does not count.
 
 A command can read a file in ways no parser follows, such as through a variable,
@@ -36,7 +36,10 @@ showed it. Opening the file the harness saved such a result to counts as reading
 what it shows. A read is part when it takes a range or a line limit, or when its own output
 is piped into a filter such as a search, a count or a line limit, unless the
 call's result shows every line of the file that no other instruction file holds;
-a file read whole anywhere in a command was read whole. A loop over file names
+a file read whole anywhere in a command was read whole. Where the results of
+several part reads together show every such line, the read that completes the
+file is whole and the earlier ones stay part. A context compaction between them
+drops what was read before it. A loop over file names
 reads them only when its body runs a reader. Commands are split outside quoted
 strings on one line, after joining continued lines (a backslash in Bash, a
 backtick in PowerShell). A change of folder counts up to the next shell
@@ -231,7 +234,10 @@ def without_output(segment: str) -> tuple[str, bool]:
 
 
 def shell_reads(command: str, instructions: list[str], roots: list[str],
-                tool: str = "Bash") -> Iterator[tuple[str, bool]]:
+                tool: str = "Bash", outside: list[str] | None = None) -> Iterator[tuple[str, bool]]:
+    """Instruction files a command reads, and whether only in part. outside collects the paths it reads
+    that are named like one but lie in a folder outside the roots; a relative path after a change to
+    such a folder counts as outside even where it leads back in."""
     # After brace expansion a comma separates a list, as in PowerShell's `Get-Content a.md, b.md`.
     pieces, after = pieces_of(command, tool)
     segments, hidden = zip(*(without_output(piece) for piece in pieces))
@@ -248,7 +254,7 @@ def shell_reads(command: str, instructions: list[str], roots: list[str],
         change = CHANGE_FOLDER.match(segments[index].strip())
         if change:
             elsewhere = not inside_folder(change.group(1), roots)
-        if not words or elsewhere:
+        if not words:
             continue
         if hidden[index] or (verb == "sed" and any(IN_PLACE.fullmatch(w) for w in words[1:])):
             continue
@@ -266,6 +272,11 @@ def shell_reads(command: str, instructions: list[str], roots: list[str],
         else:
             continue
         for word in names:
+            if outside is not None and matches(word, instructions) and (
+                    not inside(word, roots) if absolute(word) else elsewhere):
+                outside.append(word)
+            if elsewhere:
+                continue
             for name in named(word, instructions, roots):
                 # A file read whole anywhere in the command was read whole.
                 found[name] = found.get(name, True) and partial
@@ -293,12 +304,14 @@ def split_command(command: str) -> tuple[list[str], list[str]]:
 
 def claude_code_events(lines: Iterable[str]) -> Iterator[tuple]:
     """Claude Code, in order: ("use", tool, input, folder, id) for each tool call and
-    ("result", id, text) for each tool result."""
+    ("result", id, text) for each tool result, and ("compacted",) where the harness dropped the earlier context."""
     for line in lines:
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if record.get("type") == "system" and record.get("subtype") == "compact_boundary":
+            yield ("compacted",)
         message = record.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         for block in content if isinstance(content, list) else ():
@@ -402,6 +415,8 @@ def codex_events(lines: Iterable[str]) -> Iterator[tuple]:
             continue
         if not isinstance(record, dict):
             continue
+        if record.get("type") == "compacted":
+            yield ("compacted",)
         payload = record.get("payload") if isinstance(record.get("payload"), dict) else record
         if start is None and isinstance(payload.get("cwd"), str):
             start = payload["cwd"]
@@ -524,9 +539,8 @@ def distinctive_lines(
     return unique, counts
 
 
-def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator[tuple[str, bool, bool]]:
-    """Instruction files the tool result shows a run of lines from, whether only part, and
-    whether every one of the file's distinctive lines."""
+def longest_runs(text: str, unique: dict[str, str]) -> dict[str, set[str]]:
+    """The longest run of each instruction file's distinctive lines in a tool result."""
     best: dict[str, set[str]] = {}
     run_name, run = None, set()
     for raw in text.splitlines():
@@ -542,7 +556,13 @@ def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator
             run.add(line)
     if run_name and len(run) > len(best.get(run_name, ())):
         best[run_name] = run
-    for name, lines in best.items():
+    return best
+
+
+def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator[tuple[str, bool, bool]]:
+    """Instruction files the tool result shows a run of lines from, whether only part, and
+    whether every one of the file's distinctive lines."""
+    for name, lines in longest_runs(text, unique).items():
         if len(lines) >= MIN_RUN:
             total = counts.get(name, 0)
             yield name, (len(lines) < total * WHOLE) if total else True, bool(total) and len(lines) >= total
@@ -555,13 +575,15 @@ def reads(
     other_roots: Iterable[str] = (),
     harness: str = "claude-code",
     history: dict[str, list[str]] | None = None,
+    outside: list[int] | None = None,
 ) -> Iterator[tuple[int, str, str, bool, str]]:
     """Reads as (call number, tool, file, partial, how): how is "command" when the tool
     call names the file, "cut" when it does but the harness cut the result short of the whole
     file, and "shown" when only its result shows the file's text. Paths
     count when they are inside the folder the session started in, the project above it
     that holds the instruction files, or other_roots,
-    such as worktrees its agents made in the temporary folder."""
+    such as worktrees its agents made in the temporary folder. outside collects the numbers of
+    the calls that read a file of such a name in a folder outside those."""
     unique, counts = distinctive_lines(texts or {}, history=history)
     roots = [normalized(root) for root in other_roots]
     started = False
@@ -575,8 +597,13 @@ def reads(
     whole: dict[object, dict[str, int]] = {}
     # Files the harness saved a long result to; opening one shows what the result left out.
     saved: set[str] = set()
+    # Lines that part reads have shown of each file since it was last whole or the context was compacted.
+    gathered: dict[str, set[str]] = {}
     number = 0
     for event in tool_events(lines, harness=harness):
+        if event[0] == "compacted":
+            gathered.clear()
+            continue
         if event[0] == "result":
             _, call_id, text = event
             if call_id not in calls:
@@ -595,6 +622,13 @@ def reads(
                 continue
             held = part.pop(call_id, {})
             diff = DIFF.search(text)
+            if held and not diff:
+                runs = longest_runs(text, unique)
+                for name, index in held.items():
+                    gathered.setdefault(name, set()).update(runs.get(name, ()))
+                    if counts.get(name) and len(gathered[name]) >= counts[name]:
+                        found[index] = (at, tool, name, False, "command")
+                        del gathered[name]
             for name, partial, complete in shown(text, unique, counts):
                 if name in held and complete:
                     found[held[name]] = (at, tool, name, False, "command")
@@ -616,21 +650,30 @@ def reads(
                 if normalized(path) in saved:
                     continue  # The rest of a cut result: what it shows counts.
                 seen.update(instructions)  # Another checkout's files can look the same.
+                if outside is not None and matches(path, instructions):
+                    outside.append(number)
                 continue
             partial = "offset" in given or "limit" in given
             for name in named(path, instructions, roots):
                 seen.add(name)
+                if not partial:
+                    gathered.pop(name, None)
                 (part if partial else whole).setdefault(call_id, {})[name] = len(found)
                 found.append((number, tool, name, partial, "command"))
         elif tool in SHELL_TOOLS and isinstance(given.get("command"), str):
             changes = [CHANGE_FOLDER.match(piece.strip()) for piece in pieces_of(given["command"], tool)[0]]
             if not all(inside_folder(change.group(1), roots) for change in changes if change):
                 foreign.add(call_id)
-            for name, partial in shell_reads(given["command"], instructions, roots, tool):
+            left_out: list[str] = []
+            for name, partial in shell_reads(given["command"], instructions, roots, tool, left_out):
                 if name not in seen:
                     seen.add(name)
+                    if not partial:
+                        gathered.pop(name, None)
                     (part if partial else whole).setdefault(call_id, {})[name] = len(found)
                     found.append((number, tool, name, partial, "command"))
+            if left_out and outside is not None:
+                outside.append(number)
     yield from found
 
 
@@ -765,7 +808,26 @@ def self_test() -> int:
                    (12, "Bash", "docs/engineering/testing.md", False, "command"),
                    (15, "Bash", "docs/engineering/planning.md", False, "command")]
     got_worktree = list(reads(worktree, instructions, texts, ["C:\\Temp\\wt-review", "C:\\Temp\\wt review"]))
+    # Without the worktree's folder its reads are left out, and named so that a short list is not taken for the whole.
+    left_out: list[int] = []
+    got_without = [read[0] for read in reads(worktree, instructions, texts, outside=left_out)]
+    given_roots: list[int] = []
+    list(reads(worktree, instructions, texts, ["C:\\Temp\\wt-review", "C:\\Temp\\wt review"], outside=given_roots))
+    # Judged path by path: beside a read that counts, and not for a project file read after a visit elsewhere.
+    mixed: list[int] = []
+    list(reads([
+        call("Bash", command="cat AGENTS.md C:/elsewhere/AGENTS.md"),
+        call("Bash", command="cd /c/elsewhere && ls; cat C:/work/game/modules/anvil/AGENTS.md"),
+        call("Bash", command="cd /c/elsewhere && grep -n rule AGENTS.md"),
+    ], instructions, texts, outside=mixed))
+    if mixed != [1]:
+        print(f"self-test failed: left-out reads beside others: {mixed}", file=sys.stderr)
+        return 1
     TEMP = None
+    if (got_without, left_out, given_roots) != ([7], [1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15], [4, 5, 10, 13, 14]):
+        print(f"self-test failed: reads left out as outside the roots: {got_without}, {left_out}, {given_roots}",
+              file=sys.stderr)
+        return 1
     if got_worktree != in_worktree:
         print(f"self-test failed: reads in a worktree given as a root: {got_worktree}", file=sys.stderr)
         return 1
@@ -780,6 +842,21 @@ def self_test() -> int:
     def piped_result(number: int, text: str) -> str:
         return json.dumps({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": f"pipe{number}", "content": text}]}})
+
+    def read_range(number: int, path: str, offset: int | None = None, limit: int | None = None) -> str:
+        lines_read = {"offset": offset, "limit": limit} if offset else {}
+        return json.dumps({"type": "assistant", "cwd": "C:\\work\\game", "message": {"content": [
+            {"type": "tool_use", "id": f"pipe{number}", "name": "Read",
+             "input": {"file_path": f"C:\\work\\game\\{path}", **lines_read}}]}})
+
+    def codex_call(number: int, command: str) -> str:
+        return json.dumps({"type": "response_item", "payload": {
+            "type": "function_call", "name": "shell", "call_id": f"part{number}",
+            "arguments": json.dumps({"command": ["bash", "-lc", command]})}})
+
+    def codex_result(number: int, text: str) -> str:
+        return json.dumps({"type": "response_item", "payload": {
+            "type": "function_call_output", "call_id": f"part{number}", "output": text}})
 
     pipes = [
         piped(1, "cat docs/engineering/planning.md | head -80"),
@@ -1099,6 +1176,92 @@ def self_test() -> int:
         print(f"self-test failed: detecting the harness: got {detected}", file=sys.stderr)
         return 1
 
+    # A file read whole over several calls: the call that shows its last missing line completes it. A
+    # compaction drops what was read before it, and a part without a result proves nothing.
+    def compaction() -> str:
+        return json.dumps({"type": "system", "subtype": "compact_boundary", "content": "Conversation compacted"})
+
+    parted = [
+        piped(1, "sed -n '1,7p' docs/engineering/closing-work.md"),
+        piped_result(1, "\n".join(closing[:7])),
+        piped(2, "cat docs/engineering/testing.md"),
+        piped(3, "sed -n '8,$p' docs/engineering/closing-work.md"),
+        piped_result(3, "\n".join(closing[7:])),
+        # Once complete, a later part starts anew.
+        piped(4, "head -12 docs/engineering/closing-work.md"),
+        piped_result(4, "\n".join(closing[:12])),
+        compaction(),
+        piped(5, "tail -2 docs/engineering/closing-work.md"),
+        piped_result(5, "\n".join(closing[-2:])),
+        # The last part may be shorter than what alone would name a file.
+        piped(6, "head -12 docs/engineering/closing-work.md"),
+        piped_result(6, "\n".join(closing[:12])),
+        # A whole read between two parts leaves nothing for the second to complete.
+        compaction(),
+        piped(13, "sed -n '1,7p' docs/engineering/closing-work.md"),
+        piped_result(13, "\n".join(closing[:7])),
+        piped(14, "cat docs/engineering/closing-work.md"),
+        piped(15, "sed -n '8,$p' docs/engineering/closing-work.md"),
+        piped_result(15, "\n".join(closing[7:])),
+        # A gap of one line leaves both parts; so do parts whose result is missing.
+        compaction(),
+        piped(7, "sed -n '1,7p' docs/engineering/closing-work.md"),
+        piped_result(7, "\n".join(closing[:7])),
+        piped(8, "sed -n '9,$p' docs/engineering/closing-work.md"),
+        piped_result(8, "\n".join(closing[8:])),
+        compaction(),
+        piped(9, "sed -n '1,7p' docs/engineering/closing-work.md"),
+        piped(10, "sed -n '8,$p' docs/engineering/closing-work.md"),
+        piped_result(10, "\n".join(closing[7:])),
+        # The Read tool with a range counts the same way, with its line numbers.
+        compaction(),
+        read_range(11, "docs/engineering/closing-work.md", 1, 7),
+        piped_result(11, "\n".join(f"{n}\t{line}" for n, line in enumerate(closing[:7], 1))),
+        read_range(12, "docs/engineering/closing-work.md", 8, 20),
+        piped_result(12, "\n".join(f"{n}\t{line}" for n, line in enumerate(closing[7:], 8))),
+        # Its whole read leaves nothing to complete either, and lines beside a diff may be the diff's.
+        read_range(16, "docs/engineering/closing-work.md", 1, 7),
+        piped_result(16, "\n".join(closing[:7])),
+        read_range(17, "docs/engineering/closing-work.md"),
+        read_range(18, "docs/engineering/closing-work.md", 8, 20),
+        piped_result(18, "\n".join(closing[7:])),
+        compaction(),
+        piped(19, "head -7 docs/engineering/closing-work.md"),
+        piped_result(19, "\n".join(closing[:7])),
+        piped(20, "tail -1 docs/engineering/closing-work.md; git diff"),
+        piped_result(20, "\n".join(closing[-1:] + ["diff --git a/x b/x", "@@ -8 +8 @@"] + closing[7:])),
+    ]
+    CLOSING = "docs/engineering/closing-work.md"
+    in_parts = [(1, "Bash", CLOSING, True, "command"), (2, "Bash", "docs/engineering/testing.md", False, "command"),
+                (3, "Bash", CLOSING, False, "command"), (4, "Bash", CLOSING, True, "command"),
+                (5, "Bash", CLOSING, True, "command"), (6, "Bash", CLOSING, False, "command"),
+                (7, "Bash", CLOSING, True, "command"), (8, "Bash", CLOSING, False, "command"),
+                (9, "Bash", CLOSING, True, "command"), (10, "Bash", CLOSING, True, "command"),
+                (11, "Bash", CLOSING, True, "command"), (12, "Bash", CLOSING, True, "command"),
+                (13, "Bash", CLOSING, True, "command"),
+                (14, "Read", CLOSING, True, "command"), (15, "Read", CLOSING, False, "command"),
+                (16, "Read", CLOSING, True, "command"), (17, "Read", CLOSING, False, "command"),
+                (18, "Read", CLOSING, True, "command"), (19, "Bash", CLOSING, True, "command"),
+                (20, "Bash", CLOSING, True, "command")]
+    got_parts = list(reads(parted, instructions, closing_texts))
+    if got_parts != in_parts:
+        print("self-test failed: a file read whole over several calls", file=sys.stderr)
+        for line in sorted(set(got_parts) ^ set(in_parts)):
+            print(("unexpected " if line in got_parts else "missing    ") + repr(line), file=sys.stderr)
+        return 1
+
+    codex_parts = [
+        json.dumps({"type": "session_meta", "payload": {"cwd": "C:\\work\\game"}}),
+        codex_call(1, "head -12 docs/engineering/closing-work.md"), codex_result(1, "\n".join(closing[:12])),
+        json.dumps({"type": "compacted", "payload": {"message": "summary"}}),
+        codex_call(2, "tail -2 docs/engineering/closing-work.md"), codex_result(2, "\n".join(closing[-2:])),
+        codex_call(3, "head -12 docs/engineering/closing-work.md"), codex_result(3, "\n".join(closing[:12])),
+    ]
+    got_codex_parts = [(n, part) for n, _, _, part, _ in reads(codex_parts, instructions, closing_texts, harness="codex")]
+    if got_codex_parts != [(1, True), (2, True), (3, False)]:
+        print(f"self-test failed: a Codex session's file read over several calls: {got_codex_parts}", file=sys.stderr)
+        return 1
+
     # An instruction path that holds nothing would make every session look as if it read nothing.
     for given in (["no-such-folder"], ["no-such-file.md"]):
         try:
@@ -1156,9 +1319,14 @@ def main() -> int:
                       f"register one in ADAPTERS", file=sys.stderr)
                 unknown = True
                 continue
+        outside: list[int] = []
         with transcript.open(encoding="utf-8") as lines:
-            for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=harness, history=history):
+            for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=harness,
+                                                          history=history, outside=outside):
                 print(f"{number}\t{tool}\t{name}" + ("\tpart" if partial else "") + ("" if how == "command" else f"\t{how}"))
+        if outside:
+            print(f"# left out: {len(outside)} calls that read files of these names outside the session's folders "
+                  f"({', '.join(map(str, outside))}); if they are the project's, such as a worktree, give the folder with --root")
     return 2 if unknown else 0
 
 

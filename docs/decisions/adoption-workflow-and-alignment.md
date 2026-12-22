@@ -1,6 +1,6 @@
 # Adoption workflow and structural alignment
 
-**Date** 2026-12-11 · **Updated** 2026-12-21 · **Status** Accepted
+**Date** 2026-12-11 · **Updated** 2026-12-22 · **Status** Accepted
 
 ## A bare adoption request installs instructions only
 
@@ -34,7 +34,7 @@ The owner decided the other four the same day, each as recommended:
 
 - **Whether a review may fix what it finds** is the eleventh owner setting, *Reviews* (CONCORD-REVIEW-FIX), *report only* by default. It was a question of Anvil's, although it binds every adoption.
 - **What makes an automated check trustworthy** is one rule, ANVIL-CHECKS, for checks any pillar asks for. Folio, Prism, Foundation and Keystone had asked for different parts of it.
-- **Anvil and Prism have no version of their own.** The Praxevant revision names the text of all eight pillars, and one list of statuses serves them, as one licence does. Their separate versions came from the time they were developed elsewhere.
+- **Anvil and Prism have no version of their own.** The Praxevant revision names the text of all eight pillars, and one list of statuses serves them, as one licence does. Their separate versions came from the time they were developed elsewhere. The owner asked later about a version for each pillar and decided for one version with a *Last changed* release for each in the [README](../../README.md#whats-inside): the pillars are tested together, and the label still shows whether a release touches a pillar. Every pillar starts at 0.2.4, whatever its last change was (the owner, 2026-12-22).
 - **Anvil's add-ons hold only what no other rule asks for,** each with an ID. Three of the seven blocks repeated rules of other pillars, one with a different value.
 
 Some differences stay because their subject needs them: KEYSTONE-TYPES converts one whole identity space at a time, because a half-converted one is unsafe; FOUNDATION-PREMIUM needs approval even under delegation; and user preferences are repaired rather than refused.
@@ -67,3 +67,9 @@ Applying Praxevant `0.2.0+` in an adopting database specification via a fresh se
 
 1. **Structural alignment with explicit rework planning ([`Aligning existing structure`](../../adoption/README.md#alignment)):** Adoptions and updates align project files to Praxevant’s paradigm (`AGENTS.md`, `docs/engineering/`, `docs/adoption/`, domain-proximate topical documents and unnumbered decision files, and a structured archive). Where full reorganization is disproportionate during an initial instructions-only pass (such as a deeply divergent layout, custom instruction compiler, monolithic or numbered decision log, or root document sprawl), agents install instructions and records safely without breaking existing guards, write an explicit realignment plan, and queue it as a high-priority follow-up for a dedicated rework run unless the owner grants an explicit exception.
 2. **Remaining update edges:** Repaired broken historical links (`reference/audits.md` → `audits.md`), copied helper scripts (`list_instruction_reads.py`), `collaboration.md` IDs (`CONCORD-INVOLVEMENT`, `CONCORD-CONSULTATION-STYLE`), `docs/` code-span collisions, worker/harness limits when spawning a fresh reviewer is unavailable, `(inferred <date>, awaiting owner confirmation)` formatting in [`adoption/owner-settings.md`](../../adoption/owner-settings.md), `changing remotes` / `destructive or externally consequential checks` in [`project-instructions.md`](../../adoption/templates/project-instructions.md), placeholder wrapping of the single-/partial-pillar author note, and `--ignore-placeholders` in [`compare_installed.py`](../../modules/invariant/tools/compare_installed.py) so conforming installs can exit `0`.
+
+## One skill for installing and updating, none for the pillars
+
+*Recorded 2026-12-22.*
+
+The owner asked whether the pillars should become skills, to make agents' work easier without overcomplicating it. They do not. A skill loads when a task matches its description, while a pillar is a topic, so one bug fix would need several; the primary rules must hold when no skill loads; and skills with the same content would be second copies that drift. The main file's task table already sends an agent to the right guide. The owner chose one optional [skill](../../skills/praxevant/SKILL.md) for the moment before a project has Praxevant, and for updates. It holds no rules and no steps of its own, only where to get the source and which part of the [adoption guide](../../adoption/README.md) to follow. An adoption never installs it, because it belongs to a person and not to a project. Skills that only point to each task guide stay an option if agents again fail to open them; the [in-use evaluations](../../modules/invariant/feedback.md#in-use-evaluation) would show it.

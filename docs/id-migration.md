@@ -10,6 +10,19 @@ The `Scope` column classifies each identifier:
 
 ## Normative deltas by instruction file
 
+### 0.2.5
+
+- **Main file, the three zones** ([CONCORD-BOUNDS](../modules/concord/README.md#scope-boundaries-and-tool-permissions)): the reserved list under `## Owner` now stands between *On your own* and *Never*. Add both, and the *Rules* line in the reserved list. Its *Git & public* line no longer covers shared branches, which are in *Never*. Where a rule or grant of the owner's conflicts with a *never* line, it stays in force until they decide: write beside that line *open: the owner’s rule of `<date>` stands until they decide*, and put the question to them with a recommendation (`CORE-AUTHORITY`). List the three zones in plain words in the update's report.
+- **Main file, other lines:** *Stay within the task* points to the *Never* list for a rule stated later; *Report truthfully* keeps what was seen apart from what is inferred or recalled; the reading line re-opens files after a compaction for the work that remains; the `decisions.md` row names changing a rule and making an exception to one.
+- **Exceptions** (`CONCORD-EXCEPTION`, new; two new rows in [`decisions.md`](../modules/concord/instructions/decisions.md)): move exceptions in force beyond one task to the status file with a reason, date, who decided and an end. An older one with no end stays in force, marked *no end recorded*, and is listed once for the owner. Rules with the status *excluded* stay as they are.
+- [`version-control.md`](../modules/concord/instructions/version-control.md) and [`audits.md`](../modules/compass/instructions/audits.md) [CONCORD-SWEEP, COMPASS-AUDIT]: an audit lists stale workspaces and removes them only where fixes are allowed; the window is 7 days, and one a paused session uses stays.
+- [`testing.md`](../modules/anvil/instructions/testing.md), step 2 [ANVIL-RED-NOT-STUB], and [`documentation.md`](../modules/folio/instructions/documentation.md) [FOLIO-LANGUAGE]: a stub's failure is explained, and the owner's choice of another language, which the installed wording had lost, is back. Where the owner chose another language, drop a deviation that only recorded it.
+- [`reference/delegating.md`](../modules/concord/instructions/reference/delegating.md) [CONCORD-DELEGATE]: the lines for every brief changed; copy them again into any brief template the project keeps.
+- [`reference/writing-instructions.md`](../modules/invariant/instructions/reference/writing-instructions.md) [INVARIANT-INS-AUDIENCE]: fill in the main file's length limit, `<20,000>` characters by default, and compare the main file with it.
+- [`testing.md`](../modules/anvil/instructions/testing.md) and [`reference/changing-tests.md`](../modules/anvil/instructions/reference/changing-tests.md) [ANVIL-UNRELIABLE-DEFECT, ANVIL-NO-SILENT-SKIP]: a skip the owner approved that outlasts its task is recorded in the status file as an exception, with its end.
+- **Merging setting:** the default is now named *Leave for owner while present*; its compiled line is unchanged.
+- **Copied script:** replace a copy of [`list_instruction_reads.py`](../modules/invariant/tools/list_instruction_reads.py), which now says which reads it left out.
+
 ### 0.2.4
 
 - **Main file:** *Stay within the task* says that until the owner answers a conflict, a rule they stated stands. Look for a rule of the owner's that an earlier adoption put on hold for a Praxevant rule: put it back in force, with the open question beside it, and tell the owner.

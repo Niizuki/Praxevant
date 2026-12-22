@@ -44,44 +44,61 @@ The agent studies your project, usually asks you a single question up front, and
 Do a light adoption of Praxevant in this project. I've cloned it to ../praxevant.
 ```
 
+**Using it in several projects?** There is a small [skill](skills/praxevant/SKILL.md) that installs and updates Praxevant, for agents that support skills, such as Claude Code and Codex. Ask once:
+
+```text
+Install the skill in ../praxevant/skills/praxevant for me, for all my projects.
+```
+
+From then on, "adopt Praxevant" or "update Praxevant" is enough in any project, without cloning anything first.
+
 ## What you get
 
 - **A main rules file,** `AGENTS.md`, with the rules and your settings. Your existing rules are kept. Where one conflicts with Praxevant, the agent shows you both and recommends one, and yours stands until you decide.
 - **Short task guides** for testing, Git, planning, screens, documentation and more. The agent opens only the ones its task needs.
 - **A list of what it found.** On the fictional booking app used to test Praxevant, that included a payment key in the code, an unprotected way to wipe the database, and card numbers in the logs.
+- **Clear limits.** What the agent does on its own, what it asks you first, and what it never does, whatever the settings.
 - **Settings you change with one sentence,** such as whether the agent may merge its own work, or keep going while you're away.
+
+**How much it adds.** Only the rules and guides your project needs are copied in, not this whole repository. A full adoption adds about 17,000 words, roughly 28,000 tokens, of which an ordinary session reads only a part:
+
+- the main file, about 2,000 words (3,000 tokens), read by every session
+- the task guides, about 10,000 words in all, each opened only when a task needs it
+- the adoption's own records, about 5,000 words, mostly history that agents seldom open
+
+These are typical figures from ten test adoptions; your own project rules come on top.
 
 Adopting changes none of your code. Bringing the code in line with the rules is separate work, and you decide what to do and when. Everything lives in your repository as plain text files, with no service to sign up for and nothing that has to keep running, so you can read it, edit it or delete it.
 
 ## What's inside
 
-Praxevant has eight parts, called pillars. Take them all, or only the ones you want.
+Praxevant has eight parts, called pillars. Take them all, or only the ones you want. All eight share one version; *Last changed* shows the release that last changed each of them, counted from 0.2.4.
 
 ### Agent OS
 
 How agents work, in any repository.
 
-| Pillar | What it covers |
-| --- | --- |
-| [Concord](modules/concord/README.md) | Working with you, Git, delegation and reviews |
-| [Compass](modules/compass/README.md) | Planning larger work in stages, and audits |
-| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read |
+| Pillar | What it covers | Last changed |
+| --- | --- | --- |
+| [Concord](modules/concord/README.md) | Working with you, Git, delegation and reviews | 0.2.5 |
+| [Compass](modules/compass/README.md) | Planning larger work in stages, and audits | 0.2.5 |
+| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read | 0.2.5 |
 
 ### Software engineering
 
 What agents build.
 
-| Pillar | What it covers |
-| --- | --- |
-| [Anvil](modules/anvil/README.md) | Tests and evidence that something works |
-| [Prism](modules/prism/README.md) | User interfaces from shared, typed parts |
-| [Keystone](modules/keystone/README.md) | Clear boundaries between parts of the code |
-| [Folio](modules/folio/README.md) | Documentation that stays findable and correct |
-| [Foundation](modules/foundation/README.md) | Security, settings, data and technology |
+| Pillar | What it covers | Last changed |
+| --- | --- | --- |
+| [Anvil](modules/anvil/README.md) | Tests and evidence that something works | 0.2.5 |
+| [Prism](modules/prism/README.md) | User interfaces from shared, typed parts | 0.2.4 |
+| [Keystone](modules/keystone/README.md) | Clear boundaries between parts of the code | 0.2.4 |
+| [Folio](modules/folio/README.md) | Documentation that stays findable and correct | 0.2.5 |
+| [Foundation](modules/foundation/README.md) | Security, settings, data and technology | 0.2.4 |
 
 ## Where it stands
 
-This is version **0.2.4**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
+This is version **0.2.5**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
 
 Tried it? [Tell us what helped and what got in the way](CONTRIBUTING.md).
 

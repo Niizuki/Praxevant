@@ -11,7 +11,7 @@ The record is history, for people. What agents need during ordinary tasks goes i
 - Owner settings: every setting in [owner settings](../owner-settings.md), each with what was installed and its scope, who chose it and when or that it is inferred, and the alternatives the owner could choose instead; and each pillar decision taken at its default, with its alternatives
 - Project decisions and texts the adoption superseded or answered, each with its new status and successor
 - Feedback to Praxevant: the level the owner chose, the date and who answered, or that the question is open
-- Deviations: each Praxevant rule kept in the project’s own wording, with the file, the ID and the reason, and every other departure from the copied files
+- Deviations: each Praxevant rule kept in the project’s own wording, with the file, the ID and the reason, and every other departure from the copied files. One that takes something away from a rule is an exception: give its date, who decided it and when it ends, as `CONCORD-EXCEPTION` says
 - Each Opinionated ID with its [status](#statuses), its disclosure, user-authorized exclusions or replacements, source revision, rationale, dependencies and effect. Preserve unmapped prior choices for resolution during updates.
 - Advocated items evaluated and proposed, Recommended items selected and why, Informative references independently evaluated
 - The adoption [checklist](../README.md#checklist), then one section per selected pillar with its decisions about files, its general checklist and its own steps. Tick each item and write its evidence next to it, or mark it unexercised with the reason
@@ -27,6 +27,7 @@ A short file, such as `docs/adoption/status.md`, that agents read during ordinar
 
 - Each pillar, file or rule not adopted, with what would bring it in and its revisit trigger
 - Unmet requirements, with what would meet them
+- Exceptions to a rule that are in force beyond one task, each with its reason, date, who decided it and when it ends, *permanent* where the owner chose that, or *no end recorded* for an older one. Remove one that has ended (`CONCORD-EXCEPTION`)
 - The alignment item while the project is in alignment: that it is to be evaluated, or the alignment task with what is unaligned, pillar by pillar. Remove it once the project is aligned
 - Questions and proposals awaiting the owner
 - At the regular feedback level, the date and links of the last in-use review, and how many merged pull requests make the next one due. Only the reviewer changes this line

@@ -24,6 +24,6 @@ Secondary · Folio. Open this when writing, moving or retiring a document, inclu
 - Reorganize documents as *Align what you touch* in the main file says: those your task touches, and the rest in the alignment item. [FOLIO-PROGRESSIVE]
 - When you merge stale or repeated guidance, lose nothing that still applies: obligations, reasons and evidence a review relied on. [FOLIO-CONSOLIDATE]
 - Keep `<archive path, such as docs/archive/>` structured by domain or record kind, never a flat dump. Do not search or read it when looking for active instructions, rules or contracts; read it only for explicit historical context or past states, or while moving retired material into the archive. [FOLIO-ARCHIVE]
-- Write internal material in English. [FOLIO-LANGUAGE]
+- Write internal material in English unless the owner chose another language, and documents for users in the languages they read. [FOLIO-LANGUAGE]
 
 **Before you finish,** start at the root and check that you can find what you changed and why. If you cannot, neither can the next reader: link it from the document that owns its area.

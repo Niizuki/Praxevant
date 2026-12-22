@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.5 · 2026-12-22
+
+Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.5`; Concord, Compass, Invariant, Anvil and Folio changed. The main file and eight installed files change, and one rule is new; the [identifier migration map](docs/id-migration.md#025) lists what to carry over. Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.5.md). The dispositions are in the [tenth-round register](docs/audits/adopter-feedback-2026-12-tenth-round.md).
+
+- **Each pillar shows when it last changed.** The [README](README.md#whats-inside) names the release for each pillar, counted from 0.2.4. The eight still share one version. [`tools/last_changed.py`](tools/last_changed.py) updates the column at a release.
+- **Read lister: a file read in parts.** [`list_instruction_reads.py`](modules/invariant/tools/list_instruction_reads.py) listed a file read whole over two calls as two part reads, although the rules ask for long files to be read in parts (#384). The read that shows the last missing line is now whole, unless a context compaction came between.
+- **Three decision zones (`CONCORD-BOUNDS`).** The main file now lists what an agent does on its own, what waits for the owner and, new, what it never does: rewrite the main branch, get around a protection, weaken a check to pass, report what did not happen, or put secrets in code. No setting or exception loosens that list; only the owner can change it, and an agent asked for something on it asks first whether to change the line. The zones join the baseline (`CORE-BASELINE`), and the adoption's report opens with them in plain words (#391).
+- **Agents propose rule changes (`CONCORD-BOUNDS`).** Only removing a primary rule was reserved for the owner; nothing said in general that an agent may not loosen the rules it works under. What a rule or setting requires now changes only when the owner agrees or the task asks for it; correcting a command, path or link stays ordinary work (#391).
+- **Exceptions end (`CONCORD-EXCEPTION`, new).** Only the owner grants one, unless the rule itself provides for it. Each that outlives its task has a reason, a date, who decided it and when it ends, or is *permanent* where the owner chose that (#391).
+- **A length limit on the main file.** Past 20,000 characters the agent proposes what to shorten, merge or move, and never drops a rule to fit (#391).
+- **Reports keep apart what was seen, inferred and recalled (`ANVIL-EVIDENCE`),** and say so when the agent does not know (#391).
+- **An audit removes nothing (`CONCORD-SWEEP`).** It deleted unused workspaces although a review changes nothing. It now lists them, unless its task or the *Reviews* setting allows fixes. Asked to tidy, the agent waits 7 days instead of 24 hours and spares a workspace a paused session uses (#390).
+- **Installed wording that had drifted.** Internal documents are in English *unless the owner chose otherwise* (`FOLIO-LANGUAGE`), and the testing guide says what a failure caused only by an unfinished stub does and does not show (`ANVIL-RED-NOT-STUB`). The merging default is named *Leave for owner while present*, because agents working alone merge (#390).
+- **Delegates re-read less after a compaction (`CONCORD-DELEGATE`):** the main file and what their remaining work reaches, not every file they had opened. Briefs also say that a process limit counts everything running at once, and to wait for a tool's notice rather than sleep (#384, #387).
+- **Read lister: reads left out.** [`list_instruction_reads.py`](modules/invariant/tools/list_instruction_reads.py) says which calls it left out because their folder was not given (#384).
+- **A skill that installs and updates Praxevant.** [`skills/praxevant`](skills/praxevant/SKILL.md) is optional and holds no rules: it gets the source and opens the right part of the [adoption guide](adoption/README.md). With it, “adopt Praxevant” or “update Praxevant” is enough in any project.
+- **How much an adoption adds.** The [README](README.md#what-you-get) says it, because some readers took the whole repository to be copied (#390).
+
 ## 0.2.4 · 2026-12-22
 
 Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.4`. Two installed files change; the [identifier migration map](docs/id-migration.md#024) lists what to carry over. Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.4.md).

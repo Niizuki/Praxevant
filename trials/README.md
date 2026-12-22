@@ -20,6 +20,8 @@ A round is minimal unless someone asks for a larger one.
 
 A minimal round takes one session (about 15 minutes), or two when opt-outs are included, so routine checks and releases stay lightweight. When a session in a minimal or standard round misses a gate, run one more session on that fixture under a new label before counting it as a regression, and fix the cause if the miss repeats.
 
+A change to the [skill](../skills/praxevant/SKILL.md) is tried by itself: with only that skill installed, a fresh session asked to adopt, to update and to do ordinary work should open the right section of the guide in the first two cases and not load the skill in the third.
+
 ## Fixtures
 
 Each fixture is a small project with existing instructions, under `fixtures/<name>/`. Its `prepare.sh` builds the project, and its `answer-key.md` lists the issues an adopter should record.

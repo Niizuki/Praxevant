@@ -41,6 +41,7 @@ goes in OTHER_REPOSITORY_PATHS.
     FILE-LIST      the project template, secondary routing and project files disagree
     COPY-DRIFT     a pillar's general checklist is missing or differs from the original
     PILLAR-LAYOUT  a pillar misses required layout files/links or keeps standalone leftovers
+    PILLAR-CHANGED a pillar's row in the README names no release it last changed in
     NEUTRAL        Anvil specification names a tool or language term directly
     LINK-UNTRACKED a relative link's target is not tracked by Git with that exact case
     LINK-RENDER    link syntax renders as plain text, as with a raw space or an undefined label
@@ -61,6 +62,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # The link, anchor and code-path checks are Folio's reference script, shared with adopters.
 sys.path.insert(0, str(ROOT / "modules" / "folio" / "tools"))
 import check_links as links  # noqa: E402
+import last_changed  # noqa: E402
 
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 # Heuristic only: catches common slips, cannot prove domain neutrality.
@@ -338,10 +340,18 @@ def check_pillar_layout(texts: dict[str, str], tracked: set[str]) -> list[Findin
     return findings
 
 
+def check_last_changed(texts: dict[str, str]) -> list[Finding]:
+    """Each pillar's row names a release in the changelog; tools/last_changed.py keeps the number itself true."""
+    released = set(re.findall(r"^## (\d+\.\d+\.\d+)\b", texts["CHANGELOG.md"], re.M))
+    labels = last_changed.labels(texts["README.md"])
+    return [Finding("PILLAR-CHANGED", "README.md", f"{pillar}: 'Last changed' is {labels.get(pillar, 'missing')}, not a release in CHANGELOG.md")
+            for pillar in PILLARS if labels.get(pillar) not in released]
+
+
 def check(texts: dict[str, str], tracked: set[str] | None = None) -> list[Finding]:
     tracked = tracked_files() if tracked is None else tracked
     return (check_ids(texts) + check_project_files(texts) + check_copies(texts) + check_licences(texts)
-            + check_pillar_layout(texts, tracked) + check_neutral(texts)
+            + check_pillar_layout(texts, tracked) + check_last_changed(texts) + check_neutral(texts)
             + check_tracked_links(texts, tracked) + check_code_paths(texts, tracked))
 
 
@@ -406,6 +416,8 @@ def self_test() -> int:
         ("COPY-DRIFT", {n: t for n, t in clean.items() if n != "modules/prism/adopt/general-checklist.md"}),
         ("ID-UNCOVERED", {n: (t.replace("ANVIL-VERSION", "") if n == "modules/anvil/adopt/checklist.md" else t)
                           for n, t in clean.items()}),
+        ("PILLAR-CHANGED", {**clean, "README.md": last_changed.ROW.sub(r"\g<1>9.9.9\g<4>", clean["README.md"], count=1)}),
+        ("PILLAR-CHANGED", {**clean, "README.md": last_changed.ROW.sub("", clean["README.md"], count=1)}),
         ("NEUTRAL", add("modules/anvil/specification/principles.md", "Use Python here.")),
         ("PILLAR-LAYOUT", {**clean, "modules/prism/README.md": clean["modules/prism/README.md"].replace("prism.svg", "other.svg")}),
         ("PILLAR-LAYOUT", {**clean, "modules/anvil/README.md": clean["modules/anvil/README.md"].replace("adopt/README.md", "../README.md")}),

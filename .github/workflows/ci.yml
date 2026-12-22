@@ -29,6 +29,7 @@ jobs:
         run: |
           python3 -W error tools/check_spec.py
           python3 -W error tools/check_spec.py --self-test
+          python3 -W error tools/last_changed.py --self-test
       - name: Check Invariant's reference scripts
         run: |
           python3 -W error modules/invariant/tools/list_instruction_reads.py --self-test

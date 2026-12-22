@@ -8,9 +8,9 @@ Architectural and governance decisions for Praxevant, organized as topical files
 | [Working identity](working-identity.md) | 2026-12-13 | Accepted |
 | [Unified pillar layout and identifiers](pillar-layout-and-identifiers.md) | 2026-12-13 | Accepted |
 | [Instruction architecture](instruction-architecture.md) | 2026-12-21 | Accepted |
-| [Adoption workflow and structural alignment](adoption-workflow-and-alignment.md) | 2026-12-21 | Accepted |
-| [Owner settings and authority](owner-settings-and-authority.md) | 2026-12-21 | Accepted |
-| [Git delivery and workspace sweeps](git-delivery-and-sweeps.md) | 2026-12-13 | Accepted |
+| [Adoption workflow and structural alignment](adoption-workflow-and-alignment.md) | 2026-12-22 | Accepted |
+| [Owner settings and authority](owner-settings-and-authority.md) | 2026-12-22 | Accepted |
+| [Git delivery and workspace sweeps](git-delivery-and-sweeps.md) | 2026-12-22 | Accepted |
 | [Builds, development UI, and external tools](build-and-external-tools.md) | 2026-12-21 | Accepted |
 | [Adopter feedback and in-use evaluation](adopter-feedback-and-evaluation.md) | 2026-12-20 | Accepted |
 | [Adoption trials](adoption-trials.md) | 2026-12-21 | Accepted |

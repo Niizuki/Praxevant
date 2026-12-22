@@ -1,6 +1,6 @@
 # Owner settings and authority
 
-**Date** 2026-12-12 · **Updated** 2026-12-21 · **Status** Accepted
+**Date** 2026-12-12 · **Updated** 2026-12-22 · **Status** Accepted
 
 ## Fan-out is a project-wide owner setting
 
@@ -65,3 +65,21 @@ The owner asked for a name for each of two lists: what every adoption installs w
 *Recorded 2026-12-22.*
 
 [CORE-AUTHORITY](../../specification.md#foundational) asked to preserve established authority and to keep a conflicting claim open, but not which rule applies until the owner decides. Two trial sessions on the same project read it both ways: one let the owner's rule on tests stand, the other told agents to follow Praxevant meanwhile. The owner of Praxevant decided that the rule the project's owner stated stays in force until they decide. A stated rule that answers an owner setting is that setting's choice, not a conflict. The cost is that a rule Praxevant advises against, such as pushing straight to the main branch, stays in effect while the question is open; the adoption names it with a recommendation, so the owner can end that with one sentence.
+
+## Three decision zones
+
+*Recorded 2026-12-22 (#391).*
+
+A reader asked for one short list of what the agent does alone, what needs the owner's consent and what it never does, for owners without an engineering background, and for a core that no setting can weaken. The reserved list existed, but the free zone was spread over eleven settings and the rules that nothing loosens stood in several files; one of them, on rewriting shared branches, was weaker in the main file than in the specification. All three now stand together in the main file under [CONCORD-BOUNDS](../../modules/concord/README.md#scope-boundaries-and-tool-permissions), and the adoption's report opens with them in plain words. The *never* list is short on purpose: only rules without a legitimate exception in ordinary work belong there. The owner's authority over their own project stays whole, because the owner can change the list itself; what they cannot do by accident is loosen it through a setting. A request or later rule of the owner's that the list forbids is therefore asked about before anyone acts on it, a narrow departure from [the owner's rule stands while a conflict is open](#the-owners-rule-stands-while-a-conflict-is-open), because most of what the list forbids cannot be undone. A rule that was there before the list arrived stays in force meanwhile. A page of its own was rejected, because it would repeat the main file and drift from it.
+
+## Agents propose rule changes
+
+*Recorded 2026-12-22 (#391).*
+
+An agent that can loosen the rules it works under has none. Only removing a primary rule was reserved for the owner; nothing said it in general. A change to what a rule or owner setting requires waits for the owner unless the task asks for it. Corrections of fact stay free, so that a stale command does not wait for approval.
+
+## Exceptions end, and the main file has a length limit
+
+*Recorded 2026-12-22 (#391).*
+
+Exceptions carried a reason but no end, so they could be forgotten or pile up. [CONCORD-EXCEPTION](../../modules/concord/README.md#scope-boundaries-and-tool-permissions) asks for a date, a decider and an end. *Permanent* is a valid end where the owner chose it: an expiry on every choice would reopen settled ones, which the rule on [exclusions](../../specification.md#adoption-classes) forbids. The length limit prompts a proposal and is no gate, as with other [numeric thresholds](README.md#settled-alternatives): one adopter's main file had reached 30,000 characters against a template of about 11,000, and a hard cap could push out rules that matter. Labels on every claim were rejected as ceremony; one sentence in *Report truthfully* carries the idea.

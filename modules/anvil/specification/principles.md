@@ -26,7 +26,7 @@ Each normative statement carries a stable brand-prefixed identifier (`ANVIL-<NAM
 
 **ANVIL-EFFECTIVENESS — Verification effectiveness.** Agents MUST seek proportionate evidence that important checks detect meaningful errors, not just that checks pass. Where no safe or meaningful challenge exists, the limitation MUST be recorded.
 
-**ANVIL-EVIDENCE — Evidence over assertions.** Agents MUST distinguish observed evidence from inference, prediction and self-assessment. A claim of verification MUST be supported by actual evidence appropriate to its scope.
+**ANVIL-EVIDENCE — Evidence over assertions.** Agents MUST distinguish observed evidence from inference, prediction, recollection and self-assessment. What an agent recalls, such as a version, a price or how a tool behaves, is not observed until it is checked, and “I do not know” is a complete answer. A claim of verification MUST be supported by actual evidence appropriate to its scope.
 
 **ANVIL-INTEGRITY — Integrity.** Verification MUST NOT introduce unauthorized side effects, damage original work, or silently change the target being assessed. Challenges require isolation appropriate to their risk.
 

@@ -6,6 +6,12 @@ Install each setting at its default without asking, unless the owner states a ch
 
 **The list for the owner.** The adoption's final report ends with one short list of every owner setting, and every pillar decision taken at its default, each with what was installed, whether the owner chose it or it is inferred, the alternatives the owner could choose instead, and how to change it. Write it for an owner who may not be technical, since the defaults matter most to whoever is least likely to change them: give each setting's *In plain words* line, or for a pillar decision the question from its table in everyday words, then the installed option and its alternatives as their plain names, and say that changing one takes only a sentence to an agent, such as “let agents close issues they finish”. Explain any term the owner may not know, such as branch or pull request, in a few words. The adoption record keeps the same list. An update that adds a setting lists it the same way.
 
+**The three zones.** The settings work inside three zones that the main file lists for every project. [CONCORD-BOUNDS] The closing list opens with them, in these words or close to them, so that an owner who reads nothing else knows where they stand:
+
+> - **Agents do on their own:** the work you ask for, saved on a separate branch, with its tests and small upkeep of what it touches, as far as the settings below allow.
+> - **Agents ask you first:** what the settings leave to you, such as adding finished work to the main version while you are there; skipping a test; changing their own rules or making an exception to one; deleting work that may matter to someone, anything paid, secret, public or impossible to undo, and big changes nobody asked for.
+> - **Agents never do, whatever the settings:** rewrite the history of the project's main version, get around a protection, weaken a test to make it pass, say something was done or checked when it was not, or put passwords and keys in code or logs. Only you can change this list.
+
 **The class grows.** A new topic joins it as a section below with an *In plain words* line, its options, a default that does no more than finishing the owner's commissioned work implies and never grants a reserved approval, its compiled lines and the rule that owns its meaning. Adoptions and updates then install it like the others, with no other change to the procedure.
 
 ## 1. Autonomy · CONCORD-ABSENCE
@@ -41,11 +47,11 @@ Install each setting at its default without asking, unless the owner states a ch
 
 ## 4. Merging and branch deletion · CONCORD-MERGE
 
-*In plain words:* Who puts finished work into the main version of the project, and whether the separate working copy it was built in, its branch, is tidied away afterwards. Even when it is left for you, agents you allow to work without you add their own finished work once its checks pass.
+*In plain words:* Who puts finished work into the main version of the project, and whether the separate working copy it was built in, its branch, is tidied away afterwards. By default it is left for you while you are working with the agent; agents you allow to work without you add their own finished work once its checks pass. To decide every merge yourself, choose *Ask each time*.
 
 | Merging option | Compiled line for `AGENTS.md` (append the branch clause below) |
 | --- | --- |
-| **Leave for owner (default with owner)** | `Merging: leave your own finished PRs for the owner unless working autonomously (where ready PRs merge once checks pass); never merge others' work or review-requested PRs (<chosen <date> / inferred>).` |
+| **Leave for owner while present (default)** | `Merging: leave your own finished PRs for the owner unless working autonomously (where ready PRs merge once checks pass); never merge others' work or review-requested PRs (<chosen <date> / inferred>).` |
 | **Merge when ready** | `Merging: merge your own finished PR once checks pass on the exact commit and required reviews are done; never merge others' work or review-requested PRs (<chosen <date>>).` |
 | **Ask each time** | `Merging: ask before merging each finished PR; never merge others' work or review-requested PRs (<chosen <date>>).` |
 
