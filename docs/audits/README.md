@@ -2,6 +2,8 @@
 
 | Date | Scope | Method | Disposition |
 | --- | --- | --- | --- |
+| 2026-12-22 | Adoption trials, minimal round, revision `9d9150d` | One bare session on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included | [All gates met; the fidelity gate now excepts a rule an owner's rule displaces](adoption-trials-0.2.4.md) |
+| 2026-12-22 | Ninth-round adopter feedback, issues #379 and #380, from one project, read at `415cc53` and `9266543` | Each finding evaluated against the rules at `8eecefe`, two of the transcripts included | [Both dispositioned; one tool defect fixed](adopter-feedback-2026-12-ninth-round.md) |
 | 2026-12-22 | Adoption trials, minimal round, revisions `8c65a8b` and `e770c64` | One bare session on `Fernhill` and one stopped at its first question, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included | [All gates met; two wording gaps, on conflicting owner rules and on committing the adoption, follow the release](adoption-trials-0.2.3.md) |
 | 2026-12-22 | Adoption trials, standard round, revision `dd7db16` | Four sessions on `Fernhill` and `Larkspur` in a safe-mode harness, three bare and one opting out, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included | [All gates met after one rerun on `Larkspur`; one check missed twice is queued for Keystone's checklist](adoption-trials-2026-12-22.md) |
 | 2026-12-21 | Release 0.2.2 before publication, changes since `v0.2.1`, read at `55888f0` | One fresh reviewer and a second reading by the author; tool fixes pinned by self-test cases that failed first | [All findings fixed](release-review-0-2-2.md) |

@@ -47,7 +47,7 @@ Read this whole file, including project sections below. Open matching files from
 
 - **Test first.** For a meaningful behavior change, use an existing entry point or add the minimum runnable path. Write and run a focused test as soon as it can exercise that path. See it fail for the expected reason before implementing the behavior under test. [ANVIL-TDD]
 - **Keep checks honest.** Never weaken a test or a requirement to get a pass. [ANVIL-VERIFY-FIRST]
-- **Stay within the task.** Do what you were asked and allowed to do. If two rules conflict, name both, recommend one and ask. Carry on with the rest. [CONCORD-BOUNDS, CORE-AUTHORITY]
+- **Stay within the task.** Do what you were asked and allowed to do. If two rules conflict, name both, recommend one and ask; until the owner answers, a rule they stated stands. Carry on with the rest. [CONCORD-BOUNDS, CORE-AUTHORITY]
 - **Write for the owner in plain words.** In anything the owner must read, decide or approve, say first what it means in practice, then name the technical term, and explain terms they may not know in a few words. Assume the owner is not technical until this file says otherwise. [CONCORD-INVOLVEMENT]
 - **Align what you touch.** Where your change reaches code or documents that do not yet meet these rules, align those parts within the task. Add the rest to the alignment item in `<status path>` rather than widening the change. [CORE-ALIGNMENT]
 - **Protect what exists.** Before deleting or replacing anything, including data in a migration, check for real data and users. [FOUNDATION-PRESERVE, FOUNDATION-MIGRATE]

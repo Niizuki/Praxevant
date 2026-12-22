@@ -38,7 +38,7 @@ Do a light adoption of Praxevant in this project. I've cloned it to ../praxevant
 
 ## What you get
 
-- **A main rules file,** `AGENTS.md`, with the rules and your settings. Your existing rules are kept, and where one conflicts with Praxevant the agent shows you both and recommends one.
+- **A main rules file,** `AGENTS.md`, with the rules and your settings. Your existing rules are kept. Where one conflicts with Praxevant, the agent shows you both and recommends one, and yours stands until you decide.
 - **Short task guides** for testing, Git, planning, screens, documentation and more. The agent opens only the ones its task needs.
 - **A list of what it found.** On the fictional booking app used to test Praxevant, that included a payment key in the code, an unprotected way to wipe the database, and card numbers in the logs.
 - **Settings you change with one sentence,** such as whether the agent may merge its own work, or keep going while you're away.
@@ -73,7 +73,7 @@ What agents build.
 
 ## Where it stands
 
-This is version **0.2.3**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
+This is version **0.2.4**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
 
 Tried it? [Tell us what helped and what got in the way](CONTRIBUTING.md).
 

@@ -10,6 +10,12 @@ The `Scope` column classifies each identifier:
 
 ## Normative deltas by instruction file
 
+### 0.2.4
+
+- **Main file:** *Stay within the task* says that until the owner answers a conflict, a rule they stated stands. Look for a rule of the owner's that an earlier adoption put on hold for a Praxevant rule: put it back in force, with the open question beside it, and tell the owner.
+- [`reference/delegating.md`](../modules/concord/instructions/reference/delegating.md): the lines for every brief ask for each rule file in a call of its own and for the last heading seen of each in the report; a reviewer who runs tests is also given `testing.md`.
+- **Copied script:** replace a copy of [`list_instruction_reads.py`](../modules/invariant/tools/list_instruction_reads.py), which listed a file as read whole although the harness had cut its output short.
+
 ### 0.2.3
 
 No installed file changes. Move the recorded revision to 0.2.3. An owner who allowed feedback was told that it is anonymous; it leaves out the project, but GitHub shows the account that posts it ([CORE-FEEDBACK](../modules/invariant/feedback.md#asking-the-owner)). Tell them in the update's report, and change the level if they ask.

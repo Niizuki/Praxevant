@@ -30,8 +30,10 @@ changed since the session still count.
 A folder given to --instructions stands for the Markdown files under it, with
 paths relative to the current directory, which should be the checkout. Each
 output line gives the tool call's number in the transcript, the tool, the file,
-"part" when only part of it was read, and "shown" when only the result showed
-it. A read is part when it takes a range or a line limit, or when its own output
+"part" when only part of it was read, "cut" when that is because the harness cut
+the result short, as it does with long output, and "shown" when only the result
+showed it. Opening the file the harness saved such a result to counts as reading
+what it shows. A read is part when it takes a range or a line limit, or when its own output
 is piped into a filter such as a search, a count or a line limit, unless the
 call's result shows every line of the file that no other instruction file holds;
 a file read whole anywhere in a command was read whole. A loop over file names
@@ -74,6 +76,11 @@ SEPARATORS = re.compile(r";|&&|\|\||\||\n|[()]|(?<!\S)(?:[{}]|do|then)(?!\S)")
 # A quoted string on one line is one piece, so a `|` or `;` inside it separates nothing; an
 # escaped character, such as `\'` or `\;`, neither opens a quoted string nor separates.
 PIECES = re.compile(r"""\\.|'[^'\n]*'|"(?:\\.|[^"\\\n])*"|""" + SEPARATORS.pattern)
+# The notice a harness leaves where it cut a long result short: the whole result saved to a file and only its
+# start shown, or text left out of the middle.
+CUT = re.compile(r"\A\s*<persisted-output>|^Warning: truncated output|\u2026\d+ \w+ truncated\u2026"
+                 r"|^\.\.\. \[\d+ \w+ truncated\] \.\.\.$", re.MULTILINE)
+SAVED = re.compile(r"\A\s*<persisted-output>.*?saved to: ([^\r\n]+)", re.DOTALL)
 # Commands that print only part of what is piped into them.
 FILTERS = {"head", "tail", "grep", "egrep", "rg", "sed", "awk", "wc", "cut", "findstr",
            "select-string", "sls", "select-object", "select", "measure-object", "measure"}
@@ -550,7 +557,8 @@ def reads(
     history: dict[str, list[str]] | None = None,
 ) -> Iterator[tuple[int, str, str, bool, str]]:
     """Reads as (call number, tool, file, partial, how): how is "command" when the tool
-    call names the file, and "shown" when only its result shows the file's text. Paths
+    call names the file, "cut" when it does but the harness cut the result short of the whole
+    file, and "shown" when only its result shows the file's text. Paths
     count when they are inside the folder the session started in, the project above it
     that holds the instruction files, or other_roots,
     such as worktrees its agents made in the temporary folder."""
@@ -563,13 +571,26 @@ def reads(
     found: list[tuple[int, str, str, bool, str]] = []
     # Reads a command names as part, by call: the result may still show the whole file.
     part: dict[object, dict[str, int]] = {}
+    # Reads a command names whole, by call: a result the harness cut short did not show them whole.
+    whole: dict[object, dict[str, int]] = {}
+    # Files the harness saved a long result to; opening one shows what the result left out.
+    saved: set[str] = set()
     number = 0
     for event in tool_events(lines, harness=harness):
         if event[0] == "result":
             _, call_id, text = event
-            if call_id not in calls or not unique:
+            if call_id not in calls:
                 continue
             at, tool, seen = calls[call_id]
+            if CUT.search(text):
+                if kept := SAVED.search(text):
+                    saved.add(normalized(kept.group(1).strip()))
+                complete_here = {name for name, _, complete in shown(text, unique, counts) if complete}
+                for name, index in whole.pop(call_id, {}).items():
+                    if name not in complete_here:
+                        found[index] = (at, tool, name, True, "cut")
+            if not unique:
+                continue
             if tool in NOT_SHOWN or call_id in foreign:
                 continue
             held = part.pop(call_id, {})
@@ -592,13 +613,14 @@ def reads(
         path = given.get(READ_TOOLS.get(tool, ""))
         if isinstance(path, str):
             if not inside(path, roots):
+                if normalized(path) in saved:
+                    continue  # The rest of a cut result: what it shows counts.
                 seen.update(instructions)  # Another checkout's files can look the same.
                 continue
             partial = "offset" in given or "limit" in given
             for name in named(path, instructions, roots):
                 seen.add(name)
-                if partial:
-                    part.setdefault(call_id, {})[name] = len(found)
+                (part if partial else whole).setdefault(call_id, {})[name] = len(found)
                 found.append((number, tool, name, partial, "command"))
         elif tool in SHELL_TOOLS and isinstance(given.get("command"), str):
             changes = [CHANGE_FOLDER.match(piece.strip()) for piece in pieces_of(given["command"], tool)[0]]
@@ -607,8 +629,7 @@ def reads(
             for name, partial in shell_reads(given["command"], instructions, roots, tool):
                 if name not in seen:
                     seen.add(name)
-                    if partial:
-                        part.setdefault(call_id, {})[name] = len(found)
+                    (part if partial else whole).setdefault(call_id, {})[name] = len(found)
                     found.append((number, tool, name, partial, "command"))
     yield from found
 
@@ -841,6 +862,45 @@ def self_test() -> int:
         print("self-test failed", file=sys.stderr)
         for line in sorted(set(got) ^ set(expected)):
             print(("unexpected " if line in got else "missing    ") + repr(line), file=sys.stderr)
+        return 1
+
+    # A harness that cuts a long result short shows less than the command named, so the file was not read whole
+    # unless the result holds all of it, or a later call opens the file the harness saved the result to.
+    saved = "C:\\Users\\me\\.claude\\projects\\game\\s1\\tool-results\\b1.txt"
+    kept = f"<persisted-output>\nOutput too large (33.8KB). Full output saved to: {saved}\n\nPreview (first 2KB):\n"
+    cut = [
+        piped(1, "git diff a..b; cat docs/engineering/planning.md"),
+        piped_result(1, kept + "diff --git a/x b/x\n@@ -1 +1 @@\n...\n</persisted-output>"),
+        piped(2, "cat docs/engineering/planning.md; cat docs/engineering/closing-work.md"),
+        piped_result(2, kept + "\n".join(planning + closing[:6]) + "\n...\n</persisted-output>"),
+        json.dumps({"type": "assistant", "cwd": "C:\\work\\game", "message": {"content": [
+            {"type": "tool_use", "id": "pipe3", "name": "Read", "input": {"file_path": saved}}]}}),
+        piped_result(3, "\n".join(closing)),
+        piped(4, "cat AGENTS.md"),
+        piped_result(4, "Top of the file\n\n... [1057 characters truncated] ...\n\nend of the file"),
+        # A result that quotes such a notice beside the whole file was not cut short of it.
+        piped(5, "cat docs/engineering/planning.md; cat notes.txt"),
+        piped_result(5, "\n".join(planning) + "\n\n... [12 lines truncated] ...\n"),
+        piped(6, "cat docs/engineering/planning.md"),
+        piped_result(6, "\n".join(planning)),
+    ]
+    in_cut = [(1, "Bash", "docs/engineering/planning.md", True, "cut"),
+              (2, "Bash", "docs/engineering/planning.md", False, "command"),
+              (2, "Bash", "docs/engineering/closing-work.md", True, "cut"),
+              (3, "Read", "docs/engineering/closing-work.md", False, "shown"),
+              (4, "Bash", "AGENTS.md", True, "cut"),
+              (5, "Bash", "docs/engineering/planning.md", False, "command"),
+              (6, "Bash", "docs/engineering/planning.md", False, "command")]
+    got_cut = list(reads(cut, instructions, closing_texts))
+    codex_cut = [
+        json.dumps({"type": "function_call", "name": "shell", "call_id": "k1", "arguments": json.dumps(
+            {"command": ["bash", "-lc", "cat AGENTS.md"], "workdir": "/work/game"})}),
+        json.dumps({"type": "function_call_output", "call_id": "k1", "output": "Top of \u20266953 tokens truncated\u2026 end"})]
+    got_codex_cut = list(reads(codex_cut, instructions, closing_texts, harness="codex"))
+    # Without the files' texts nothing can show that a cut result held the whole file.
+    got_blind = [entry[3:] for entry in reads(cut[:2], instructions)]
+    if got_cut != in_cut or got_codex_cut != [(1, "Bash", "AGENTS.md", True, "cut")] or got_blind != [(True, "cut")]:
+        print(f"self-test failed: results cut short: {got_cut}, {got_codex_cut}, {got_blind}", file=sys.stderr)
         return 1
 
     # Past instruction versions committed in Git history still match "shown" reads unless moved across files.
@@ -1098,7 +1158,7 @@ def main() -> int:
                 continue
         with transcript.open(encoding="utf-8") as lines:
             for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=harness, history=history):
-                print(f"{number}\t{tool}\t{name}" + ("\tpart" if partial else "") + ("\tshown" if how == "shown" else ""))
+                print(f"{number}\t{tool}\t{name}" + ("\tpart" if partial else "") + ("" if how == "command" else f"\t{how}"))
     return 2 if unknown else 0
 
 

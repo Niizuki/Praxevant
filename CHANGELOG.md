@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.4 · 2026-12-22
+
+Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.4`. Two installed files change; the [identifier migration map](docs/id-migration.md#024) lists what to carry over. Composition verified with [`tools/check_spec.py`](tools/check_spec.py), the script self-tests and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.4.md).
+
+- **The owner's rule stands while a conflict is open (`CORE-AUTHORITY`).** A trial session put two of the owner's own rules on hold and told agents to follow Praxevant until the owner decided. A rule the owner stated now stays in force until then, with the Praxevant rule named beside it as open, and one that answers an owner setting is taken as the owner's choice for it. The main file's *Stay within the task* says so too ([decision](docs/decisions/owner-settings-and-authority.md#the-owners-rule-stands-while-a-conflict-is-open)).
+- **An adoption is committed like any finished work.** Two trial sessions asked first, although the *Delivery* setting they had just installed covers it. The procedure and its checklist now say so, for updates too.
+- **Ninth round of adopter feedback** (#379, #380). The [register](docs/audits/adopter-feedback-2026-12-ninth-round.md) records every disposition. A brief now asks for each rule file in a call of its own and for the last heading seen of each, so that a file cut off by the harness shows (`CONCORD-DELEGATE`), and names the testing file for a reviewer who runs tests.
+- **The read lister sees output that was cut short.** `list_instruction_reads.py` listed a file as read whole when the command named it, even where the harness had cut the result before the file began. Such a read is now marked *cut*.
+
 ## 0.2.3 · 2026-12-22
 
 Pre-stable patch release ([specification evolution](specification.md#evolution)). All eight pillars are at `0.2.3`. No installed file changes, so existing adopters only move their recorded revision, as the [identifier migration map](docs/id-migration.md#023) says. Composition verified with [`tools/check_spec.py`](tools/check_spec.py) and a [minimal adoption trial round](docs/audits/adoption-trials-0.2.3.md).

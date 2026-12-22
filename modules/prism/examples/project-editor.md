@@ -43,7 +43,7 @@ Evidence for this example could show that direct and generated composition enter
 
 The scope, records, and results below are hypothetical. They show how an application could document a proposed Prism claim and decide whether the evidence is sufficient.
 
-**Claim category.** Workflow claim · Prism at Praxevant `0.2.3`
+**Claim category.** Workflow claim · Prism at Praxevant `0.2.4`
 
 **Claimed workflow.** From the project list or an incoming deep link, open a project, edit and save its information, navigate back with or without unsaved changes, handle invalid deep links, or request deletion and return to the list. This covers draft validation, guarded back navigation, permission refusal, dismissal, uncertain completion, status recovery, and a late outcome after selecting another project.
 

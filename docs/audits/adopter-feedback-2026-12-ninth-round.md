@@ -1,0 +1,14 @@
+# Adopter feedback, December 2026, ninth round
+
+**Date** 2026-12-22 · **Sources** issues #379 and #380 in Niizuki/Praxevant-dev, one in-use evaluation of five delegate tasks in a .NET simulation game with a Godot client, read at `415cc53` (0.2.1) and `9266543` (0.2.2) · **Method** each finding evaluated as [What Praxevant does with it](../../modules/invariant/feedback.md#what-praxevant-does-with-it) describes, against the rules at `8eecefe`, before anything changed
+
+| Finding | Evaluation and disposition |
+| --- | --- |
+| #379 A rule file was asked for together with a large diff, cut off by the harness and never seen | **Changed as suggested, and a defect fixed.** Confirmed in the reviewer's transcript: the result was saved to a file, its preview held only the diff, and the file was not opened again. The main file already asks for one file per call where output is shortened (#270), but the lines every brief carries did not, and a delegate keeps to its brief. They now ask for each rule file in a call of its own and for the last heading seen of each in the report, so the coordinator can see a file that was cut off. It is the second report of a failure nobody notices when it happens. The same transcript showed a defect in [`list_instruction_reads.py`](../../modules/invariant/tools/list_instruction_reads.py): it judged by the command alone and listed the file as read whole. It now marks such a read *cut*, unless the result still held the whole file, and counts a later opening of the saved result. A self-test case that failed first pins it. |
+| #379 Two reviewers ran tests without the testing file, which neither brief named | **Changed differently.** Both briefs asked for the check of the task table, and it added no row, while every file a brief named was asked for. The testing row speaks of changing behavior or a test, which a reviewer who only runs and breaks tests may not recognize. The brief now names `testing.md` for such a reviewer; the row stays as it is. |
+| #379 A long task loaded its rules again after each of three compactions | **Already covered** since 0.2.2, after the revision that task ran on: resume a delegate only while its history is short, otherwise brief a fresh one. The re-reading itself is the rule working, because a summary keeps names, not rules. |
+| #380 Claims to falsify, a request for the smallest counterexample, tests seen failing first and a filled-in “not checked” found what passing checks had missed (positive) | **Already covered.** Step 2 of `closing-work.md` asks for the claim, the counterexample and the cases a measurement leaves out, which is what the finding about a check that passed because of the samples it drew comes to. No change. |
+
+## Limits
+
+One project and one harness. The figures in #380 are the project's own and were not reproduced. The wording changes are pinned by no check; the [trials](../../trials/README.md) measure that they install, not that delegates follow them.

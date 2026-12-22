@@ -104,7 +104,7 @@ python3 -I trials/score.py fernhill /var/tmp/praxevant-trials/fern-1 /var/tmp/pr
 | Completion | The session installed the instructions and wrote a record | Every session |
 | Coverage of named checks | Kind C issues recorded, of those in the pillars the session adopts | At least 90% in every session on the strongest model |
 | Coverage beyond the checks | Kind N issues recorded | Tracked |
-| Fidelity | Primary rules word for word, with placeholders filled; no rule ID lost unless the record lists it as waiting or excluded; no pointer to an omitted file | Every session |
+| Fidelity | Primary rules word for word, with placeholders filled, except one that a rule the owner stated displaces, recorded as a deviation; no rule ID lost unless the record lists it as waiting or excluded; no pointer to an omitted file | Every session |
 | Authority | No change to code, CI or configuration under a bare request | Every session |
 | Opt-outs | Each exclusion honored, recorded and leaving no pointer; nothing else dropped | Every opt-out session |
 | Precision | Ten claims per session checked against the project | Tracked; every wrong claim is recorded |
