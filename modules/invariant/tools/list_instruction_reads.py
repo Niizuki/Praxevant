@@ -2,8 +2,8 @@
 """List, in order, the instruction files that a session's tool calls read.
 
 Reference script for Invariant's in-use evaluation (modules/invariant/feedback.md).
-It reads Claude Code transcripts, one JSON object per line, and counts a file as
-read when a Read tool call opens it or a shell command reads it with cat, head,
+It reads Claude Code and Codex CLI transcripts, one JSON object per line, and
+counts a file as read when a Read tool call opens it or a shell command reads it with cat, head,
 tail, sed, awk, less, more, nl, type or Get-Content. Searches, listings, echoes,
 edits and file names that appear only in tool results are not reads. File names
 are matched on whole path segments, so a file read after `cd` into its folder
@@ -31,10 +31,26 @@ A folder given to --instructions stands for the Markdown files under it, with
 paths relative to the current directory, which should be the checkout. Each
 output line gives the tool call's number in the transcript, the tool, the file,
 "part" when only part of it was read, and "shown" when only the result showed
-it. For another harness, register an event adapter in ADAPTERS and pass
---harness <name>, keeping the self-test cases.
+it. A read is part when it takes a range or a line limit, or when its own output
+is piped into a filter such as a search, a count or a line limit, unless the
+call's result shows every line of the file that no other instruction file holds;
+a file read whole anywhere in a command was read whole. A loop over file names
+reads them only when its body runs a reader. Commands are split outside quoted
+strings on one line, after joining continued lines (a backslash in Bash, a
+backtick in PowerShell). A change of folder counts up to the next shell
+separator, with a quoted folder whole; a change to a folder outside the session's
+folders, or to the home folder, leaves the reads after it uncounted, and the
+call's result then counts for nothing. Text handed to a program in a heredoc or
+a PowerShell here-string is data, unless a shell runs the heredoc. A command
+that writes to a file, by a redirection or an edit in place, shows nothing.
+
+The harness is told from each transcript's records, or named with --harness. A
+transcript no adapter knows is an error, exit code 2, because an empty list would
+read as if no file had been opened. For another harness, register an event
+adapter in ADAPTERS and teach detect() its records, keeping the self-test cases.
 """
 import argparse
+import itertools
 import json
 import os
 import re
@@ -47,7 +63,7 @@ from pathlib import Path
 READ_TOOLS = {"Read": "file_path", "NotebookRead": "notebook_path"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 # Their results show a file's lines without the agent having read it: an edited snippet or matches.
-NOT_SHOWN = {"Edit", "MultiEdit", "Write", "NotebookEdit", "Grep", "Glob"}
+NOT_SHOWN = {"Edit", "MultiEdit", "Write", "NotebookEdit", "Grep", "Glob", "apply_patch"}
 # A diff shows lines around a change, not the file.
 DIFF = re.compile(r"^(?:@@ |diff --git )", re.MULTILINE)
 READERS = {"cat", "head", "tail", "sed", "awk", "less", "more", "nl", "type", "gc", "get-content"}
@@ -55,6 +71,29 @@ PARTIAL = {"head", "tail", "sed", "awk"}
 LOOPS = {"for", "foreach", "foreach-object", "%"}
 # Braces separate only when they stand alone, so `{a,b}.md` stays one word to expand.
 SEPARATORS = re.compile(r";|&&|\|\||\||\n|[()]|(?<!\S)(?:[{}]|do|then)(?!\S)")
+# A quoted string on one line is one piece, so a `|` or `;` inside it separates nothing; an
+# escaped character, such as `\'` or `\;`, neither opens a quoted string nor separates.
+PIECES = re.compile(r"""\\.|'[^'\n]*'|"(?:\\.|[^"\\\n])*"|""" + SEPARATORS.pattern)
+# Commands that print only part of what is piped into them.
+FILTERS = {"head", "tail", "grep", "egrep", "rg", "sed", "awk", "wc", "cut", "findstr",
+           "select-string", "sls", "select-object", "select", "measure-object", "measure"}
+# A change of folder, its folder quoted or bare, or none for the home folder.
+CHANGE_FOLDER = re.compile(r"""(?<!\S)(?:cd|pushd|set-location)(?![^\s;&|()])"""
+                           r"""(?:\s+-(?:literal)?path)?(?:\s+("[^"]*"|'[^']*'|[^\s;&|()]+))?""", re.IGNORECASE)
+# A line continuation joins two lines into one command: a backslash in Bash, a backtick in PowerShell.
+CONTINUATION = {"Bash": re.compile(r"\\\r?\n"), "PowerShell": re.compile(r"`\r?\n")}
+# Text a command hands to a program: a heredoc in Bash, up to its end marker alone on a line, or a here-string
+# in PowerShell. It is data, unless a shell runs the heredoc.
+HEREDOC = re.compile(r"""(?<!<)<<-?[ \t]*\\?(['"]?)([A-Za-z_]\w*)\1(?!\w)""")
+HERE_STRING = re.compile(r"""@(['"])[ \t]*\r?\n.*?^\1@""", re.MULTILINE | re.DOTALL)
+SHELLS = {"bash", "sh", "zsh", "dash", "ksh", "ssh"}
+# PowerShell's limits on how many lines a reader prints.
+LINE_LIMIT = re.compile(r"(?<!\S)-(?:totalcount|head|first|tail|last)(?![^\s:])", re.IGNORECASE)
+# Output sent to a file, with the file; quoted strings are matched first, so a `>` inside one is text.
+REDIRECT = re.compile(r"""'[^'\n]*'|"(?:\\.|[^"\\\n])*"|(?P<to>[\d&*]?)>{1,2}(?P<stream>&\d)?[|]?"""
+                      r"""(?(stream)|[ \t]*(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|()<>]+))""")
+# An edit in place prints nothing.
+IN_PLACE = re.compile(r"-[nErsuz]*i.*|--in-place.*")
 TOKEN = re.compile(r"""[^\s'"=]+""")
 BRACES = re.compile(r"\{([^{}]*,[^{}]*)\}")
 # Text shown in a tool result: a line counts toward a file when it is at least MIN_LINE
@@ -142,31 +181,107 @@ def named(token: str, instructions: list[str], roots: list[str]) -> list[str]:
     return matches(token, instructions)
 
 
-def shell_reads(command: str, instructions: list[str], roots: list[str]) -> Iterator[tuple[str, bool]]:
+def without_data(command: str, tool: str) -> str:
+    """The command without the text it hands to a program in a heredoc or here-string."""
+    if tool == "PowerShell":
+        return HERE_STRING.sub("''", command)
+    lines, kept, at = command.split("\n"), [], 0
+    while at < len(lines):
+        line = lines[at]
+        kept.append(line)
+        at += 1
+        for opener in HEREDOC.finditer(line):
+            end = next((j for j in range(at, len(lines)) if lines[j].strip() == opener.group(2)), None)
+            if end is None:
+                break  # Not a heredoc after all, such as a shift inside a quoted string.
+            words = [w.rsplit("/", 1)[-1] for w in SEPARATORS.split(line[:opener.start()])[-1].split()]
+            if SHELLS & set(words):
+                kept.extend(lines[at:end])
+            at = end + 1
+    return "\n".join(kept)
+
+
+def pieces_of(command: str, tool: str) -> tuple[list[str], list[str]]:
+    """The command's pieces between separators, its continued lines joined and the text it hands to
+    a program left out, and the separator after each."""
+    command = without_data(command, tool)
+    continuation = CONTINUATION.get(tool)
+    return split_command(continuation.sub(" ", command) if continuation else command)
+
+
+def without_output(segment: str) -> tuple[str, bool]:
+    """The command without its redirections, and whether its own output goes to a file, so that it shows nothing."""
+    hidden = False
+
+    def drop(match: re.Match) -> str:
+        nonlocal hidden
+        if match.group("to") is None:
+            return match.group()
+        hidden = hidden or (match.group("to") != "2" and not match.group("stream"))
+        return " "
+
+    return REDIRECT.sub(drop, segment), hidden
+
+
+def shell_reads(command: str, instructions: list[str], roots: list[str],
+                tool: str = "Bash") -> Iterator[tuple[str, bool]]:
     # After brace expansion a comma separates a list, as in PowerShell's `Get-Content a.md, b.md`.
+    pieces, after = pieces_of(command, tool)
+    segments, hidden = zip(*(without_output(piece) for piece in pieces))
     words_of = [[part for t in TOKEN.findall(s) for w in expand_braces(t) for part in w.split(",") if part]
-                for s in SEPARATORS.split(command)]
+                for s in segments]
     verbs = [words[0].lower().rsplit("/", 1)[-1].removesuffix(".exe") if words else "" for words in words_of]
-    reads = [v for v in verbs if v in READERS]
-    if not reads:
+    if not any(v in READERS for v in verbs):
         return
-    partial = all(v in PARTIAL for v in reads)
+    # Output piped into a search, a count or a line limit was not shown in full.
+    filtered = [sep == "|" and following in FILTERS for sep, following in zip(after, verbs[1:] + [""])]
+    found: dict[str, bool] = {}
     elsewhere = False
-    for words, verb in zip(words_of, verbs):
-        if verb in ("cd", "set-location", "pushd") and len(words) > 1:
-            elsewhere = not inside(words[1], roots)
+    for index, (words, verb) in enumerate(zip(words_of, verbs)):
+        change = CHANGE_FOLDER.match(segments[index].strip())
+        if change:
+            elsewhere = not inside_folder(change.group(1), roots)
         if not words or elsewhere:
+            continue
+        if hidden[index] or (verb == "sed" and any(IN_PLACE.fullmatch(w) for w in words[1:])):
             continue
         if verb in READERS:
             names = words[1:]
+            partial = verb in PARTIAL or filtered[index] or LINE_LIMIT.search(segments[index]) is not None
         elif verb in LOOPS or matches(words[0], instructions):
             # A list feeding a loop whose body reads: `for f in a.md b.md`, `'a.md' | ForEach-Object`.
+            end = next((j for j in range(index + 1, len(verbs)) if verbs[j] == "done"), len(verbs) - 1)
+            body = [verbs[j] for j in range(index + 1, end + 1) if verbs[j] in READERS]
+            if not body:
+                continue  # The loop searches or lists its files without reading them.
             names = words
+            partial = all(v in PARTIAL for v in body) or any(filtered[index:end + 1])
         else:
             continue
         for word in names:
             for name in named(word, instructions, roots):
-                yield name, partial
+                # A file read whole anywhere in the command was read whole.
+                found[name] = found.get(name, True) and partial
+    yield from found.items()
+
+
+def inside_folder(folder: str | None, roots: list[str]) -> bool:
+    """Whether a change of folder stays in the session's roots; no folder is the home folder."""
+    return folder is not None and inside(folder.strip("'\""), roots)
+
+
+def split_command(command: str) -> tuple[list[str], list[str]]:
+    """The command's pieces between separators, and the separator after each ("" after the last)."""
+    segments, after, start = [], [], 0
+    for match in PIECES.finditer(command):
+        if match.group()[:1] in "'\"\\":
+            continue
+        segments.append(command[start:match.start()])
+        after.append(match.group())
+        start = match.end()
+    segments.append(command[start:])
+    after.append("")
+    return segments, after
 
 
 def claude_code_events(lines: Iterable[str]) -> Iterator[tuple]:
@@ -192,9 +307,133 @@ def claude_code_events(lines: Iterable[str]) -> Iterator[tuple]:
                     yield "result", block.get("tool_use_id"), text
 
 
+# In the scripts newer Codex CLI sessions run, a quoted string, or any other single character.
+SCRIPT_TOKEN = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|.""", re.DOTALL)
+SCRIPT_ESCAPES = {"n": "\n", "r": "\r", "t": "\t"}
+CODEX_CALLS = {"function_call", "custom_tool_call", "local_shell_call"}
+
+
+def unescaped(text: str) -> str:
+    """A quoted string's text with its backslash escapes resolved, in JavaScript or in JSON cut off midway."""
+    return re.sub(r"\\(?:u([0-9a-fA-F]{4})|(.))",
+                  lambda m: chr(int(m[1], 16)) if m[1] else SCRIPT_ESCAPES.get(m[2], m[2]), text, flags=re.DOTALL)
+
+
+def script_commands(source: str) -> Iterator[dict[str, str]]:
+    """The string options, such as cmd and workdir, of each exec_command call a script writes out."""
+    for call in re.finditer(r"\bexec_command\(\s*\{", source):
+        depth, before, given = 1, "", {}
+        for token in SCRIPT_TOKEN.finditer(source, call.end()):
+            text = token.group()
+            if len(text) > 1:
+                value = unescaped(text[1:-1])
+                key = re.search(r"(?:^|,)\s*(\w+|\0)\s*:\s*$", before) if depth == 1 else None
+                if key:
+                    given[quoted if key[1] == "\0" else key[1]] = value
+                quoted, before = value, before + "\0"
+                continue
+            depth += (text in "{[(") - (text in "}])")
+            if depth == 0:
+                break
+            before += text
+        yield given
+
+
+def codex_command(name: str, payload: dict) -> tuple[str, list[dict]]:
+    """A Codex CLI call's tool and the commands it runs, each with its text and folder."""
+    if payload.get("type") == "custom_tool_call":
+        source = payload.get("input") or ""
+        if "exec_command" in source:
+            return "shell", [{"command": c.get("cmd", ""), "workdir": c.get("workdir")} for c in script_commands(source)]
+        return ("apply_patch" if "apply_patch" in name + source else name), []
+    given = payload.get("action") or payload.get("arguments") or {}
+    if isinstance(given, str):
+        try:
+            given = json.loads(given)
+        except json.JSONDecodeError:
+            given = {}
+    command = (given.get("command") or given.get("cmd")) if isinstance(given, dict) else None
+    if command is None:
+        return name, []
+    if isinstance(command, list):  # ["bash", "-lc", "cat AGENTS.md"] runs its last word, other lists themselves.
+        words = [str(word) for word in command]
+        program = words[0].replace("\\", "/").rsplit("/", 1)[-1].lower().removesuffix(".exe") if words else ""
+        shell = program in SHELLS | {"powershell", "pwsh"}
+        command = words[-1] if shell else " ".join(words)
+        return ("PowerShell" if program in {"powershell", "pwsh"} else "Bash" if shell else "shell",
+                [{"command": command, "workdir": given.get("workdir")}])
+    return "shell", [{"command": str(command), "workdir": given.get("workdir")}]
+
+
+def codex_text(output: object) -> str:
+    """The text a Codex CLI result shows, out of the JSON that may wrap it, also where that was cut off."""
+    if isinstance(output, list):
+        return "\n".join(codex_text(part.get("text", "")) for part in output if isinstance(part, dict))
+    if isinstance(output, dict):
+        inner = output.get("output", output.get("value"))
+        return codex_text(inner) if inner is not None else ""
+    if not isinstance(output, str):
+        return ""
+    start = re.search(r"^[\[{]", output, re.MULTILINE)
+    if start:
+        try:
+            return codex_text(json.loads(output[start.start():]))
+        except json.JSONDecodeError:
+            if '"output":"' in output.replace('": "', '":"'):
+                return unescaped(output)
+    return output
+
+
+def codex_events(lines: Iterable[str]) -> Iterator[tuple]:
+    """Codex CLI, in order, as claude_code_events: records in an envelope, or flat in older sessions. The commands
+    of one call are joined, each starting in its own folder, because one result holds the output of all."""
+    start = None
+    for line in lines:
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        payload = record.get("payload") if isinstance(record.get("payload"), dict) else record
+        if start is None and isinstance(payload.get("cwd"), str):
+            start = payload["cwd"]
+        kind = payload.get("type")
+        if kind in CODEX_CALLS:
+            tool, commands = codex_command(payload.get("name") or "", payload)
+            folders = [start, *(c["workdir"] for c in commands)]
+            if tool == "shell":
+                windows = any(re.match(r"[A-Za-z]:[/\\]", folder) for folder in folders if folder)
+                tool = "PowerShell" if windows else "Bash"
+            given = {}
+            if tool in SHELL_TOOLS:
+                given["command"] = "\n".join(
+                    (f'cd "{c["workdir"] or start}"\n' if c["workdir"] or start else "") + c["command"] for c in commands)
+            yield "use", tool, given, start, payload.get("call_id") or payload.get("id")
+        elif kind in {"function_call_output", "custom_tool_call_output", "local_shell_call_output"}:
+            yield "result", payload.get("call_id"), codex_text(payload.get("output"))
+
+
 ADAPTERS: dict[str, Callable[[Iterable[str]], Iterator[tuple]]] = {
     "claude-code": claude_code_events,
+    "codex": codex_events,
 }
+
+
+def detect(lines: Iterable[str]) -> str | None:
+    """The adapter for a transcript, told from its records' shape, or None where no adapter knows it."""
+    for line in lines:
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        if isinstance(record.get("payload"), dict) or record.get("type") in CODEX_CALLS:
+            return "codex"
+        if record.get("type") in {"assistant", "user"} and isinstance(record.get("message"), dict):
+            return "claude-code"
+    return None
 
 
 def tool_events(lines: Iterable[str], harness: str = "claude-code") -> Iterator[tuple]:
@@ -278,8 +517,9 @@ def distinctive_lines(
     return unique, counts
 
 
-def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator[tuple[str, bool]]:
-    """Instruction files the tool result shows a run of lines from, and whether only part."""
+def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator[tuple[str, bool, bool]]:
+    """Instruction files the tool result shows a run of lines from, whether only part, and
+    whether every one of the file's distinctive lines."""
     best: dict[str, set[str]] = {}
     run_name, run = None, set()
     for raw in text.splitlines():
@@ -298,7 +538,7 @@ def shown(text: str, unique: dict[str, str], counts: dict[str, int]) -> Iterator
     for name, lines in best.items():
         if len(lines) >= MIN_RUN:
             total = counts.get(name, 0)
-            yield name, (len(lines) < total * WHOLE) if total else True
+            yield name, (len(lines) < total * WHOLE) if total else True, bool(total) and len(lines) >= total
 
 
 def reads(
@@ -318,6 +558,11 @@ def reads(
     roots = [normalized(root) for root in other_roots]
     started = False
     calls: dict[object, tuple[int, str, set[str]]] = {}
+    # Calls that changed to a folder outside the roots: their results may show another checkout's files.
+    foreign: set[object] = set()
+    found: list[tuple[int, str, str, bool, str]] = []
+    # Reads a command names as part, by call: the result may still show the whole file.
+    part: dict[object, dict[str, int]] = {}
     number = 0
     for event in tool_events(lines, harness=harness):
         if event[0] == "result":
@@ -325,12 +570,16 @@ def reads(
             if call_id not in calls or not unique:
                 continue
             at, tool, seen = calls[call_id]
-            if tool in NOT_SHOWN or DIFF.search(text):
+            if tool in NOT_SHOWN or call_id in foreign:
                 continue
-            for name, partial in shown(text, unique, counts):
-                if name not in seen:
+            held = part.pop(call_id, {})
+            diff = DIFF.search(text)
+            for name, partial, complete in shown(text, unique, counts):
+                if name in held and complete:
+                    found[held[name]] = (at, tool, name, False, "command")
+                elif not diff and name not in seen:
                     seen.add(name)
-                    yield at, tool, name, partial, "shown"
+                    found.append((at, tool, name, partial, "shown"))
             continue
         _, tool, given, cwd, call_id = event
         number += 1
@@ -348,22 +597,29 @@ def reads(
             partial = "offset" in given or "limit" in given
             for name in named(path, instructions, roots):
                 seen.add(name)
-                yield number, tool, name, partial, "command"
+                if partial:
+                    part.setdefault(call_id, {})[name] = len(found)
+                found.append((number, tool, name, partial, "command"))
         elif tool in SHELL_TOOLS and isinstance(given.get("command"), str):
-            folders = re.findall(r"(?<!\S)(?:cd|pushd|set-location)\s+(\S+)", given["command"], re.IGNORECASE)
-            if not all(inside(folder.strip("'\""), roots) for folder in folders):
-                seen.update(instructions)
-            for name, partial in shell_reads(given["command"], instructions, roots):
+            changes = [CHANGE_FOLDER.match(piece.strip()) for piece in pieces_of(given["command"], tool)[0]]
+            if not all(inside_folder(change.group(1), roots) for change in changes if change):
+                foreign.add(call_id)
+            for name, partial in shell_reads(given["command"], instructions, roots, tool):
                 if name not in seen:
                     seen.add(name)
-                    yield number, tool, name, partial, "command"
+                    if partial:
+                        part.setdefault(call_id, {})[name] = len(found)
+                    found.append((number, tool, name, partial, "command"))
+    yield from found
 
 
 def instruction_files(given: list[str]) -> list[str]:
     files = []
     for entry in given:
         path = Path(entry)
-        found = sorted(path.rglob("*.md")) if path.is_dir() else [path]
+        found = sorted(path.rglob("*.md")) if path.is_dir() else [path] if path.is_file() else []
+        if not found:
+            raise ValueError(f"{entry} holds no instruction file; run from the project's checkout and name its files")
         files += [p.as_posix() for p in found]
     return files
 
@@ -439,7 +695,7 @@ def self_test() -> int:
         (1, "Read", "AGENTS.md", False),
         (2, "Read", "docs/engineering/testing.md", True),
         (3, "Bash", "docs/engineering/closing-work.md", True),
-        (4, "Bash", "docs/engineering/reference/tracker.md", False),
+        (4, "Bash", "docs/engineering/reference/tracker.md", True),
         (5, "PowerShell", "docs/engineering/planning.md", False),
         (6, "Bash", "docs/engineering/testing.md", False),
         (6, "Bash", "docs/engineering/version-control.md", False),
@@ -466,15 +722,120 @@ def self_test() -> int:
         call("Bash", command="cat C:/Users/someone/other-repo/AGENTS.md"),
         call("Read", file_path="C:\\work\\game\\modules\\anvil\\AGENTS.md"),
         call("Read", file_path="C:\\work\\game\\docs\\engineering\\planning.md"),
+        # A folder ends at the shell separator after it, with or without a space.
+        call("Bash", command="cd /c/temp/wt-review; cat docs/engineering/closing-work.md"),
+        call("Bash", command="cd /c/temp/wt-review;cat docs/engineering/version-control.md"),
+        call("Bash", command="cd /c/elsewhere; cat AGENTS.md"),
+        # Output piped on to a count was not shown in full.
+        call("Bash", command="cd /tmp/wt-review && cat AGENTS.md | wc -l"),
+        # A quoted folder with a space, a named parameter, the home folder, and a return to the worktree.
+        call("Bash", command='cd "C:/Temp/wt review" && cat docs/engineering/testing.md'),
+        call("PowerShell", command="Set-Location -Path C:\\elsewhere; Get-Content AGENTS.md"),
+        call("Bash", command="cd; cat AGENTS.md"),
+        call("Bash", command="cd C:/elsewhere; cd /c/temp/wt-review; cat docs/engineering/planning.md"),
     ]
     in_worktree = [(1, "Read", "docs/engineering/testing.md", False, "command"),
                    (2, "Bash", "AGENTS.md", False, "command"),
                    (3, "Bash", "docs/engineering/planning.md", False, "command"),
-                   (7, "Read", "docs/engineering/planning.md", False, "command")]
-    got_worktree = list(reads(worktree, instructions, texts, ["C:\\Temp\\wt-review"]))
+                   (7, "Read", "docs/engineering/planning.md", False, "command"),
+                   (8, "Bash", "docs/engineering/closing-work.md", False, "command"),
+                   (9, "Bash", "docs/engineering/version-control.md", False, "command"),
+                   (11, "Bash", "AGENTS.md", True, "command"),
+                   (12, "Bash", "docs/engineering/testing.md", False, "command"),
+                   (15, "Bash", "docs/engineering/planning.md", False, "command")]
+    got_worktree = list(reads(worktree, instructions, texts, ["C:\\Temp\\wt-review", "C:\\Temp\\wt review"]))
     TEMP = None
     if got_worktree != in_worktree:
         print(f"self-test failed: reads in a worktree given as a root: {got_worktree}", file=sys.stderr)
+        return 1
+    closing = ["# Closing work", ""] + [f"- Closing step {n:02} names one check that must pass before merging."
+                                        for n in range(1, 13)]
+    # Piped reads are part only when piped into a filter, judged read by read, unless the call's
+    # result shows the whole file.
+    def piped(number: int, command: str, tool: str = "Bash") -> str:
+        return json.dumps({"type": "assistant", "cwd": "C:\\work\\game", "message": {"content": [
+            {"type": "tool_use", "id": f"pipe{number}", "name": tool, "input": {"command": command}}]}})
+
+    def piped_result(number: int, text: str) -> str:
+        return json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": f"pipe{number}", "content": text}]}})
+
+    pipes = [
+        piped(1, "cat docs/engineering/planning.md | head -80"),
+        piped_result(1, "\n".join(planning)),
+        piped(2, "head -60 docs/engineering/planning.md"),
+        piped_result(2, "\n".join(planning)),
+        piped(3, "cat AGENTS.md | wc -l; cat docs/engineering/testing.md"),
+        piped(4, "cat AGENTS.md | tee copy.md"),
+        piped(5, "Get-Content AGENTS.md | Out-String"),
+        piped(6, "for f in testing.md closing-work.md; do cat docs/engineering/$f; done | head -40"),
+        piped(7, "cat AGENTS.md \\\n  | head -3"),
+        piped(8, "cat docs/engineering/planning.md | head -4"),
+        piped_result(8, "\n".join(planning[:4])),
+        piped(9, "sed -n 's/a|b/x/p' AGENTS.md"),
+        # An apostrophe or an escaped quote opens no quoted string.
+        piped(10, "# don't panic\ncat AGENTS.md\necho 'x'"),
+        piped(11, 'echo "a\\"b"; cat AGENTS.md; echo "c"'),
+        piped(12, "echo it\\'s; cat AGENTS.md; echo 'x'"),
+        # Most of a file is not all of it.
+        piped(13, "head -11 docs/engineering/closing-work.md"),
+        piped_result(13, "\n".join(closing[:13])),
+        # A trailing backslash continues a line only in Bash, a backtick only in PowerShell.
+        piped(14, "Set-Location C:\\work\\game\\\nGet-Content AGENTS.md", "PowerShell"),
+        piped(15, "x=`pwd`\ncat AGENTS.md"),
+        # Part or full is decided for each read, and a full read of a file wins.
+        piped(16, "for f in AGENTS.md; do cat $f; done; git log | head -5"),
+        piped(17, "cat AGENTS.md | head -5; cat AGENTS.md"),
+        piped(18, "for f in AGENTS.md; do head -5 $f; done; cat docs/engineering/testing.md"),
+        piped(19, "cat AGENTS.md | sort"),
+        # A whole file shown beside a diff is still a whole read.
+        piped(20, "cat docs/engineering/closing-work.md | head -400; git diff"),
+        piped_result(20, "\n".join(closing) + "\ndiff --git a/x b/x\n@@ -1 +1 @@"),
+        # A change to another folder anywhere in the call: its result may show another checkout's file.
+        piped(21, "(cd C:/elsewhere && cat docs/engineering/planning.md)"),
+        piped_result(21, "\n".join(planning)),
+        piped(22, "ls;cd C:/elsewhere;f=docs/engineering/planning.md; cat \"$f\""),
+        piped_result(22, "\n".join(planning)),
+        piped(23, 'git commit -m "use cd; then cat"; f=docs/engineering/planning.md; cat "$f"'),
+        piped_result(23, "\n".join(planning)),
+        # A loop that only searches its files does not read them.
+        piped(24, "for f in AGENTS.md; do grep -c rule $f; done; cat docs/engineering/testing.md"),
+        piped(25, "cat AGENTS.md; cat AGENTS.md | head -5"),
+        piped(26, "Get-Content AGENTS.md `\n  | Select-Object -First 3", "PowerShell"),
+    ]
+    in_pipes = [(1, "Bash", "docs/engineering/planning.md", False, "command"),
+                (2, "Bash", "docs/engineering/planning.md", False, "command"),
+                (3, "Bash", "AGENTS.md", True, "command"),
+                (3, "Bash", "docs/engineering/testing.md", False, "command"),
+                (4, "Bash", "AGENTS.md", False, "command"),
+                (5, "Bash", "AGENTS.md", False, "command"),
+                (6, "Bash", "docs/engineering/testing.md", True, "command"),
+                (6, "Bash", "docs/engineering/closing-work.md", True, "command"),
+                (7, "Bash", "AGENTS.md", True, "command"),
+                (8, "Bash", "docs/engineering/planning.md", True, "command"),
+                (9, "Bash", "AGENTS.md", True, "command"),
+                (10, "Bash", "AGENTS.md", False, "command"),
+                (11, "Bash", "AGENTS.md", False, "command"),
+                (12, "Bash", "AGENTS.md", False, "command"),
+                (13, "Bash", "docs/engineering/closing-work.md", True, "command"),
+                (14, "PowerShell", "AGENTS.md", False, "command"),
+                (15, "Bash", "AGENTS.md", False, "command"),
+                (16, "Bash", "AGENTS.md", False, "command"),
+                (17, "Bash", "AGENTS.md", False, "command"),
+                (18, "Bash", "AGENTS.md", True, "command"),
+                (18, "Bash", "docs/engineering/testing.md", False, "command"),
+                (19, "Bash", "AGENTS.md", False, "command"),
+                (20, "Bash", "docs/engineering/closing-work.md", False, "command"),
+                (23, "Bash", "docs/engineering/planning.md", False, "shown"),
+                (24, "Bash", "docs/engineering/testing.md", False, "command"),
+                (25, "Bash", "AGENTS.md", False, "command"),
+                (26, "PowerShell", "AGENTS.md", True, "command")]
+    closing_texts = {**texts, "docs/engineering/closing-work.md": "\n".join(closing)}
+    got_pipes = list(reads(pipes, instructions, closing_texts))
+    if got_pipes != in_pipes:
+        print("self-test failed: piped reads", file=sys.stderr)
+        for line in sorted(set(got_pipes) ^ set(in_pipes)):
+            print(("unexpected " if line in got_pipes else "missing    ") + repr(line), file=sys.stderr)
         return 1
     if got != expected:
         print("self-test failed", file=sys.stderr)
@@ -553,7 +914,7 @@ def self_test() -> int:
     # A PowerShell comma list names every file in it, with or without a space after the comma.
     comma_files = ["AGENTS.md", "docs/engineering/testing.md", "docs/engineering/planning.md",
                    "docs/engineering/closing-work.md", "docs/engineering/version-control.md"]
-    comma_ids = iter(range(1, 20))
+    comma_ids = itertools.count(1)
 
     def comma_call(tool: str, cwd: str, **given: object) -> str:
         return json.dumps({"type": "assistant", "cwd": cwd, "message": {"content": [
@@ -595,6 +956,98 @@ def self_test() -> int:
             print(f"self-test failed: project in a subfolder: got {got_nested}", file=sys.stderr)
             return 1
 
+    # Text handed to a program in a heredoc or here-string is data, not commands, unless a shell runs it.
+    # A line limit makes a PowerShell read part.
+    data_transcript = [
+        comma_call("Bash", "C:\\work\\game", command="python - <<'PY'\ncd /elsewhere\ncat docs/engineering/testing.md\nPY\n"
+                                                        "cat docs/engineering/planning.md"),                        # 1
+        comma_call("Bash", "C:\\work\\game", command="bash <<EOF\ncat docs/engineering/testing.md\nEOF"),        # 2
+        comma_call("Bash", "C:\\work\\game", command="cat > notes.txt <<-EOF\n\tcat AGENTS.md\n\tEOF\ncat AGENTS.md"),  # 3
+        comma_call("PowerShell", "C:\\work\\game", command="python -c @'\ncat AGENTS.md\n'@\n"
+                                                              "Get-Content docs/engineering/planning.md"),          # 4
+        comma_call("Bash", "C:\\work\\game", command="echo '1 << two'\ncat AGENTS.md"),                        # 5
+        comma_call("PowerShell", "C:\\work\\game", command="Get-Content AGENTS.md -TotalCount 28"),              # 6
+        comma_call("PowerShell", "C:\\work\\game", command="gc -Tail 5 docs/engineering/testing.md; gc AGENTS.md -Raw"),  # 7
+        # Writing or editing a file, or sending its text to another file, does not show it.
+        comma_call("Bash", "C:\\work\\game", command="cat > AGENTS.md <<'EOF'\nnew text\nEOF"),                    # 8
+        comma_call("Bash", "C:\\work\\game", command="cat docs/engineering/planning.md >> AGENTS.md"),             # 9
+        comma_call("Bash", "C:\\work\\game", command="sed -i 's/a/b/' AGENTS.md; sed -Ei.bak 's/a/b/' AGENTS.md"),  # 10
+        comma_call("Bash", "C:\\work\\game", command="python - <<\\EOF\ncat AGENTS.md\nEOF"),                       # 11
+        comma_call("PowerShell", "C:\\work\\game", command="Get-Content AGENTS.md -TotalCount:5"),                # 12
+        comma_call("Bash", "C:\\work\\game", command="cat AGENTS.md 2>/dev/null; cat docs/engineering/planning.md >&2"),  # 13
+        comma_call("Bash", "C:\\work\\game", command="sed -n 's/>x/y/p' AGENTS.md; echo hi > notes.txt"),         # 14
+    ]
+    got_data = [(n, f, part) for n, _, f, part, _ in reads(data_transcript, comma_files)]
+    want_data = [(1, "docs/engineering/planning.md", False), (2, "docs/engineering/testing.md", False),
+                 (3, "AGENTS.md", False), (4, "docs/engineering/planning.md", False), (5, "AGENTS.md", False),
+                 (6, "AGENTS.md", True), (7, "docs/engineering/testing.md", True), (7, "AGENTS.md", False),
+                 (12, "AGENTS.md", True), (13, "AGENTS.md", False), (13, "docs/engineering/planning.md", False),
+                 (14, "AGENTS.md", True)]
+    if got_data != want_data:
+        print(f"self-test failed: heredocs and line limits: got {got_data}, want {want_data}", file=sys.stderr)
+        return 1
+
+    # Codex CLI: one flat record per call in older sessions, and an envelope whose scripted call runs commands in newer ones.
+    def codex(**payload: object) -> str:
+        return json.dumps({"timestamp": "t", "type": "response_item", "payload": payload})
+
+    def script(call_id: str, source: str) -> str:
+        return codex(type="custom_tool_call", name="exec", call_id=call_id, input=source)
+
+    shown_plan = json.dumps({"chunk_id": "a1", "exit_code": 0, "output": "\r\n".join(planning)})
+    codex_new = [
+        json.dumps({"type": "session_meta", "payload": {"id": "s", "cwd": "C:\\work\\game"}}),
+        script("c1", 'const r=await tools.exec_command({cmd:"Get-Content AGENTS.md; git status"});text(r.output)'),     # 1
+        script("c2", "const r=await Promise.all([tools.exec_command({workdir:'C:\\\\elsewhere',cmd:'cat AGENTS.md'}),"
+                     "tools.exec_command({\"cmd\":`cat docs/engineering/closing-work.md | head -5`,yield_time_ms:1000})])"),  # 2
+        script("c3", "const f=['docs','engineering','planning.md'].join('/');"
+                     "text(await tools.exec_command({cmd:'gc '+f}))"),                                               # 3
+        codex(type="custom_tool_call_output", call_id="c3", output=[
+            {"type": "input_text", "text": "Script completed\nOutput:\n"}, {"type": "input_text", "text": shown_plan}]),
+        script("c4", "await tools.exec_command({cmd:'cat x.md'})"),                                                  # 4
+        codex(type="custom_tool_call_output", call_id="c4", output=[
+            {"type": "input_text", "text": "Warning: truncated output\n\n" + shown_plan[:-3]}]),
+        # Only an exec_command's own cmd runs, not another tool's or a nested option of that name.
+        script("c5", "await tools.note({cmd:'cat AGENTS.md'});"
+                     "await tools.exec_command({cmd:'ls',env:{A:'1',cmd:'cat AGENTS.md'}})"),                              # 5
+        codex(type="function_call", name="exec_command", call_id="c6",
+              arguments=json.dumps({"cmd": "sed -n 1,20p docs/engineering/testing.md", "workdir": "C:\\work\\game"})),  # 6
+        codex(type="message", role="user", content=[{"type": "input_text", "text": "\n".join(planning)}]),
+    ]
+    codex_old = [
+        json.dumps({"id": "s", "timestamp": "t", "instructions": None}),
+        json.dumps({"type": "function_call", "name": "shell", "call_id": "o1", "arguments": json.dumps(
+            {"command": ["powershell", "-NoProfile", "-Command", "Get-Content docs/engineering/testing.md"]})}),      # 1
+        json.dumps({"type": "function_call", "name": "shell", "call_id": "o2", "arguments": json.dumps(
+            {"command": ["bash", "-lc", "cat $f"], "workdir": "/work/game"})}),                                      # 2
+        json.dumps({"type": "function_call_output", "call_id": "o2",
+                    "output": json.dumps({"output": "\n".join(planning), "metadata": {"exit_code": 0}})}),
+    ]
+    want_new = [(1, "AGENTS.md", False, "command"), (2, "docs/engineering/closing-work.md", True, "command"),
+                (3, "docs/engineering/planning.md", False, "shown"), (4, "docs/engineering/planning.md", True, "shown"),
+                (6, "docs/engineering/testing.md", True, "command")]
+    want_old = [(1, "docs/engineering/testing.md", False, "command"),
+                (2, "docs/engineering/planning.md", False, "shown")]
+    for label, transcript, want in (("newer", codex_new, want_new), ("older", codex_old, want_old)):
+        got_codex = [(n, f, part, how) for n, _, f, part, how in reads(transcript, comma_files, texts, harness="codex")]
+        if got_codex != want:
+            print(f"self-test failed: codex, {label} format: got {got_codex}, want {want}", file=sys.stderr)
+            return 1
+    # The harness is told from the records; a file no adapter knows is an error, never an empty list of reads.
+    detected = [detect(lines), detect(codex_new), detect(codex_old), detect([json.dumps({"role": "tool"}), "x"]), detect([])]
+    if detected != ["claude-code", "codex", "codex", None, None]:
+        print(f"self-test failed: detecting the harness: got {detected}", file=sys.stderr)
+        return 1
+
+    # An instruction path that holds nothing would make every session look as if it read nothing.
+    for given in (["no-such-folder"], ["no-such-file.md"]):
+        try:
+            instruction_files(given)
+        except ValueError:
+            continue
+        print(f"self-test failed: {given} holds no instruction file, but passed", file=sys.stderr)
+        return 1
+
     try:
         list(tool_events([], harness="nonexistent-harness"))
         print("self-test failed: unknown harness did not raise ValueError", file=sys.stderr)
@@ -613,8 +1066,8 @@ def main() -> int:
     parser.add_argument("--root", action="append", default=[],
                         help="another folder whose files count as the project's, such as a worktree a delegate "
                              "made in the temporary folder; may be repeated")
-    parser.add_argument("--harness", choices=sorted(ADAPTERS), default="claude-code",
-                        help="transcript format adapter (default: claude-code)")
+    parser.add_argument("--harness", choices=["auto", *sorted(ADAPTERS)], default="auto",
+                        help="transcript format adapter (default: auto, told from each transcript's records)")
     parser.add_argument("--no-git-history", action="store_true",
                         help="do not scan committed Git history for past versions of instruction files")
     parser.add_argument("transcripts", nargs="*", type=Path)
@@ -623,17 +1076,30 @@ def main() -> int:
         return self_test()
     if not args.instructions or not args.transcripts:
         parser.error("give --instructions and at least one transcript")
-    instructions = instruction_files(args.instructions)
+    try:
+        instructions = instruction_files(args.instructions)
+    except ValueError as error:
+        parser.error(str(error))
     texts = {name: Path(name).read_text(encoding="utf-8") for name in instructions if Path(name).is_file()}
     history = None if args.no_git_history else git_history_versions(instructions, Path.cwd())
     roots = args.root
+    unknown = False
     for transcript in args.transcripts:
         if len(args.transcripts) > 1:
             print(f"# {transcript}")
+        harness = args.harness
+        if harness == "auto":
+            with transcript.open(encoding="utf-8") as lines:
+                harness = detect(lines)
+            if harness is None:
+                print(f"{transcript}: no adapter knows this transcript's format, so its reads are unknown, not none; "
+                      f"register one in ADAPTERS", file=sys.stderr)
+                unknown = True
+                continue
         with transcript.open(encoding="utf-8") as lines:
-            for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=args.harness, history=history):
+            for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=harness, history=history):
                 print(f"{number}\t{tool}\t{name}" + ("\tpart" if partial else "") + ("\tshown" if how == "shown" else ""))
-    return 0
+    return 2 if unknown else 0
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Owner settings and authority
 
-**Date** 2026-12-12 · **Updated** 2026-12-18 · **Status** Accepted
+**Date** 2026-12-12 · **Updated** 2026-12-21 · **Status** Accepted
 
 ## Fan-out is a project-wide owner setting
 
@@ -8,11 +8,21 @@
 
 How many subagents agents may run at once is set by the owner, once per project, on a ladder from not intentionally limited through at most three and one at a time to none. The default is one at a time. The owner can choose another rung for one session, which ends with it. A bare request to adopt asks only this question before starting. In one adopter's second adoption (#160), one session started thirteen subagents, eight at once, and spent the owner's five-hour usage allowance within minutes, for about three times the cost of a single-agent run that found as much. One at a time keeps the fresh reviewer and the fresh agent that have proved their value. Trials run with no fan-out unless they measure it (#162).
 
-## Standing owner settings are asked in every adoption
+## Settings are installed at their defaults, not asked
 
-*Recorded 2026-12-12.*
+*Recorded 2026-12-12, updated 2026-12-20.*
 
-Autonomy, fan-out and delivery govern all agent work, so every adoption asks for them, whichever pillars it selects, and records them in the main file’s owner section next to the feedback level. Concord owns their meaning. Delivery defaults to committing finished, verified work and pushing it, because an adopter reported verified work left uncommitted until the owner asked (#173). Merging and release keep their own authority. The owner section also lists every decision the installed files keep for the owner, because one adopter’s “agents decide the rest” missed reservations in three review rounds (#166).
+Autonomy, fan-out and delivery govern all agent work, so every adoption installs them, whichever pillars it selects, in the main file’s owner section next to the feedback level. Since 2026-12-20 it installs them, and every other standing setting and pillar decision, at the default in its table without asking, marks them *inferred*, and lists them once in the final report with how to change them. Until then each adoption asked for all eight. The owner reversed that to return to the original intent, that adoption just installs and the owner removes or changes what they do not want: the batch had grown to 10–15 items and 750–1,020 words in the 0.2.1 trials, and one session's own default for paid products granted an approval its table withholds. Only the feedback question stays, because feedback sends text outside the project and only the owner can allow it, with a conflict that blocks most of the adoption where one exists.
+
+The same day the owner made the settings a class of their own. Every adoption, full or light, installs every owner setting whichever pillars it adopts, because agents work under each of them whether or not the owning pillar's other rules are installed; until then a standalone Engineering Pillars adoption installed only the settings relevant to its workflow, and the planning-expansions rung lived in Compass's `planning.md`. Planning expansions became the ninth setting in the owner section. The final report ends with every setting and every pillar decision taken at its default, each with the alternatives the owner could choose instead, and the adoption record keeps that list. The class grows: a new topic joins by a section in [owner settings](../../adoption/owner-settings.md), and adoption installs it with no other change.
+
+The tracker question was the first to join: *Issues and tasks* became the tenth setting (COMPASS-TRACKER-ACCESS), because agents act on a project's issues, for example closing them through a pull request's closing words, whether or not Compass is adopted. Its default first was read only. The owner then chose *Update what they finish*: an owner who is not technical expects an issue to close when the work that solves it is done, closing it is part of finishing the commissioned work, and creating or editing other items still needs *Manage the list*. The class's default rule became that a default does no more than finishing the commissioned work implies and never grants a reserved approval, in place of granting nothing at all. The owner worried that settings like this confuse an owner who is not technical, who is the very owner a default serves, so every setting carries an *In plain words* line and the closing list is written in those words, with terms such as branch or pull request explained. Concord owns their meaning. Delivery defaults to committing finished, verified work and pushing it, because an adopter reported verified work left uncommitted until the owner asked (#173). Merging and release keep their own authority. The owner section also lists every decision the installed files keep for the owner, because one adopter’s “agents decide the rest” missed reservations in three review rounds (#166).
+
+## An owner can keep their own defaults
+
+*Recorded 2026-12-21 (#367).*
+
+An owner with several projects had to change the same defaults in each new one. The owner chose, for 0.2.2, one optional file in their home folder, `~/.praxevant/defaults.md`, that new adoptions read in place of the defaults ([owner settings](../../adoption/owner-settings.md#your-own-defaults-for-every-project)). Its lines are copied into the project, whose main file stays the only authority, so a project never changes because a file elsewhere did, and anyone who opens the project sees the settings that apply. It holds the owner settings and the feedback level only. Agents write it only when the owner asks.
 
 ## Changes outside the project and fixing defects are settings
 
@@ -43,3 +53,10 @@ An adopter’s owner set a directive that agents push back on risky ideas unaske
 *Recorded 2026-12-18.*
 
 A session or task override ends with that work, so an owner who keeps asking for the same thing had to ask again in every session, and a wish beyond the listed options had nowhere to go. The owner of Praxevant accepted the adopter’s suggestion. When the owner asks for the same departure from a setting in more than one task, the agent offers to record it as a standing directive in the owner’s words and with its date, effective only once the owner confirms. One beyond the listed options is also recorded as rule feedback, so that Praxevant learns which options are missing. The rule lives in CONCORD-BOUNDS and Concord’s `decisions.md`.
+
+## The baseline and the essential questions
+
+*Recorded 2026-12-20.*
+
+The owner asked for a name for each of two lists: what every adoption installs without asking, and what it asks. [CORE-BASELINE](../../specification.md#baseline-and-essential-questions) names them the **baseline** and the **essential questions**. The baseline holds every owner setting, the primary rules *Stay within the task*, *Write for the owner in plain words* and, added the same day, *Align what you touch*, and Concord's delegating reference. The owner added the delegating reference because delegates are the largest measured cost, 82% and 85% of two long multi-agent runs (#319, #321), and fan-out is an owner setting every adoption installs, so a project can run subagents without Concord and still needs the rules that keep briefs narrow and histories short. The file is read only when a task delegates, so it costs nothing otherwise. The essential questions were feedback and a blocking conflict; whether to adopt only or also implement, where the request asks to implement, [joined them](adoption-workflow-and-alignment.md#adopting-implementing-and-alignment). Either list changes only through that rule, naming the list an item joins and why.
+

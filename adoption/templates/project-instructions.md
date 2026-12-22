@@ -11,7 +11,7 @@
 
 ## Owner
 
-`<Only what the owner stated, each with its date. Inferred preferences go in the collaboration record, marked inferred, with an open question.>`
+`<What the owner stated, each with its date, and every owner setting below, marked chosen or inferred. Other inferred preferences go in the collaboration record or, without Concord, in the adoption record.>`
 
 - Autonomy: `<compiled line from adoption/owner-settings.md>` [CONCORD-ABSENCE]
 - Fan-out: `<compiled line from adoption/owner-settings.md>` [CONCORD-FANOUT]
@@ -21,11 +21,14 @@
 - Defects outside the task: `<compiled line from adoption/owner-settings.md>` [CONCORD-OBSERVATION]
 - Rework depth: `<compiled line from adoption/owner-settings.md>` [CONCORD-STEWARD]
 - Candor: `<compiled line from adoption/owner-settings.md>` [CONCORD-CANDOR]
+- Planning expansions: `<compiled line from adoption/owner-settings.md>` [CORE-EXPANSIONS]
+- Issues and tasks: `<compiled line from adoption/owner-settings.md>` [COMPASS-TRACKER-ACCESS]
+- Reviews: `<compiled line from adoption/owner-settings.md>` [CONCORD-REVIEW-FIX]
 
 Waits for the owner, whatever the settings [CONCORD-BOUNDS] (your tool’s own permission prompts and refusals still apply under every setting; if the project keeps a longer list of reservations, name its file here):
-- Tests & reviews: skipping or disabling a test; switching off testing steps; letting a review change code.
+- Tests & reviews: skipping or disabling a test; switching off testing steps; letting a review change more than the *Reviews* setting allows.
 - Git & public: force-pushing while the owner is present or on a shared branch; changing remotes; deleting a branch or workspace with uncommitted, unmerged, other people’s or unclear-owner work; public release, licence, visibility or product direction.
-- External, paid & secrets: anything with a paid plan; creating, changing or moving secrets; destructive or externally consequential checks; an outside-the-project change not allowed above, or anything irreversible or sent outside.
+- External, paid & secrets: anything with a paid plan; creating, changing or moving secrets; destructive or externally consequential checks; an outside-the-project change not allowed above, or anything irreversible or sent outside, other than what *Delivery*, *Merging* and *Issues and tasks* allow in the project’s own repository and tracker, and feedback to Praxevant at the level the owner chose.
 - Scope & decisions: an irreversible migration; a technology choice not delegated; a large change no task, stage, audit or delegation covers; auditing a whole large system; any out-of-task defect needing a design or product decision (plus large/broad defects unless allowed above).
 
 ## Praxevant
@@ -38,13 +41,15 @@ At the regular level, sample finished work at `<checkpoints, such as closing a s
 
 ## Always
 
-Read this whole file, including project sections below. Open matching files from [Open the files for your task](#open-the-files-for-your-task) before starting, and again whenever work reaches a new row or after context compaction (a summary keeps names, not rules). Read each file to its end: where your tool shortens long output, read one file per call, in parts at section breaks, and check that its last section appeared.
+Read this whole file, including project sections below. Open matching files from [Open the files for your task](#open-the-files-for-your-task) before starting, and again whenever work reaches a new row or after context compaction (a summary keeps names, not rules). Read each file, or the section a brief names, to its end: where your tool shortens long output, read one file per call, in parts at section breaks, each starting where the last ended, and check that its last section appeared.
 
-`<Remove when installing: in a single- or partial-pillar adoption, keep Stay within the task and only the bullets owned by the selected pillar(s).>`
+`<Remove when installing: in a single- or partial-pillar adoption, keep the baseline bullets, Stay within the task, Write for the owner in plain words and Align what you touch, and only the bullets owned by the selected pillar(s). Keep the Handing work to another agent row in every adoption.>`
 
 - **Test first.** For a meaningful behavior change, use an existing entry point or add the minimum runnable path. Write and run a focused test as soon as it can exercise that path. See it fail for the expected reason before implementing the behavior under test. [ANVIL-TDD]
 - **Keep checks honest.** Never weaken a test or a requirement to get a pass. [ANVIL-VERIFY-FIRST]
 - **Stay within the task.** Do what you were asked and allowed to do. If two rules conflict, name both, recommend one and ask. Carry on with the rest. [CONCORD-BOUNDS, CORE-AUTHORITY]
+- **Write for the owner in plain words.** In anything the owner must read, decide or approve, say first what it means in practice, then name the technical term, and explain terms they may not know in a few words. Assume the owner is not technical until this file says otherwise. [CONCORD-INVOLVEMENT]
+- **Align what you touch.** Where your change reaches code or documents that do not yet meet these rules, align those parts within the task. Add the rest to the alignment item in `<status path>` rather than widening the change. [CORE-ALIGNMENT]
 - **Protect what exists.** Before deleting or replacing anything, including data in a migration, check for real data and users. [FOUNDATION-PRESERVE, FOUNDATION-MIGRATE]
 - **Keep Git safe.** Start from the latest `<default branch, such as main>`. Work that joins another branch starts as `version-control.md` says. Leave changes that are not yours alone. Run the full check before merging. If a force push is needed, report why and check that it erases nobody’s work. If the owner is present, wait for approval. If you cannot tell that it is safe, do not push. [CONCORD-CHANGES, CONCORD-REWRITE]
 - **Ask before anything paid.** Get approval before using something with a paid plan, even its free tier. [FOUNDATION-PREMIUM]
@@ -62,7 +67,7 @@ They do not load by themselves. Open every matching row before starting and agai
 
 | Task | File |
 | --- | --- |
-| Changing behavior, a test, or a document that a check reads | `testing.md` |
+| Changing behavior, a test, an automated check, or a document that a check reads | `testing.md` |
 | Finishing work, reviewing a change, briefing a reviewer, or opening, readying or merging a pull request | `closing-work.md` |
 | Planning multi-step work, roadmaps, stages, dependency gates, or deferred matters | `planning.md` |
 | Auditing a stage, campaign, whole system, architecture, or repository conformance | `audits.md` |
@@ -71,7 +76,7 @@ They do not load by themselves. Open every matching row before starting and agai
 | Committing, pushing, merging or making anything public; sweeping branches and workspaces in an audit | `version-control.md` |
 | Settings | `configuration.md` |
 | Screens and components, including text or behavior added to an existing screen | `ui.md` |
-| Writing, moving or retiring a document, placing a file | `documentation.md` |
+| Writing, moving or retiring a document, including a record, register or readme a change updates; placing a file | `documentation.md` |
 | Needing a decision, finding an out-of-task defect, being blocked, needing an outside change, stopping a server or process you started, failing twice at the same step, proposing a larger change | `decisions.md` |
 
 Needed less often (secondary files above link their own child references inside the same pillar):
@@ -82,6 +87,6 @@ Needed less often (secondary files above link their own child references inside 
 | Handing work to another agent | `reference/delegating.md` |
 | Working while the owner is away, or alone through several stages | `reference/working-unattended.md` |
 | Exposing operations to agents | `reference/agent-tools.md` |
-| Changing a material claim in `<the project’s kinds of prose, such as a thesis, specification or worked example>` | `reference/checking-claims.md` |
+| Changing a material claim in `<the project’s kinds of prose, such as a thesis, specification or worked example>`, or writing in any document what a check or test covers | `reference/checking-claims.md` |
 | Writing rules or agent instructions | `reference/writing-instructions.md` |
 | A rule was unclear, contradicted another, wasted work or caught a mistake, something worked that the rules lack, or an in-use review is due | `reference/rule-feedback.md` |

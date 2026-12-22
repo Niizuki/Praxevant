@@ -39,3 +39,5 @@ Different guarantees may govern one capability. For example, a diagnostic operat
 ## Conformance
 
 **INVARIANT-DECLARE** A declaration identifies scope, revision, applicable rules, exclusions, deviations, verified outcomes, review date and confidence limits. Use evidence from the target system and behavior. Record actual reviewer independence and any outstanding migration. The [adoption record](../../adoption/templates/adoption-record.md) captures the result. See the [audit method](../compass/audits.md) and [adoption entry point](adopt/README.md). For this distribution, the [repository adoption record](../../docs/adoption.md) and [change history](../../CHANGELOG.md) identify the revision.
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

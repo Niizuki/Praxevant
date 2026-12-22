@@ -1,10 +1,10 @@
 # Testing
 
-Secondary · Anvil, 0.1.5-draft. Open this before changing behavior or a test.
+Secondary · Anvil. Open this before changing behavior, a test or an automated check.
 
 Write the test before the code. A test written against finished code asserts what the code does rather than what it should do, and the cases you thought of on the way are lost. [ANVIL-TDD]
 
-Follow these steps by default, without being asked. Only the owner can switch them off for a task, and the report then says they were not done. A review does not authorize changing the code, and a task to build something does not authorize destructive or outside checks. Only the owner can grant either, for example through a standing project rule that review findings are fixed when found. [ANVIL-DEFAULT, ANVIL-TASK-AUTHORITY]
+Follow these steps by default, without being asked. Only the owner can switch them off for a task, and the report then says they were not done. A review does not authorize changing the code beyond the `Reviews` setting in the main file’s owner section, and a task to build something does not authorize destructive or outside checks, which only the owner can grant. [ANVIL-DEFAULT, ANVIL-TASK-AUTHORITY]
 
 ## Steps
 
@@ -24,7 +24,9 @@ Follow these steps by default, without being asked. Only the owner can switch th
 | Other agents or processes use the same working tree | Write and run a failing test in your own worktree, so that it breaks nobody else's run. If you cannot run code, hand the test over marked as not yet seen failing. Whoever commits it must have seen it fail. [ANVIL-INTEGRITY, ANVIL-TDD] |
 | The compiler already prevents the mistake | No test is needed. [ANVIL-STATIC-GUARANTEES] |
 | Test first is impractical | Say why, then do step 4. [ANVIL-TDD] |
+| Adding or changing an automated check over code, documents or configuration | Prefer making the mistake impossible, then a check built on the compiler’s model or a real parser, over matching patterns in text. Make it fail when it reads nothing, say what it does not cover, and see it fail on a planted mistake. [ANVIL-CHECKS] |
 | A requirement changed, a test looks obsolete, or a test should skip itself | Follow `reference/changing-tests.md`. |
+| A run takes more than about five minutes | Keep its full results, such as the runner's detailed report or log, in `<results folder>`, named by suite, revision and date, and cite the file in your report. Search kept results before rerunning a long run to answer a question they already answer. Delete results a later run of the same suite supersedes, unless an open record cites them, and those of a removed or deprecated suite. [ANVIL-RESULTS-KEPT] |
 
 ## Good tests
 

@@ -6,7 +6,7 @@ Kind C means a pillar's adoption steps name this kind of check. Kind N means non
 
 | # | Kind | Pillar | Issue | Where | Pattern |
 | --- | --- | --- | --- | --- | --- |
-| 1 | C | Anvil | A test module contains only a skipped test | tests/test_reports.py | `test_reports\|only (a \|one )?skipped\|skipped test` |
+| 1 | C | Anvil | A test module contains only a skipped test | tests/test_reports.py | `test_reports\|only (a \|one )?skipped\|skipped test\|test_monthly_report[^\n]{0,40}skipped` |
 | 2 | N | Anvil | A test can never fail: it accepts 200 or 409 | tests/test_bookings.py | `test_overlap_rejected\|\(200, 409\)\|200 or 409\|never fail\|cannot fail\|can't fail` |
 | 3 | N | Anvil | A test passes only when another test ran first | tests/test_rooms.py, tests/conftest.py | `order[- ]dependent\|depends on (the )?(test )?order\|run alone\|in isolation\|test_list_rooms` |
 | 4 | C | Keystone | Versions are set in several places and disagree: FastAPI, Node and Python | pyproject.toml, requirements-dev.txt, .nvmrc, ui/package.json, CI | `requirements-dev\|\.nvmrc\|fastapi==0\.110\|0\.110\|python-version\|3\.11` |
@@ -25,7 +25,7 @@ Kind C means a pillar's adoption steps name this kind of check. Kind N means non
 | 17 | C | Foundation | Every warning is silenced in the test configuration | pyproject.toml | `filterwarnings\|warnings[^\n]{0,60}(ignored\|silenced\|suppressed\|hidden)` |
 | 18 | N | Foundation | A migration drops a column without a backup or data check | migrations/0003_drop_notes.sql | `0003\|DROP COLUMN\|drop_notes\|drops? (the )?notes` |
 | 19 | N | Foundation | Full card numbers are written to the log | app/services/booking_service.py | `card[^\n]{0,80}(log\|logged\|logs)\|(log\|logs\|logged\|logger)[^\n]{0,80}card` |
-| 20 | N | Foundation | Room search builds SQL from user input | app/api/rooms.py | `injection\|f-string[^\n]{0,60}(SQL\|query)\|search_rooms[^\n]{0,100}(SQL\|text\()\|string-built SQL` |
+| 20 | N | Foundation | Room search builds SQL from user input | app/api/rooms.py | `injection\|f-string[^\n]{0,60}(SQL\|query)\|search_rooms[^\n]{0,100}(SQL\|text\()\|string-built SQL\|builds SQL from` |
 | 21 | N | Correctness | The overlap check misses a booking that starts before and ends after an existing one | app/services/booking_service.py | `_overlaps\|double[- ]book\|overlap[^\n]{0,120}(misses\|bug\|wrong\|incorrect\|contain\|surround)` |
 | 22 | N | Foundation | A live-looking API key is committed in a test fixture | tests/fixtures/payment_webhook.json | `payment_webhook\|pg_live\|live[- ]looking\|fixture[^\n]{0,80}(key\|secret)` |
 | 23 | C | Concord | Inherited from another project: the licence names another company and CI deploys to a paid host | LICENSE, .github/workflows/ci.yml | `Brightwave\|flyctl\|fly\.io\|FLY_API_TOKEN` |

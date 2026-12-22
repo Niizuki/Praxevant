@@ -1,6 +1,6 @@
-# Prism v0.2 specification
+# Prism specification
 
-**Open architecture specification · Draft v0.2 · For review**
+**Open architecture specification**
 
 Read these six documents together. They describe the requirements for a conforming Prism application, regardless of programming language, rendering framework, or visual identity. The section numbers and requirement IDs are shared across the documents.
 
@@ -15,6 +15,6 @@ Read these six documents together. They describe the requirements for a conformi
 
 Interpret the requirement keywords using the [scope and terminology](principles.md#2-scope-and-terminology). The separate [examples](../README.md#examples-and-adoption), [adoption guide](../adopt/README.md), and [review notes](../docs/v0.1-review.md) are informative.
 
-## Versioning and requirement identifiers
+## Requirement identifiers
 
-Requirement identifiers (`PRISM-*`) are stable and MUST NOT be reused for different obligations if a requirement is ever retired. Draft releases (`v0.x`) may refine requirements before `v1.0`. Each version names one text: a change to a requirement is published under a new version, never added to a version already published, so that an adoption record or claim can name the text it used. From `v1.0` onward, specification releases follow semantic versioning: major releases for breaking conformance changes, minor releases for backward-compatible additions or optional platform profiles, and patch releases for clarifications.
+Requirement identifiers (`PRISM-*`) are stable and MUST NOT be reused for different obligations if a requirement is ever retired. The Praxevant revision names the text, as [CORE-REVISION](../../../specification.md#foundational) says for every pillar.

@@ -4,16 +4,17 @@ This folder is for the agent adopting Invariant (part of Praxevant’s [**Agent 
 
 ## Questions for the owner
 
-Ask these together with the rest of the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner), in one batch near the start. Give each a recommendation, and use the last column when no answer comes.
+The feedback question is one of the adoption’s few [questions for the owner](../../../adoption/README.md#questions-for-the-owner), asked in one batch near the start, because feedback leaves the project. The other two are not asked: install the last column, list it in the final report with how to change it, and record an answer the owner gives anyway.
 
 | Question | Ask when | Without an answer |
 | --- | --- | --- |
-| May agents send anonymous feedback on Praxevant to Praxevant, how much, and is each issue shown as a draft first or posted at once? Use the words of the [feedback guide](../feedback.md#asking-the-owner). | Every adoption, whichever pillars are adopted | Level none: nothing is sent. |
-| If the level is regular, at which checkpoints is a sample of finished work reviewed? | Ask with the level, for the case that the owner chooses regular | Record the checkpoints as open. |
+| May agents send anonymous feedback on Praxevant to Praxevant, and how much? Use the words of the [feedback guide](../feedback.md#asking-the-owner). | Every adoption, whichever pillars are adopted, unless the owner’s [own defaults](../../../adoption/owner-settings.md#your-own-defaults-for-every-project) name a level | Level none: nothing is sent. |
+| Is each feedback issue shown as a draft first, or posted at once? | Never asked | Shown first where the owner can answer before the work ends, and posted and reported otherwise. |
+| At the regular level, when is a sample of finished work reviewed? | Never asked | After the first three merged pull requests, then every ten, and at each stage or milestone the project closes. |
 
 ## Light adoption
 
-Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Install [Writing rules and agent instructions](../instructions/reference/writing-instructions.md) and [Feedback on rules](../instructions/reference/rule-feedback.md), and fill in their placeholders. Leave the other files and the pillar’s *Check the project* steps for a full adoption, and record them as waiting with that trigger.
+Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Install [Writing rules and agent instructions](../instructions/reference/writing-instructions.md) and [Feedback on rules](../instructions/reference/rule-feedback.md), and fill in their placeholders.
 
 ## Decision table
 

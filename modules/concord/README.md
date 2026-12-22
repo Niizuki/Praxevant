@@ -8,18 +8,22 @@
 
 ### Involvement and recommendations
 
-- **CONCORD-INVOLVEMENT** Ask or infer the owner’s technical familiarity, desired involvement, preferences and authority at adoption. Keep inferred traits apart from owner-stated rules, marked *inferred*, until confirmed — later sessions read anything in the owner section as direct owner authority. Adjust depth and terminology to the owner while keeping investigation rigor constant.
+- **CONCORD-INVOLVEMENT** Infer the owner’s technical familiarity, desired involvement, preferences and authority at adoption, without asking beyond the adoption’s essential questions. Keep inferred traits apart from owner-stated rules, marked *inferred*, until confirmed, because later sessions read the owner section as owner authority; only owner settings stand there at their defaults, each marked *inferred*. Adjust depth and terminology to the owner while keeping investigation rigor constant. Write anything the owner must read, decide or approve in plain words: say first what it means in practice, then name the technical term, and explain in a few words any term the owner may not know, such as branch or pull request. Until the owner section says otherwise, assume the owner is not technical, because defaults and reports matter most to the owner least able to read past jargon.
 - **CONCORD-RECOMMEND** Present every decision requiring owner input with a recommendation, rationale, material consequences and real alternatives. Within delegated authority, act on the recommendation and record assumptions and outcomes. Respect informed choices and reopen them only on material new evidence.
 
 ### Scope, boundaries and tool permissions
 
-- **CONCORD-BOUNDS** Record project-wide autonomy and temporary mandates with explicit scope, escalation triggers and stopping conditions. Continue on independent eligible work when blocked, and never claim authority or completion you lack. When the owner asks for the same departure from a setting in more than one task, offer to record it as a standing directive in their words and with its date, even beyond the listed options; until they confirm, the setting stands.
+- **CONCORD-BOUNDS** Record project-wide autonomy and temporary mandates with explicit scope, escalation triggers and stopping conditions. Continue on independent eligible work when blocked, and never claim authority or completion you lack. Record the owner’s answers and grants in the repository in the session that received them, never only outside it; where the files they belong in are owned by open branches (CONCORD-COORDINATE), record them in a change of their own that leaves those files alone, and fold them in once those branches merge. When the owner asks for the same departure from a setting in more than one task, offer to record it as a standing directive in their words and with its date, even beyond the listed options; until they confirm, the setting stands.
   - Record each grant at the exact scope the owner stated; if you would narrow it or hand back covered work, restate your reading first and let the owner correct it.
   - No owner setting overrides your tool’s own permissions or security guards. When a tool refuses an owner-allowed step, stop that step rather than working around it, and report the exact command or permission needed.
 
 ### Owner settings
 
-Concord owns all eight standing project-wide settings compiled under [CORE-SETTINGS](../../specification.md#owner-settings). Session or task overrides end with that work and never mutate standing answers. Under every rung, **paid plans, secrets/credentials, public launches/external comms and irreversible outside actions always wait for the owner**.
+Concord owns nine of the project-wide owner settings compiled under [CORE-SETTINGS](../../specification.md#owner-settings), which every adoption installs whether or not it adopts Concord. Session or task overrides end with that work and never mutate standing answers. Under every rung, **paid plans, secrets/credentials, public launches/external comms and irreversible outside actions always wait for the owner**, apart from what *Delivery*, *Merging*, *Issues and tasks* and the feedback level the owner chose allow.
+
+**CONCORD-REVIEW-FIX** *Reviews rung* — *Report only* (default) or *Fix small findings*:
+- A review or audit reports what it finds and changes nothing, unless the task also asks for fixes. Under *fix small findings* it also fixes findings that are small, clear and testable, reports each fix, and leaves design and product decisions to the owner.
+- An agent checking its own unfinished work is not reviewing and fixes what it finds. A reviewer another agent briefed always reports to that agent.
 
 **CONCORD-ABSENCE** *Autonomy rung* — *With the owner* (default), *Temporary absence*, or *Standing autonomy*:
 - Under *with the owner*, stop for approval at phase or stage ends. Under *temporary absence* or *standing autonomy*, advance authorized phases/stages within recorded bounds until the agreed time, condition or run stopping point.
@@ -51,9 +55,9 @@ Concord owns all eight standing project-wide settings compiled under [CORE-SETTI
 
 ### Delegation and parallel execution
 
-- **CONCORD-DELEGATE** Delegates inherit a bounded subset of your authority (effort level and budget unchanged, never raised; concurrency under CONCORD-FANOUT), with clear objective, context, dependencies, owned files, constraints, checks and stopping conditions. The brief names the task files the piece matches, a reviewer’s own closing duties included, and the delegate reads the instruction files from disk rather than a copy loaded at its start.
-  - Give each delegate one run-sized piece ending in committed work and a clear stop state. Bound iterative loops (such as review rounds) with an explicit ceiling. State expected cost before likely-expensive agent runs.
-  - Brief delegates to open matching task files, read the target checkout’s `AGENTS.md` from disk (when in another worktree/checkout), self-check the main task table at start, open new rows reached mid-task, and log rule feedback only when a friction trigger in `rule-feedback.md` fires (naming entries in their report). You remain accountable for integration, verification and disposition.
+- **CONCORD-DELEGATE** Delegates inherit a bounded subset of your authority (effort level and budget unchanged, never raised; concurrency under CONCORD-FANOUT), with clear objective, context, dependencies, owned files, constraints, checks and stopping conditions. The brief names the task files the piece reaches, a reviewer’s own closing duties included, or for a long file the sections that can apply, and the delegate reads them from disk. It reads the target’s main file from disk too, unless the coordinator knows that file is identical to the copy its own session loaded, because a harness may give delegates the coordinator’s copy from its start.
+  - Give each delegate one run-sized piece ending in committed work and a clear stop state. Bound iterative loops (such as review rounds) with an explicit ceiling. State expected cost before likely-expensive agent runs. A delegate pays for its whole context on every step: do a small piece yourself where a delegate’s start-up costs more (never the fresh review), and brief a fresh delegate rather than resume one whose history is long.
+  - Every brief and every message resuming a delegate tells it to check the main task table for rows the brief does not name, at the start and mid-task, to read each file or named section to its end, and after a context compaction to re-read its task files from its own checkout whatever the brief says about opening files. Briefs also say what the delegate does with a defect outside its piece, and to log rule feedback only when a friction trigger in `rule-feedback.md` fires (naming entries in their report). You remain accountable for integration, verification and disposition.
 - **CONCORD-COORDINATE** Isolate concurrent mutable work via explicit file ownership, separate worktrees or an integration plan. Keep dependent steps behind real readiness gates, bind concurrency only by isolation, capacity, owner intent and CONCORD-FANOUT, and verify combined behavior before closing.
 
 ## Foundational · Delivery, closure and review
@@ -67,7 +71,7 @@ Concord owns all eight standing project-wide settings compiled under [CORE-SETTI
   - Where the author’s reasoning carries the work, brief two passes in order: first the work cold, then the reasoning attached, so reasoning cannot anchor the first check.
   - Same-conversation model swaps do not provide fresh context. When no fresh reviewer is available, perform a self-review immediately from disk and disclose the limit. Record knowledge-only gaps exposed during review.
 - **CONCORD-READY · Opinionated.** Judge readiness whenever finalizing work, even on implied requests like *"open the PR"*: fix issues within authority, disclose what sits outside it, and ensure PR title and description describe the final branch.
-- **CONCORD-ROUNDS · Opinionated.** Re-review fixes until only preferences remain, every reviewer confirms its claim holds, or the round limit (default 3; higher only by project risk rule or named reason naming what a next pass can catch) is reached. Count rechecks of fixes and review records; out-of-scope defects route to CONCORD-OBSERVATION without adding rounds, and record-only wording fixes need no extra round. State total rounds, reviewers, stopping reason and open defects.
+- **CONCORD-ROUNDS · Opinionated.** Re-review fixes until only preferences remain, every reviewer confirms its claim holds, or the round limit (default 3; higher only by project risk rule or named reason naming what a next pass can catch) is reached. The owner may set a limit per area by its role, such as fewer rounds for a supporting tool no user relies on and more for a product surface; the review record names the area’s limit. Count rechecks of fixes and review records; out-of-scope defects route to CONCORD-OBSERVATION without adding rounds, and record-only wording fixes need no extra round. State total rounds, reviewers, stopping reason and open defects.
 
 ## Foundational · Version control and publication
 
@@ -94,3 +98,5 @@ Concord owns all eight standing project-wide settings compiled under [CORE-SETTI
 ## Conformance
 
 Walk through a recommendation, an out-of-bounds refusal or escalation, task closure with a fresh falsification brief, and safe delivery/merge under the standing owner settings. For parallel work, show ownership isolation and combined verification. [Adopting this pillar](adopt/README.md).
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

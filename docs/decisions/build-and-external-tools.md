@@ -1,6 +1,6 @@
 # Builds, development UI, and external tools
 
-**Date** 2026-12-11 · **Updated** 2026-12-13 · **Status** Accepted
+**Date** 2026-12-11 · **Updated** 2026-12-21 · **Status** Accepted
 
 ## Build on change, not on a schedule
 
@@ -12,7 +12,7 @@ Builds run when something changes. EI-WARNINGS had asked for a scheduled build t
 
 *Recorded 2026-12-12.*
 
-Adopting Prism requires a user interface. A project without one adds a lightweight development frontend over one representative workflow, through the boundary its existing consumers use, and applies TSUI to it ([TSUI-18](../../modules/prism/specification/conformance.md)). Foundation's EI-DEV-UI had asked every Foundation adopter for a development GUI, while Prism told a project without a UI to skip the pillar, so a standalone Prism adopter never met the requirement. The owner chose to keep the rule only in Prism. EI-DEV-UI is [retired](../../specification.md#retired-identifiers) rather than kept under its old ID, because its scope changed and Prism numbers its own requirements.
+Prism applies to every project ([decision](adoption-workflow-and-alignment.md#adopting-implementing-and-alignment)). A project without a user interface adds a lightweight development frontend over one representative workflow, through the boundary its existing consumers use, and applies TSUI to it ([TSUI-18](../../modules/prism/specification/conformance.md)). Foundation's EI-DEV-UI had asked every Foundation adopter for a development GUI, while Prism told a project without a UI to skip the pillar, so a standalone Prism adopter never met the requirement. The owner chose to keep the rule only in Prism. EI-DEV-UI is [retired](../../specification.md#retired-identifiers) rather than kept under its old ID, because its scope changed and Prism numbers its own requirements.
 
 ## Headless / non-interactive tool execution under FOUNDATION-SELECT (#247)
 

@@ -1,6 +1,6 @@
 # Principles and terminology
 
-**Prism v0.2 draft** · [Specification index](README.md)
+**Prism** · [Specification index](README.md)
 
 Application developers express semantic intent. The UI system decides how to render it and how shared interactions behave. Presentation logic describes what the user can see and do through explicit state and interaction contracts. It communicates with services through typed requests and meaningful outcomes. Invalid, inconsistent, and unsupported choices should be unrepresentable wherever reasonably possible.
 

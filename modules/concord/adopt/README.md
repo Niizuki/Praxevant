@@ -4,17 +4,17 @@ This folder is for the agent adopting Concord (part of Praxevant’s [**Agent OS
 
 ## Questions for the owner
 
-Ask these together with the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) in one batch near the start, giving a recommendation and default for each.
+Do not ask these: install the last column, list it in the final report with how to change it, and record an answer the owner gives anyway, as the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) say.
 
 | Question | Ask when | Without an answer |
 | --- | --- | --- |
-| How familiar is the owner with the stack, how involved do they want to be, and what are their limits? | Always | Infer them, record them as inferred in the collaboration record, and ask the owner to confirm them. |
+| How familiar is the owner with the stack, how involved do they want to be, and what are their limits? | Never asked | Infer them and record them as inferred in the collaboration record, where the owner can correct them. |
 
-Concord owns all eight standing settings under [CORE-SETTINGS](../../../specification.md#owner-settings): autonomy, fan-out, delivery, merging (with branch deletion), changes outside the project, defects outside the task, rework depth, and candor, compiled from [owner settings](../../../adoption/owner-settings.md).
+Concord owns the meaning of nine of the [owner settings](../../../adoption/owner-settings.md) under [CORE-SETTINGS](../../../specification.md#owner-settings): autonomy, fan-out, delivery, merging (with branch deletion), changes outside the project, defects outside the task, rework depth, candor, and whether a review may fix what it finds. Every adoption installs them, whether or not it adopts Concord.
 
 ## Light adoption
 
-Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Decisions](../instructions/decisions.md), [Closing work](../instructions/closing-work.md), and [Git and publishing](../instructions/version-control.md) where Git is used, filling in their placeholders alongside all eight standing owner settings. Leave the `reference/` files and *Check the project* steps waiting for a full adoption.
+Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Decisions](../instructions/decisions.md), [Closing work](../instructions/closing-work.md), and [Git and publishing](../instructions/version-control.md) where Git is used, filling in their placeholders; the owner settings and [Delegating and working in parallel](../instructions/reference/delegating.md) are installed as in every adoption.
 
 ## Decision table
 
@@ -22,9 +22,9 @@ Only when requested as [Light adoption](../../../adoption/README.md#light-adopti
 | --- | --- | --- | --- |
 | [Decisions](../instructions/decisions.md) | Always | — | Owner escalation, tool refusals, outside changes, out-of-task defects, and process safety. |
 | [Closing work](../instructions/closing-work.md) | Always | — | Vertical completeness, readiness checks, fresh falsification reviews, and review round bounds. |
-| [Git and publishing](../instructions/version-control.md) | The project uses Git | Record as waiting until it holds, or as inapplicable if it never can. | Safe commits, PRs, merges, rewrites, and workspace sweeps. |
-| [Delegating and working in parallel](../instructions/reference/delegating.md) | Agents can start subagents or share a checkout | Record as waiting until they can. | Scope isolation, target `AGENTS.md` reloading, and fan-out sharing. |
-| [Working while the owner is away](../instructions/reference/working-unattended.md) | The owner may allow unattended or standing autonomous runs | Record as waiting until allowed. | Mandate limits, stop/steer/wind-down handling, and return handoffs. |
+| [Git and publishing](../instructions/version-control.md) | The project uses Git | Leave it out. | Safe commits, PRs, merges, rewrites, and workspace sweeps. |
+| [Delegating and working in parallel](../instructions/reference/delegating.md) | Always, with or without Concord: it is part of the [baseline](../../../specification.md#baseline-and-essential-questions), and costs nothing until a task delegates | Never left out. | Scope isolation, target `AGENTS.md` reloading, and fan-out sharing. |
+| [Working while the owner is away](../instructions/reference/working-unattended.md) | The owner may allow unattended or standing autonomous runs | Leave it out. | Mandate limits, stop/steer/wind-down handling, and return handoffs. |
 
 ## Steps
 

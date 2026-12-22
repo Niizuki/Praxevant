@@ -1,6 +1,6 @@
 # Flow editor
 
-This example accompanies the [Prism v0.2 specification](../specification/README.md).
+This example accompanies the [Prism specification](../specification/README.md).
 
 A workflow editor's approved graph surface renders nodes and links from graph coordinates and exposes typed selection and connection events. Its accessible graph view supports equivalent selection and connection. The application uses the shared menu anchored to the selected node. An approved link drawing surface does not authorize recreating that menu's normal rendering or navigation.
 

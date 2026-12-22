@@ -1,6 +1,6 @@
 # Instruction architecture
 
-**Date** 2026-12-10 · **Updated** 2026-12-13 · **Status** Accepted
+**Date** 2026-12-10 · **Updated** 2026-12-21 · **Status** Accepted
 
 ## Instructions by task and priority
 
@@ -36,4 +36,4 @@ Keeping Praxevant's full guarantees intact while cutting per-session reading loa
 
 1. **Compiled single-line settings.** Full option tables and multi-rung choices live in [owner settings](../../adoption/owner-settings.md); the template's `## Owner` section carries only the one chosen compiled directive per setting (`[CONCORD-ABSENCE]`, `[CONCORD-FANOUT]`, `[CONCORD-DELIVER]`, `[CONCORD-MERGE]`, `[CONCORD-OUTSIDE]`, `[CONCORD-OBSERVATION]`, plus `[CONCORD-STEWARD]`).
 2. **Grouped reservations and 2-hop tertiary routing.** `Waits for the owner` keeps all non-overridable reservations under four concise grouped bullets, and child tertiary `reference/` files are routed directly from their same-pillar secondary file (`testing.md`, `planning.md`, `code-boundaries.md`, `reliable-code.md`), trimming the main template's `Needed less often` table from 15 rows to 7 standalone tertiary files. `tools/check_spec.py` verifies reachability across both hops.
-3. **Pillar-scoped primaries and optional harness adapters.** Projects adopting only selected pillars keep `Stay within the task` and only the `## Always` primary bullets owned by those pillars. Harnesses supporting path-scoped pointers or hooks may use zero-duplication pointer files configured during adoption, keeping `AGENTS.md` and `docs/engineering/` single-source.
+3. **Pillar-scoped primaries and optional harness adapters.** Projects adopting only selected pillars keep the primary rules of the [baseline](../../specification.md#baseline-and-essential-questions) and only the other `## Always` primary bullets owned by those pillars. Harnesses supporting path-scoped pointers or hooks may use zero-duplication pointer files configured during adoption, keeping `AGENTS.md` and `docs/engineering/` single-source.

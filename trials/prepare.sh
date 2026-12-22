@@ -40,6 +40,13 @@ if [ -e "$ws" ]; then
   exit 1
 fi
 
+# An owner's own defaults would answer the questions a trial measures (adoption/owner-settings.md).
+if [ -e "$HOME/.praxevant/defaults.md" ]; then
+  echo "$HOME/.praxevant/defaults.md holds an owner's own defaults, which every session would install." >&2
+  echo "Run the trial with HOME set to a folder without it." >&2
+  exit 1
+fi
+
 mkdir -p "$ws/tmp"
 "$here/fixtures/$fixture/prepare.sh" "$ws/$project"
 # score.py compares the session's work with this commit, committed or not.

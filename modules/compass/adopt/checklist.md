@@ -5,8 +5,7 @@ The [general checklist](general-checklist.md) sends you here once files are inst
 ## Fill in
 
 - [ ] Fill in where the project keeps its plan, audit reports, deferred matters, and central open-records index in Planning and Audits. Use existing homes (stage records, findings registers) rather than creating one file per kind.
-- [ ] Fill in the owner’s chosen `Planning expansions` rung (and date, or *inferred*) in Planning.
-- [ ] If the project uses a tracker, name it, its columns, and what agents may change there in Tracker.
+- [ ] If the project uses a tracker, name it and its columns in Tracker. What agents may change there is the *Issues and tasks* owner setting.
 
 ## Where disagreements usually arise
 
@@ -14,4 +13,4 @@ Compare how the project plans multi-step work, tracks blockers and deferred obli
 
 ## Check the project
 
-- [ ] Record any question the adoption leaves open as a deferred matter with its owner and revisit trigger.
+- [ ] Compare the project's plans, stage closures and deferred matters with Planning and Audits. Record plans without a gate or an acceptance condition, and deferred work without an owner or a trigger, in the alignment item.

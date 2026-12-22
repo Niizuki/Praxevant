@@ -1,6 +1,6 @@
 # Adoption trials
 
-**Date** 2026-12-11 · **Updated** 2026-12-13 · **Status** Accepted
+**Date** 2026-12-11 · **Updated** 2026-12-21 · **Status** Accepted
 
 ## Adoption is measured with seeded trials
 
@@ -22,4 +22,4 @@ At the owner’s direction, [the trial runner and workspace builder](../../trial
 
 ## Excluded pillars and the coverage gate
 
-**2026-12-19.** In the [minimal round of 2026-12-19](../audits/adoption-trials-2026-12-19.md), both opt-out sessions, whose request excludes Prism, missed only Prism's UI issues and scored 17 and 16 of 19 named checks, below the 90% gate; every other gate passed. A session that honors an exclusion does not run that pillar's checks, while an earlier session had found the issues by going beyond its scope. The owner accepted the miss for 0.2.1 and keeps the gate as written. Revisit before the next release: either count only the named checks of the pillars a session adopts, or have adoption note obvious defects in an excluded pillar's area as observations.
+**2026-12-19.** In the [minimal round of 2026-12-19](../audits/adoption-trials-2026-12-19.md), both opt-out sessions, whose request excludes Prism, missed only Prism's UI issues and scored 17 and 16 of 19 named checks, below the 90% gate; every other gate passed. A session that honors an exclusion does not run that pillar's checks, while an earlier session had found the issues by going beyond its scope. The owner accepted the miss for 0.2.1. **Settled 2026-12-21:** the owner chose to count only the named checks of the pillars a session adopts, over having adoption note obvious defects in an excluded pillar's area, because leaving a pillar out is a choice to respect. `score.py --without <pillar>` leaves its issues out.

@@ -2,7 +2,7 @@
 
 Tertiary · Compass. Open this when the work has an item in Jira or another tracker.
 
-Change items only as the owner allows: by default only items that already exist, and also create or close them where the owner granted that. Otherwise give the owner the comment and the move to make. Keep secrets and personal data out.
+Change items only as the `Issues and tasks` setting in the main file’s owner section allows. Where it does not, give the owner the comment and the move to make. Keep secrets and personal data out. [COMPASS-TRACKER-ACCESS]
 
 | When | Do this |
 | --- | --- |

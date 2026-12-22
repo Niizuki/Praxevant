@@ -38,3 +38,5 @@ For unattended or operationally important services, actively assess whether mate
 ## Conformance
 
 Use the normal local run and release paths. Show a supported environment selection, safe failed startup or configuration load, one expected operation failure, a traceable log event, and a production guard where a development shortcut exists. Describe applicability, evidence and deviations. [Adopting this pillar](adopt/README.md) · [Configuration](configuration.md) · [Technology selection and lifecycle](technology-selection.md).
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

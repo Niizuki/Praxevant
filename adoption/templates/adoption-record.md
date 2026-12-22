@@ -5,13 +5,12 @@ The record is history, for people. What agents need during ordinary tasks goes i
 - Date and owner
 - Target repository, services or domains and the repository topology decision
 - Intent, scope, exclusions and existing obligations
-- Umbrella revision with its exact commit, and each selected pillar, profile and revision
+- Umbrella revision with its exact commit, each selected pillar and profile, and the revision of any pillar a partial update left behind
 - Applicable foundational requirements and evidence
 - One row per pillar (grouped or labeled by set: **Agent OS Kernel** and **Engineering Pillars**) with its decision, who decided, the reason, what is left open and when to revisit, as [Deciding each pillar](../README.md#deciding-each-pillar) describes. For each pillar not fully adopted: the revision reviewed, proposed or approved, scope, the now-or-later trade-off, prerequisites, remaining work, owner and revisit trigger
-- Owner settings: autonomy, fan-out, delivery, merging with what happens to merged branches, changes outside the project, defects outside the task, rework depth, and candor, each with its scope, who chose it and when, or that it is inferred
+- Owner settings: every setting in [owner settings](../owner-settings.md), each with what was installed and its scope, who chose it and when or that it is inferred, and the alternatives the owner could choose instead; and each pillar decision taken at its default, with its alternatives
 - Project decisions and texts the adoption superseded or answered, each with its new status and successor
 - Feedback to Praxevant: the level the owner chose, the date and who answered, or that the question is open
-- Planning expansions: the rung chosen (`strict`, `natural`, or `exploratory`), the date and who answered, or that the default (`strict`) is inferred
 - Deviations: each Praxevant rule kept in the project’s own wording, with the file, the ID and the reason, and every other departure from the copied files
 - Each Opinionated ID with its [status](#statuses), its disclosure, user-authorized exclusions or replacements, source revision, rationale, dependencies and effect. Preserve unmapped prior choices for resolution during updates.
 - Advocated items evaluated and proposed, Recommended items selected and why, Informative references independently evaluated
@@ -28,6 +27,7 @@ A short file, such as `docs/adoption/status.md`, that agents read during ordinar
 
 - Each pillar, file or rule not adopted, with what would bring it in and its revisit trigger
 - Unmet requirements, with what would meet them
+- The alignment item while the project is in alignment: that it is to be evaluated, or the alignment task with what is unaligned, pillar by pillar. Remove it once the project is aligned
 - Questions and proposals awaiting the owner
 - At the regular feedback level, the date and links of the last in-use review, and how many merged pull requests make the next one due. Only the reviewer changes this line
 
@@ -46,4 +46,4 @@ Give each requirement exactly one status for the project as it is now.
 | Excluded | The owner excluded or replaced it. Record the scope and the dependent guarantees. Excluding a Foundational requirement leaves a conformance gap in that scope, so say so. |
 | Unknown | Nobody has assessed it. Say what would assess it. |
 
-A rule about the project’s state, such as where versions live, gets the status of the project as it is. A rule about how agents work, such as writing the test first, is met only when an agent was seen following it, for example in the fresh-agent trial, and unknown until then. Waiting is for a named event in the project, never for “the next task”. Installing a rule is not the same as meeting it.
+A rule about the project’s state, such as where versions live, gets the status of the project as it is. A rule about how agents work, such as writing the test first, is met only when an agent was seen following it, for example in the fresh-agent trial, and unknown until then. Waiting is for a named event in the project, never for “the next task”. Installing a rule is not the same as meeting it, and instructions are never described as enforcement.

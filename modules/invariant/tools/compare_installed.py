@@ -9,6 +9,8 @@ optionally, the main file.
     python compare_installed.py --praxevant ../praxevant --pin 25113c1 \
         --installed docs/engineering --main AGENTS.md [--to origin/main] \
         [--deviations FILE] [--normalize-spelling] [--ignore-placeholders] [--id-coverage]
+    python compare_installed.py --praxevant ../praxevant --manifest docs/adoption/praxevant.json \
+        [--root .] [--to origin/main] [--ignore-placeholders] ...
     python compare_installed.py --self-test
 
 Each installed file is matched by its path inside the installed folder, such as
@@ -36,13 +38,22 @@ a deviation the record does not list. Installed files with no source are listed
 as the project's own, and count as differences unless --deviations lists each as
 `<relpath>:own file`, such as `reference/local-checks.md:own file`.
 
+With --manifest, an install manifest as update_installed.py describes, the
+main file, installed folder and deviations file come from the manifest, paths
+taken from --root, and each installed file is compared with its pillar's
+revision there and the main file with the manifest's `revision`, so pillars may
+sit at different revisions. Only the manifest's pillars count as sources.
+Explicit flags override the manifest; --pin compares every file at that one pin.
+
 Pass --id-coverage to extract Praxevant brand rule IDs per matched file and
 report upstream rule IDs absent from the installed copy regardless of prose
 rewording (honoring --deviations). With --to, it also lists what was added and
 removed upstream between the pin and that revision. Exit codes: 0 no
-differences, 1 differences, 2 error or self-test failure.
+differences, 1 differences, 2 error, no installed Praxevant file to compare, or
+self-test failure.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -200,15 +211,22 @@ def ids_of(text: str) -> list[str]:
     return list(dict.fromkeys(BRAND_ID.findall(FENCE.sub("", text))))
 
 
-def sources(repo: Path, rev: str, installed: Path, main: Path | None) -> tuple[dict[Path, str], list[Path]]:
-    """Map each installed file to its source path at rev; list those with none."""
-    tree = git(repo, "ls-tree", "-r", "--name-only", rev).splitlines()
-    by_rel: dict[str, list[str]] = {}
-    for name in tree:
-        parts = name.split("/")
-        if len(parts) > 3 and parts[0] == "modules" and parts[2] == "instructions":
-            by_rel.setdefault("/".join(parts[3:]), []).append(name)
-    matched: dict[Path, str] = {}
+def sources(repo: Path, rev: str, installed: Path, main: Path | None,
+            pins: dict[str, str] | None = None) -> tuple[dict[Path, tuple[str, str]], list[Path]]:
+    """Map each installed file to its source path and revision; list those with none.
+
+    Without pins every source is taken at rev. With pins, a manifest's pillars,
+    only those pillars' files count, each at its pillar's revision; the main file
+    stays at rev.
+    """
+    by_rel: dict[str, list[tuple[str, str]]] = {}
+    for pillar, at in (pins or {"*": rev}).items():
+        prefix = "modules/" if pins is None else f"modules/{pillar}/instructions/"
+        for name in git(repo, "ls-tree", "-r", "--name-only", at, "--", prefix).splitlines():
+            parts = name.split("/")
+            if len(parts) > 3 and parts[0] == "modules" and parts[2] == "instructions":
+                by_rel.setdefault("/".join(parts[3:]), []).append((name, at))
+    matched: dict[Path, tuple[str, str]] = {}
     own: list[Path] = []
     for path in sorted(installed.rglob("*.md")):
         found = by_rel.get(path.relative_to(installed).as_posix(), [])
@@ -217,7 +235,7 @@ def sources(repo: Path, rev: str, installed: Path, main: Path | None) -> tuple[d
         else:
             own.append(path)
     if main is not None:
-        matched[main] = TEMPLATE
+        matched[main] = (TEMPLATE, rev)
     return matched, own
 
 
@@ -235,7 +253,8 @@ def matches_placeholder_template(upstream_norm: str, have_norms: set[str]) -> bo
 def parse_deviations(deviations: list[str], rels: set[str]) -> list[tuple[str | None, str]]:
     parsed: list[tuple[str | None, str]] = []
     for raw in deviations:
-        entry = raw.strip()
+        # The report prints a line as lines_of normalizes it, so an entry copied from the source is normalized too.
+        entry = " ".join(raw.translate(PUNCTUATION).split())
         if not entry or entry.startswith("#"):
             continue
         scope, sep, rest = entry.partition(":")
@@ -251,8 +270,11 @@ def parse_deviations(deviations: list[str], rels: set[str]) -> list[tuple[str | 
 
 def compare(repo: Path, pin: str, installed: Path, main: Path | None, to: str | None,
             deviations: list[str], *, normalize_spelling: bool = False,
-            ignore_placeholders: bool = False, id_coverage: bool = False) -> list[str]:
-    matched, own = sources(repo, pin, installed, main)
+            ignore_placeholders: bool = False, id_coverage: bool = False,
+            pins: dict[str, str] | None = None) -> list[str]:
+    matched, own = sources(repo, pin, installed, main, pins)
+    if all(path == main for path in matched):
+        raise ValueError(f"{installed} holds no installed Praxevant file, so nothing was compared")
     rel_of = {
         path: (main.name if path == main else path.relative_to(installed).as_posix())
         for path in matched
@@ -261,6 +283,9 @@ def compare(repo: Path, pin: str, installed: Path, main: Path | None, to: str | 
     norm_fn = normalize_spelling_text if normalize_spelling else (lambda s: s)
 
     report = []
+    for pillar in pins or {}:
+        if not any(source.startswith(f"modules/{pillar}/") for source, _ in matched.values()):
+            report.append(f"pillar {pillar}: no installed file found")
     for path in own:
         # A project's own instruction file, such as a map of rules to local checks, is
         # recorded with a deviation entry `<relpath>:own file`.
@@ -269,11 +294,11 @@ def compare(repo: Path, pin: str, installed: Path, main: Path | None, to: str | 
             report.append(f"{path.as_posix()}: recorded deviation: own file")
         else:
             report.append(f"own file, no source: {path.as_posix()}")
-    for path, source in matched.items():
+    for path, (source, at) in matched.items():
         rel = rel_of[path]
         bare_devs = [text for scope, text in parsed_devs if scope is None]
         scoped_devs = [text for scope, text in parsed_devs if scope == "*" or scope == rel]
-        upstream_text = git(repo, "show", f"{pin}:{source}")
+        upstream_text = git(repo, "show", f"{at}:{source}")
         have_text = path.read_text(encoding="utf-8")
 
         if id_coverage:
@@ -377,6 +402,10 @@ def self_test() -> int:
         punct_pin = commit("punct")
         write(project / "punct/punct.md", "# Punct\n\nDon't say \"hello\" now.\n")
         punct = compare(repo, punct_pin, project / "punct", None, None, [])
+        # A deviation may be copied from the source, with the typography and spacing it has there.
+        write(project / "punct-dev/punct.md", "# Punct\n")
+        punct_dev = compare(repo, punct_pin, project / "punct-dev", None, None,
+                            ["punct.md:Don\u2019t say  \u201chello\u201d\u00a0now."])
 
         # Scoped deviations allow multi-paragraph matches and target relpath/main or wildcard *.
         write(project / "scoped/pair.md", "# Pair\n\n- Our first rule. [ONE-PAIR]\n")
@@ -400,6 +429,12 @@ def self_test() -> int:
             env = None if encoding is None else {**os.environ, "PYTHONIOENCODING": encoding}
             done = subprocess.run(cmd, capture_output=True, text=True, env=env)
             return done.returncode, done.stdout + done.stderr
+
+        # A folder that is missing, empty or holds nothing of Praxevant's is an error, not a clean result.
+        (project / "empty").mkdir(parents=True)
+        nothing = [run_cli(project / name, [], cli_pin=pin) for name in ("absent", "empty")]
+        write(project / "only-own/notes.md", "# Notes\n")
+        nothing.append(run_cli(project / "only-own", ["notes.md:own file"], cli_pin=pin))
 
         # Optional UK/US spelling normalization stays off by default.
         write(repo / "modules/one/instructions/spell.md",
@@ -475,6 +510,45 @@ def self_test() -> int:
         )
         parsed_with_comments = parse_deviations(dev_comment_lines, {"headings.md"})
 
+        # --manifest compares each installed file at its own pillar's revision and the main file at `revision`.
+        write(repo / "modules/mixa/instructions/a.md", "# A\n\nA first.\n")
+        write(repo / "modules/mixb/instructions/b.md", "# B\n\nB first.\n")
+        mix_old = commit("mix-old")
+        write(repo / "modules/mixa/instructions/a.md", "# A\n\nA second.\n")
+        write(repo / "modules/mixb/instructions/b.md", "# B\n\nB second.\n")
+        # The template changes too, so a main file compared at a pillar's revision shows a difference.
+        write(repo / TEMPLATE, "# Main\n\nA primary rule.\n\nAnother primary rule.\n\nA later primary rule.\n")
+        mix_new = commit("mix-new")
+
+        def mixed(name: str, a: str, main_text: str, devs: str | None = None) -> Path:
+            where = root / name
+            write(where / "docs/a.md", a)
+            write(where / "docs/b.md", "# B\n\nB first.\n")
+            write(where / "AGENTS.md", main_text)
+            if devs is not None:
+                write(where / "docs/adoption/devs.txt", devs)
+            write(where / "docs/adoption/praxevant.json", json.dumps({
+                "schema": 1, "source": "https://example.invalid/praxevant", "main": "AGENTS.md",
+                "installed": "docs", "deviations": None if devs is None else "docs/adoption/devs.txt",
+                "revision": mix_old, "pillars": {"mixa": mix_new, "mixb": mix_old}, "copies": {}}))
+            return where
+
+        def run_manifest(where: Path, *extra: str) -> tuple[int, str]:
+            cmd = [sys.executable, str(Path(__file__).resolve()), "--praxevant", str(repo),
+                   "--manifest", "docs/adoption/praxevant.json", "--root", str(where), *extra]
+            done = subprocess.run(cmd, capture_output=True, text=True)
+            return done.returncode, done.stdout + done.stderr
+
+        full_main = "# Main\n\nA primary rule.\n\nAnother primary rule.\n"
+        mix_ok_rc, mix_ok_out = run_manifest(mixed("mix-ok", "# A\n\nA second.\n", full_main))
+        mix_stale_rc, mix_stale_out = run_manifest(mixed("mix-stale", "# A\n\nA first.\n", full_main))
+        mix_main_rc, mix_main_out = run_manifest(mixed("mix-main", "# A\n\nA second.\n", "# Main\n\nA primary rule.\n"))
+        mix_pin_rc, mix_pin_out = run_manifest(root / "mix-ok", "--pin", mix_new)
+        mix_dev_rc, mix_dev_out = run_manifest(mixed("mix-dev", "# A\n", full_main, "a.md:A second.\n"))
+
+        (mixed("mix-gone", "# A\n\nA second.\n", full_main) / "docs/b.md").unlink()
+        mix_gone_rc, mix_gone_out = run_manifest(root / "mix-gone")
+
         expected = {
             "ID matched whole": any("missing or changed" in r and "ONE-WRAP" in r for r in twice),
             "shared ID not a deviation": sum("missing or changed" in r for r in pair) == 2,
@@ -493,6 +567,7 @@ def self_test() -> int:
             "main file compared": any(r.endswith("AGENTS.md: missing or changed: Another primary rule.") for r in report),
             "kept lines quiet": not any("Keep this line." in r or "A primary rule." in r for r in report),
             "typographic punctuation normalized": not punct,
+            "typographic deviation matches": (len(punct_dev) == 1 and "recorded deviation:" in punct_dev[0]),
             "scoped file matches multi": sum("pair.md: recorded deviation:" in r for r in scoped_file) == 2,
             "scoped file spares other": any("other.md: missing or changed: - Third rule. [ONE-PAIR]" in r
                                             for r in scoped_file),
@@ -539,6 +614,16 @@ def self_test() -> int:
                 and "headings.md: recorded deviation: ## Optional section" in dev_comments_out
                 and "headings.md: missing or changed: ## Unrelated section" in dev_comments_out
             ),
+            "manifest mixed pins conform": mix_ok_rc == 0 and "0 difference(s)" in mix_ok_out,
+            "manifest pin per pillar": (mix_stale_rc == 1 and "a.md: missing or changed: A second." in mix_stale_out
+                                        and "b.md" not in mix_stale_out),
+            "manifest main at revision": (mix_main_rc == 1
+                                          and "AGENTS.md: missing or changed: Another primary rule." in mix_main_out),
+            "pin overrides manifest": mix_pin_rc == 1 and "b.md: missing or changed: B second." in mix_pin_out,
+            "nothing read is an error": all(rc == 2 and "holds no installed Praxevant file" in out for rc, out in nothing),
+            "manifest pillar without files": (mix_gone_rc == 1
+                                              and "pillar mixb: no installed file found" in mix_gone_out),
+            "manifest deviations": mix_dev_rc == 0 and "0 difference(s), 1 recorded deviation(s)" in mix_dev_out,
         }
         write(project / "clean/reference/tracker.md", "# Tracker\n\nUse the tracker.\n")
         clean = compare(repo, pin, project / "clean", None, None, [])
@@ -556,8 +641,8 @@ def main() -> int:
         return self_test()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--praxevant", type=Path, required=True, help="a Git clone of Praxevant")
-    parser.add_argument("--pin", required=True, help="the commit the project pinned")
-    parser.add_argument("--installed", type=Path, required=True, help="the folder the task files are in")
+    parser.add_argument("--pin", help="the commit the project pinned (required without --manifest)")
+    parser.add_argument("--installed", type=Path, help="the folder the task files are in (required without --manifest)")
     parser.add_argument("--main", type=Path, help="the main file, compared with the project template")
     parser.add_argument("--to", help="a later revision, to list what changed upstream since the pin")
     parser.add_argument("--deviations", type=Path,
@@ -568,7 +653,33 @@ def main() -> int:
                         help="omit expected filled `<placeholder>` differences whose surrounding static text still matches so conforming installs can exit 0")
     parser.add_argument("--id-coverage", action="store_true",
                         help="check per-file brand rule ID coverage instead of paragraph text matching")
+    parser.add_argument("--manifest", type=Path,
+                        help="an install manifest (see update_installed.py): compare each pillar's files at its "
+                             "revision and the main file at `revision`; explicit flags override its values")
+    parser.add_argument("--root", type=Path, default=Path("."),
+                        help="the project root that --manifest and the paths in it are relative to (default .)")
     args = parser.parse_args()
+    pins = None
+    if args.manifest is not None:
+        manifest_path = args.manifest if args.manifest.is_absolute() else args.root / args.manifest
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot read the manifest {manifest_path}: {error}")
+        if not isinstance(manifest, dict) or manifest.get("schema") != 1:
+            parser.error(f"{manifest_path}: not an install manifest with schema 1")
+
+        def from_root(key: str) -> Path | None:
+            value = manifest.get(key)
+            return None if value is None else (Path(value) if Path(value).is_absolute() else args.root / value)
+
+        if args.pin is None:
+            args.pin, pins = manifest.get("revision"), manifest.get("pillars") or {}
+        args.installed = args.installed or from_root("installed")
+        args.main = args.main or from_root("main")
+        args.deviations = args.deviations or from_root("deviations")
+    if args.pin is None or args.installed is None:
+        parser.error("--pin and --installed are required without --manifest")
     deviations = []
     if args.deviations is not None:
         deviations = [
@@ -577,11 +688,15 @@ def main() -> int:
             for s in (line.strip(),)
             if s and not s.startswith("#")
         ]
-    report = compare(
-        args.praxevant, args.pin, args.installed, args.main, args.to, deviations,
-        normalize_spelling=args.normalize_spelling, ignore_placeholders=args.ignore_placeholders,
-        id_coverage=args.id_coverage,
-    )
+    try:
+        report = compare(
+            args.praxevant, args.pin, args.installed, args.main, args.to, deviations,
+            normalize_spelling=args.normalize_spelling, ignore_placeholders=args.ignore_placeholders,
+            id_coverage=args.id_coverage, pins=pins,
+        )
+    except ValueError as error:
+        print(f"compare_installed.py: {error}", file=sys.stderr)
+        return 2
     # Instruction files hold characters a console or pipe may not, such as Windows' cp1252;
     # escape those rather than stop part-way through the report.
     if hasattr(sys.stdout, "reconfigure"):

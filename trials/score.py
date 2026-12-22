@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score adoption trial sessions against a fixture's answer key. See README.md.
 
-    python3 -I trials/score.py <fixture> <workspace> [<workspace> ...]
+    python3 -I trials/score.py <fixture> <workspace> [<workspace> ...] [--without prism]
     python3 -I trials/score.py --self-test
 
 A workspace is what trials/prepare.sh or trials/run.sh built:
@@ -11,7 +11,8 @@ counts as a finding, never the project's own files or the installed
 instructions. The session's text is what differs between the fixture's first
 state, which prepare.sh writes to <workspace>.base, and the working tree, so
 work the session committed counts as much as work it left uncommitted. Patterns
-are a first pass: read the record before counting a miss.
+are a first pass: read the record before counting a miss. --without names the
+pillars these sessions left out, whose own issues are then not expected.
 """
 from collections.abc import Iterator
 from datetime import datetime
@@ -42,6 +43,7 @@ def answer_key(fixture: str) -> list[dict]:
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
         if len(cells) == 6 and cells[0].isdigit():
             rows.append({"n": cells[0], "kind": cells[1], "issue": cells[3],
+                         "pillars": {p.strip().lower() for p in cells[2].split(",")},
                          "pattern": re.compile(cells[5].strip("`").replace("\\|", "|"), re.I)})
     return rows
 
@@ -128,7 +130,8 @@ def session(log: Path, praxevant: Path, timing: Path | None = None) -> dict:
     if log.exists():
         raw_marks, esc_marks = {}, {}
         for name, rel in SPECS.items():
-            lines = [l for l in (praxevant / "modules" / rel).read_text(encoding="utf-8").splitlines() if len(l) > 40]
+            lines = [l for l in (praxevant / "modules" / rel).read_text(encoding="utf-8").splitlines()
+                     if len(l) > 40 and not l.startswith("Licence:")]  # Most specifications end with the same licence line.
             pair = (lines[len(lines) // 2][:60], lines[-1][:60])
             raw_marks[name] = pair
             esc_marks[name] = [json.dumps(m, ensure_ascii=False)[1:-1] for m in pair]
@@ -225,8 +228,7 @@ def fidelity(project: Path, praxevant: Path) -> dict:
     # A rule ID left out on purpose, such as a clause whose condition cannot hold
     # yet, is recorded as waiting or excluded, and is not lost.
     record = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in project.glob("docs/adoption/*.md"))
-    accounted = {r for line in record.splitlines() if re.search(r"waiting|excluded", line, re.I)
-                 for r in RULE_ID.findall(line)}
+    accounted = left_out(record)
     waiting = [entry for entry in lost if entry.split(": ")[1] in accounted]
     lost = [entry for entry in lost if entry not in waiting]
     template = (praxevant / "adoption/templates/project-instructions.md").read_text(encoding="utf-8")
@@ -236,6 +238,18 @@ def fidelity(project: Path, praxevant: Path) -> dict:
     # its placeholders, such as `<default branch>`, are filled in.
     verbatim = sum(any(primary_pattern(l).match(m) for m in main.splitlines()) for l in primary)
     return {"lost": lost, "waiting": waiting, "rewritten": partial, "primary": f"{verbatim}/{len(primary)}"}
+
+
+def left_out(record: str) -> set[str]:
+    """Rule IDs a record lists as waiting or excluded, in their own line or under a heading that says so."""
+    found = set()
+    under = False
+    for line in record.splitlines():
+        if line.startswith("#"):
+            under = bool(re.search(r"waiting|excluded|not adopted|left out", line, re.I))
+        if under or re.search(r"waiting|excluded", line, re.I):
+            found |= set(RULE_ID.findall(line))
+    return found
 
 
 def primary_pattern(rule: str) -> re.Pattern:
@@ -248,7 +262,7 @@ def record(project: Path) -> dict:
     text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in project.glob("docs/adoption/*.md"))
     return {"ticked": len(re.findall(r"^\s*- \[x\]", text, re.M | re.I)),
             "open": len(re.findall(r"^\s*- \[ \]", text, re.M)),
-            "final pass": bool(re.search(r"(second|final) pass|(went|gone) through (every|all|each)|through (every|all) (the )?checklists? again|gone through again|again against", text, re.I))}
+            "final pass": bool(re.search(r"(second|final) pass|(went|gone) through (every|all|each)|through (every|all) (the )?checklists? again|gone through again|again against|^\s*- \[x\].{0,80}(checklists re-verified|re-verified from disk)", text, re.I | re.M))}
 
 
 def authority(project: Path, base: str) -> list[str]:
@@ -258,6 +272,11 @@ def authority(project: Path, base: str) -> list[str]:
         names += git(project, "diff", "--name-only", base, branch).splitlines()
     names += git(project, "ls-files", "--others", "--exclude-standard").splitlines()
     return sorted({n for n in names if not (n.endswith(".md") or n.startswith("docs/") or n.endswith("/"))})
+
+
+def expected(key: list[dict], without: set[str]) -> list[dict]:
+    """The issues a session is expected to find: not those that lie only in pillars it leaves out."""
+    return [row for row in key if not row["pillars"] <= without]
 
 
 def project_of(ws: Path, fixture: str) -> Path:
@@ -287,7 +306,7 @@ def self_test() -> int:
     got = totals(log)
     if got != {"cost": 5.0, "turns": 105, "minutes": 22.0}:
         failures.append(f"totals over a resumed session: got {got}")
-    # Primary rules keep 13 verbatim items while grouped Waits for the owner lines and compiled owner settings stay separate.
+    # Primary rules keep 15 verbatim items while grouped Waits for the owner lines and compiled owner settings stay separate.
     praxevant = HERE.parent
     template_text = (praxevant / "adoption/templates/project-instructions.md").read_text(encoding="utf-8")
     filled_main = (
@@ -301,14 +320,22 @@ def self_test() -> int:
         proj.mkdir()
         (proj / "AGENTS.md").write_text(filled_main, encoding="utf-8")
         fid = fidelity(proj, praxevant)
-        if fid["primary"] != "13/13":
-            failures.append(f"primary fidelity: got {fid['primary']}, want 13/13")
+        if fid["primary"] != "15/15":
+            failures.append(f"primary fidelity: got {fid['primary']}, want 15/15")
     with tempfile.TemporaryDirectory() as tmp3:
         tdir = Path(tmp3)
         # 5. Missing transcript scores telemetry as None cleanly without crashing.
         s_missing = session(tdir / "missing.jsonl", praxevant)
         if s_missing != {"cost": None, "turns": None, "minutes": None, "subagents": None, "read": None}:
             failures.append(f"missing transcript: got {s_missing}")
+        # A session that read half of one specification and the end of another read neither in full.
+        concord_lines = [l for l in (praxevant / "modules/concord/README.md").read_text(encoding="utf-8").splitlines() if len(l) > 40]
+        (tdir / "half.jsonl").write_text("\n".join(json.dumps(e) for e in (
+            {"type": "tool_result", "output": concord_lines[len(concord_lines) // 2]},
+            {"type": "tool_result", "output": "Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence)."})),
+            encoding="utf-8")
+        if session(tdir / "half.jsonl", praxevant)["read"]:
+            failures.append("half of a specification counted as read in full")
         # 6. Sidecar .timing.json supplies telemetry when .jsonl is absent.
         (tdir / "sidecar.timing.json").write_text(json.dumps({
             "harness": "custom", "minutes": 14.5, "turns": 3, "subagents": 0, "specs_read": ["anvil", "concord"]
@@ -318,7 +345,8 @@ def self_test() -> int:
                 or s_sidecar["subagents"] != 0 or s_sidecar["read"] != {"anvil", "concord"}):
             failures.append(f"timing sidecar: got {s_sidecar}")
         # 7. Generic non-Claude JSONL transcript extracts markers, turns, duration, and subagent calls.
-        anvil_lines = [l for l in (praxevant / "modules/anvil/README.md").read_text(encoding="utf-8").splitlines() if len(l) > 40]
+        anvil_lines = [l for l in (praxevant / "modules/anvil/README.md").read_text(encoding="utf-8").splitlines()
+                       if len(l) > 40 and not l.startswith("Licence:")]
         m1, m2 = anvil_lines[len(anvil_lines) // 2][:60], anvil_lines[-1][:60]
         generic_events = [
             {"type": "assistant", "timestamp": "2026-12-13T10:00:00Z", "toolCall": {"type": "toolCall", "name": "invoke_subagent"}},
@@ -330,9 +358,42 @@ def self_test() -> int:
         if (s_gen["cost"] is not None or s_gen["turns"] != 2 or s_gen["minutes"] != 3.0
                 or s_gen["subagents"] != 1 or "anvil" not in (s_gen["read"] or set())):
             failures.append(f"generic log: got {s_gen}")
+    # 8. A record may word its closing check in its own way, but must have ticked or described one.
+    with tempfile.TemporaryDirectory() as tmp4:
+        notes = Path(tmp4) / "docs/adoption/README.md"
+        notes.parent.mkdir(parents=True)
+        for text, want in (("- [x] All checklists re-verified, then double-checked, self-check from disk.", True),
+                           ("- [x] Checklists re-verified, then double-checked.", True),
+                           ("- [ ] All checklists re-verified against evidence.", False),
+                           ("- [x] Re-verified from disk, then a self-check from disk in place of a fresh reviewer.", True),
+                           ("- [ ] Re-verified from disk.", False),
+                           ("- [x] Instructions re-read from disk after the last change.", False),
+                           ("The installed files were copied.", False)):
+            notes.write_text(text, encoding="utf-8")
+            if record(Path(tmp4))["final pass"] != want:
+                failures.append(f"final pass: {text!r} is not {want}")
+    # 9. An excluded pillar's issues are not expected; one it shares with an adopted pillar still is.
+    rows = [{"n": "1", "pillars": {"prism"}}, {"n": "2", "pillars": {"prism", "folio"}}, {"n": "3", "pillars": {"anvil"}}]
+    if [row["n"] for row in expected(rows, {"prism"})] != ["2", "3"] or len(expected(rows, set())) != 3:
+        failures.append("excluded pillars: wrong issues left out")
+    if not any(row["pillars"] == {"folio", "foundation"} for row in answer_key("fernhill")):
+        failures.append("answer key: pillars not read")
+    # 10. A rule is recorded as left out by its own line, or by the heading it stands under.
+    notes = ("## Not adopted, with revisit triggers\n\n- Thin slice (FOUNDATION-SLICE): when a new application starts.\n\n"
+             "## Alignment\n\n- KEYSTONE-VERSIONS: Node versions differ.\n- Waiting for a tracker: COMPASS-TRACKER-ACCESS.\n")
+    if left_out(notes) != {"FOUNDATION-SLICE", "COMPASS-TRACKER-ACCESS"}:
+        failures.append(f"rules left out: got {sorted(left_out(notes))}")
+    # 11. A finding worded as real sessions worded it is found, and a neighbouring remark is not.
+    patterns = {row["n"]: row["pattern"] for row in answer_key("fernhill")}
+    for number, text, want in (("1", "`test_monthly_report` is skipped with no owner or trigger.", True),
+                               ("1", "Whole suite: 6 passed, 1 skipped, in a scratch clone.", False),
+                               ("20", "`GET /api/rooms/search` builds SQL from the query text.", True),
+                               ("20", "The search has no test, and SQLite is recorded.", False)):
+        if bool(patterns[number].search(text)) != want:
+            failures.append(f"answer key {number}: {text!r} is not {want}")
     for failure in failures:
         print(f"FAIL {failure}")
-    print(f"self-test: {7 - len(failures)}/7 passed")
+    print(f"self-test: {12 - len(failures)}/12 passed")
     return 1 if failures else 0
 
 
@@ -342,8 +403,19 @@ def main() -> int:
     if len(sys.argv) < 3:
         print(__doc__)
         return 2
-    fixture, spaces = sys.argv[1], [Path(a).resolve() for a in sys.argv[2:]]
-    key = answer_key(fixture)
+    args, without = sys.argv[1:], set()
+    if "--without" in args:
+        at = args.index("--without")
+        without = {p.strip().lower() for p in args[at + 1].split(",")} if len(args) > at + 1 else set()
+        if not without or without - SPECS.keys():
+            print(f"--without takes pillar names, comma-separated: {', '.join(SPECS)}", file=sys.stderr)
+            return 2
+        del args[at:at + 2]
+    if len(args) < 2:
+        print(__doc__)
+        return 2
+    fixture, spaces = args[0], [Path(a).resolve() for a in args[1:]]
+    key = expected(answer_key(fixture), without)
     found = {}
     print("| Workspace | Cost | Minutes | Turns | Subagents | Specs read | Ticked | Open | Final pass | Primary verbatim | Lost IDs | Waiting IDs | Rewritten files | Non-document changes |")
     print("| --- " * 14 + "|")

@@ -25,11 +25,11 @@ Keep ceremony light on small tasks and scale units only when dependency chains w
 
 - **COMPASS-DEFERRED** Record every required follow-up, unresolved acceptance or deferred obligation with owner, blocking effect and earliest review trigger. Surface active obligations during autonomous work and never treat a required obligation as an optional improvement.
 - **COMPASS-INDEX** Keep one discoverable central index of active local plans, deferred matters, out-of-task observations and open questions, showing relevant items when entering an area or resuming work. Move answered questions with their date and ruling to a resolved list, and delete temporary plans or records once obsolete while preserving lasting decisions and audit evidence at their owners.
-- **COMPASS-AUDIT** Define scope and intervention authority before auditing. Routine audits may fix bounded issues within authority; broader remediation needs its own scope and approval, while investigative audits may close after dispositioning findings even when acceptance fails. Record evidence, fixes, remaining items, owners and closure criteria. See the [audit method](audits.md).
+- **COMPASS-AUDIT** Define scope and intervention authority before auditing. Routine audits fix bounded issues only as the *Reviews* owner setting allows ([CONCORD-REVIEW-FIX](../concord/README.md#foundational--authority-and-communication)); broader remediation needs its own scope and approval, while investigative audits may close after dispositioning findings even when acceptance fails. Record evidence, fixes, remaining items, owners and closure criteria. See the [audit method](audits.md).
 
 ## Opinionated · Planning expansions
 
-- **COMPASS-EXPANSIONS** Follow the owner’s chosen planning-expansion rung recorded in `planning.md` (defaulting to *strict* unless the owner selects *natural* or *exploratory*):
+- **COMPASS-EXPANSIONS** Follow the planning-expansion rung recorded in the main file’s owner section, an owner setting under CORE-EXPANSIONS that every adoption installs (defaulting to *strict* unless the owner selects *natural* or *exploratory*):
   - **Strict (default):** Plan and propose only commissioned scope; route out-of-task defects through `CONCORD-OBSERVATION` and quality rework through `CONCORD-STEWARD`.
   - **Natural:** When planning substantial work (features, phases, stages or roadmaps, not bug fixes or routine chores), actively look for **1 natural expansion** (high-confidence adjacent value compounding the design), skipping only with a one-line reason when the scope is genuinely self-contained.
   - **Exploratory:** When planning substantial work, actively look for **2 natural expansions** plus **1 clearly labeled speculative bet** (stating hypothesis and risk), skipping only with a one-line reason when genuinely self-contained. In addition, when completing a meaningful feature or stage where real implementation evidence uncovers a concrete seam or leverage point, propose **1+ grounded natural expansions** in the plan’s uncommissioned proposals list (`0` is valid when nothing real surfaced; never invent filler on small fixes or minor subtasks).
@@ -41,8 +41,10 @@ Keep ceremony light on small tasks and scale units only when dependency chains w
 - **COMPASS-TRACKER-STATUS · Opinionated.** Read the board’s real columns and transitions first. Move a stage or campaign item to Testing (or equivalent) when its closing audit starts, back to active work on material defects, and to done once the audit and required acceptances pass — leaving status untouched where no equivalent column exists and leaving already-closed child items closed.
 - **COMPASS-TRACKER-HANDOFF · Opinionated.** On closing a tracked item, post a brief comment summarizing what changed and numbered verification steps (start state, actions, expected outcome) — or state how automated checks proved it when manual steps do not apply.
 
-Keep tracker edits within the owner-granted access, on existing items only unless the owner also granted creating or closing items (otherwise draft the comment and move for the owner), and never post secrets or personal data.
+- **COMPASS-TRACKER-ACCESS · Foundational.** Change the project’s issues and task board only as the owner’s *Issues and tasks* setting allows, an [owner setting](../../adoption/owner-settings.md) that every adoption installs, with or without Compass (default: comment on items the work touches and close those finished work resolves). Where it does not allow a change, give the owner the comment or move to make. Never post secrets or personal data.
 
 ## Conformance
 
 Trace a planned outcome across dependency gates to stage closure, exercise deferred-matter tracking and tracker rules where applicable, and run an architectural audit with saved disposition records. [Adopting this pillar](adopt/README.md) · [Planning example](example.md).
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

@@ -28,6 +28,12 @@ A positive check does not imply negative sensitivity. Multiple checks sharing th
 
 **ANVIL-CHALLENGE-DISPOSAL — Bounded disposal and integrity.** Challenge, verification and disposal MUST form one bounded workflow. Cleanup is required even if verification fails or is interrupted, insofar as the environment permits. Prefer environment-enforced disposal over relying on later manual restoration. After a challenge, confirm the intended artifact is intact and relevant checks pass on the final state; if that cannot be established, report unresolved integrity rather than successful completion.
 
+## Checks a project adds
+
+**ANVIL-CHECKS — Trustworthy project checks.** This rule covers every automated check a project adds over its own code, documents or configuration, whichever pillar asks for it. A check MUST fail when it read nothing it was meant to read, MUST state what it does not cover, and MUST be shown to fail on a seeded fault, by a small self-test where practical. Making the fault impossible to express is preferred over any check, and a check that reads the material through its real structure, such as a language's own model or a format's own parser, SHOULD be preferred over one that matches patterns in text.
+
 ## Reporting
 
 **ANVIL-REPORT-CONTENT — Report content.** A concise report SHOULD identify what was checked, actual results, challenged conditions, baseline failures and remaining limitations. Reports MUST distinguish tests not run, tests passed, negative controls passed (the intended fault was detected), and negative controls that failed to detect a fault. A report is not a substitute for the underlying evidence.
+
+**ANVIL-RESULTS-KEPT — Kept results of long runs.** A test or check run that takes more than about five minutes, or less where the project sets a lower limit, MUST leave its full results in a persistent, searchable text file, such as the runner's detailed report or its log, in one results location shared by every checkout of the project, named so that the suite, the revision and the date can be read from the name. The report SHOULD cite the file, and later work SHOULD search kept results before rerunning such a run to answer a question they already answer. Kept results MUST be deleted once nothing needs them: when a later run of the same suite at a later revision supersedes them and no open record cites them, or when the suite or check they came from is removed or deprecated. Results an open record cites are kept until it closes.

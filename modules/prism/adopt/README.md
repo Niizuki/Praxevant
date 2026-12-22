@@ -2,34 +2,33 @@
 
 This folder is for the agent adopting Prism (a Praxevant [**Engineering Pillar**](../../../specification.md#two-sets)). It is read once, in full, and never copied into the project. The files a project installs are in [instructions](../instructions/). The [specification](../specification/README.md) settles edge cases.
 
-## A project without a user interface
+## Every project
 
-Adopting Prism requires a user interface. A library, command-line tool or service with only an API does not make Prism inapplicable. It adds a lightweight development frontend over one representative workflow, through the same service or application boundary that its existing consumers use, and applies Prism to that frontend. [PRISM-DEV-UI](../specification/conformance.md) is the requirement. In Praxevant’s terms it is an Opinionated default: only the owner can exclude it.
+Prism applies to every project, even a small app, whether or not it has a user interface yet. It establishes a frontend library, the shared typed tokens and components screens are built from, and a project without a user interface of its own, such as a library, a command-line tool or a service with only an API, gets small development frontends over its command-line and service entry points, starting with one representative workflow and reaching it through the same boundary its existing consumers use. [PRISM-DEV-UI](../specification/conformance.md) is the requirement. A project without a frontend is no reason to leave Prism out ([alignment](../../../adoption/README.md#alignment)).
 
-A project gets the same finding whether it starts as a CLI, an API or a library. In an instructions-only adoption, record the missing frontend as setup work awaiting the owner’s approval, with the workflow you propose it should exercise, and give `PRISM-DEV-UI` the status unmet.
+Adoption installs Prism’s instructions and records the frontend library and the development frontends as unmet in the alignment item, with the workflow you propose the first one should exercise. Implementing Praxevant builds them.
 
 ## Questions for the owner
 
-Ask these together with the rest of the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner), in one batch near the start. Give each a recommendation, and use the last column when no answer comes.
+Do not ask these: install the last column, list it in the final report with how to change it, and record an answer the owner gives anyway, as the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) say.
 
 | Question | Ask when | Without an answer |
 | --- | --- | --- |
-| Does the owner want to adopt Prism’s lightweight development frontend (`PRISM-DEV-UI`) or exclude Prism? | The project has no user interface of its own | Adopt Prism and record the development frontend as unmet setup awaiting approval. |
-| What look does the owner want? | The project has a user interface, or adds a development frontend, without an established style | Choose a direction that fits the project and record it as an assumption. |
+| What look does the owner want? | The project has no established style | Choose a direction that fits the project and record it as an assumption. |
 
 ## Light adoption
 
-Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Where the project has screens, install [User interface](../instructions/ui.md) and fill in its placeholders. A project without a user interface defers Prism, and its development frontend, until a full adoption. Leave the other files and the pillar’s *Check the project* steps for a full adoption, and record them as waiting with that trigger.
+Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Install [User interface](../instructions/ui.md) and fill in its placeholders, and record the frontend library and, without a user interface, the development frontends in the alignment item.
 
 ## Decision table
 
 | File | Install when | Otherwise | Why |
 | --- | --- | --- | --- |
-| [User interface](../instructions/ui.md) | Always. A project without a user interface installs it for its development frontend. A project with its own interface replaces the paragraph on the development frontend with one sentence naming that interface, such as “The user interface is the Godot client. [PRISM-DEV-UI]” | — | Typed choices, shared styling, distinct loading, empty and failure states, and keyboard access on every screen. |
+| [User interface](../instructions/ui.md) | Always. A project without a user interface installs it for its frontend library and development frontends. A project with its own interface replaces the paragraph on the development frontend with one sentence naming that interface, such as “The user interface is the Godot client. [PRISM-DEV-UI]” | — | Typed choices, shared styling, distinct loading, empty and failure states, and keyboard access on every screen. |
 
 ## Workflow trace
 
-Use these steps to assess a project against the [v0.2 specification](../specification/README.md):
+Use these steps to assess a project against the [specification](../specification/README.md):
 
 1. **Pick a complete workflow.** Identify its entry point, success, failure and recovery paths, and operating contexts. A project editor is a useful scale because it combines visual choices, state transitions, and service outcomes.
 2. **Trace the existing boundaries.** Find who owns the primitives and shared interactions, where runtime choices are validated, and where infrastructure responses become semantic outcomes. Include generated composition if the workflow uses it.

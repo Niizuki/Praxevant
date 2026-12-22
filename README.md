@@ -30,4 +30,8 @@ Independently adoptable technical architecture, documentation, and verification 
 | [Folio](modules/folio/README.md) | Engineering Knowledge Architecture | Knowledge organization, repository proximity and checked documentation |
 | [Foundation](modules/foundation/README.md) | Engineering Infrastructure | Operability, security, configuration, migrations and technology lifecycle |
 
-This is the pre-stable **0.2.1** specification release. All of Praxevant, Anvil and Prism included, is dedicated to the public domain under [CC0 1.0 Universal](LICENSE). The fixture projects under `trials/fixtures` are fictional, and their licence files are part of the fiction. [Source provenance](docs/upstream.md) · [Decision record](docs/decisions/README.md) · [Self-adoption record](docs/adoption.md) · [Audit coverage](docs/audits/README.md) · [Releasing](docs/releasing.md) · [Visual identity](identity/README.md).
+This is the pre-stable **0.2.2** specification release. [Licence](#licence) · [Source provenance](docs/upstream.md) · [Decision record](docs/decisions/README.md) · [Self-adoption record](docs/adoption.md) · [Audit coverage](docs/audits/README.md) · [Releasing](docs/releasing.md) · [Visual identity](identity/README.md).
+
+## Licence
+
+All of Praxevant, every pillar included, is offered under [CC0 1.0 Universal](LICENSE-CC0) or the [MIT License](LICENSE-MIT), at your choice. Attribution is never required under CC0, but it is appreciated: a link to [Praxevant](https://github.com/Niizuki/Praxevant) where you use it, or a line such as “Built with Praxevant”. Releases up to 0.2.1 were offered under CC0 1.0 alone. The fixture projects under `trials/fixtures` are fictional, and their licence files are part of the fiction.

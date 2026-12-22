@@ -1,10 +1,16 @@
 # Owner settings
 
-Adopting **full Praxevant**, the **Agent OS Kernel**, or **Concord** installs all eight standing settings into `AGENTS.md` under `## Owner`. Standalone adoption of **Engineering Pillars** (or **Compass**/**Invariant** without **Concord**) installs only the operational settings relevant to that workflow, unless the owner opts in to the Agent OS Kernel.
+Owner settings are the topics that govern how agents work across the whole project, and part of the [baseline](../specification.md#baseline-and-essential-questions). Every adoption, full or light, installs every setting in this file into `AGENTS.md` under `## Owner`, whichever pillars it adopts, even where the pillar that owns a setting's meaning is not adopted: agents work under each of them either way. [CORE-SETTINGS]
 
-Ask once during adoption, then compile **only the chosen verbatim 1-line directive** (with placeholders filled) so every later session reads live policy instead of unused branches: end owner-confirmed directives with `(chosen <date>)` and unconfirmed defaults queued in `status.md` with `(inferred <date>, awaiting owner confirmation)`. [CORE-SETTINGS]
+Install each setting at its default without asking, unless the owner states a choice or keeps [their own defaults](#your-own-defaults-for-every-project), and compile **only that verbatim 1-line directive** (with placeholders filled) so every later session reads live policy instead of unused branches: end a directive the owner chose with `(chosen <date>)` and a default installed without asking with `(inferred <date>)`. The owner changes any setting by saying so.
+
+**The list for the owner.** The adoption's final report ends with one short list of every owner setting, and every pillar decision taken at its default, each with what was installed, whether the owner chose it or it is inferred, the alternatives the owner could choose instead, and how to change it. Write it for an owner who may not be technical, since the defaults matter most to whoever is least likely to change them: give each setting's *In plain words* line, or for a pillar decision the question from its table in everyday words, then the installed option and its alternatives as their plain names, and say that changing one takes only a sentence to an agent, such as “let agents close issues they finish”. Explain any term the owner may not know, such as branch or pull request, in a few words. The adoption record keeps the same list. An update that adds a setting lists it the same way.
+
+**The class grows.** A new topic joins it as a section below with an *In plain words* line, its options, a default that does no more than finishing the owner's commissioned work implies and never grants a reserved approval, its compiled lines and the rule that owns its meaning. Adoptions and updates then install it like the others, with no other change to the procedure.
 
 ## 1. Autonomy · CONCORD-ABSENCE
+
+*In plain words:* How far agents go without you: whether they stop for your OK at the end of each step of a plan, or carry on while you are away.
 
 | Option | When to choose | Compiled line for `AGENTS.md` |
 | --- | --- | --- |
@@ -13,6 +19,8 @@ Ask once during adoption, then compile **only the chosen verbatim 1-line directi
 | **Standing autonomy** | Agents advance authorized phases/stages without waiting | `Autonomy: standing for <scope>; advance authorized phases/stages to their stopping conditions and surface deferred matters first on return (<chosen <date>>). [CONCORD-ABSENCE]` |
 
 ## 2. Fan-out · CONCORD-FANOUT
+
+*In plain words:* How many helper agents may work at the same time. More is faster but uses more of your plan’s allowance.
 
 | Option | When to choose | Compiled line for `AGENTS.md` |
 | --- | --- | --- |
@@ -23,6 +31,8 @@ Ask once during adoption, then compile **only the chosen verbatim 1-line directi
 
 ## 3. Delivery · CONCORD-DELIVER
 
+*In plain words:* What happens to finished work: saved and sent to where the project is hosted, such as GitHub, kept only on this computer, or sent only after you say so.
+
 | Option | When to choose | Compiled line for `AGENTS.md` |
 | --- | --- | --- |
 | **Commit and push (default)** | Standard repository with remote; open PR where PRs are used | `Delivery: commit finished, verified work, push its branch and open a PR where the project uses PRs (<chosen <date> / inferred>). [CONCORD-DELIVER]` |
@@ -30,6 +40,8 @@ Ask once during adoption, then compile **only the chosen verbatim 1-line directi
 | **Ask before each push** | Owner reviews commits before remote upload | `Delivery: commit finished, verified work locally and ask before pushing (<chosen <date>>). [CONCORD-DELIVER]` |
 
 ## 4. Merging and branch deletion · CONCORD-MERGE
+
+*In plain words:* Who puts finished work into the main version of the project, and whether the separate working copy it was built in, its branch, is tidied away afterwards. Even when it is left for you, agents you allow to work without you add their own finished work once its checks pass.
 
 | Merging option | Compiled line for `AGENTS.md` (append the branch clause below) |
 | --- | --- |
@@ -43,6 +55,8 @@ Append to the Merging line (with `[CONCORD-MERGE]` at the end):
 
 ## 5. Changes outside the project · CONCORD-OUTSIDE
 
+*In plain words:* Whether agents may install tools or change settings on your computer, outside this project, without asking you first.
+
 Caches filled by the project’s own commands and scratch work in the temporary folder are never outside changes. Under every option, paid plans, secrets/credentials, public launches/external comms and irreversible outside actions always wait for the owner.
 
 | Option | Compiled line for `AGENTS.md` |
@@ -53,6 +67,8 @@ Caches filled by the project’s own commands and scratch work in the temporary 
 
 ## 6. Defects outside the task · CONCORD-OBSERVATION
 
+*In plain words:* What agents do with a problem they notice that is not part of their task: write it down for you, or fix it.
+
 A defect needing a design or product decision always waits for the owner.
 
 | Option | Compiled line for `AGENTS.md` |
@@ -62,6 +78,8 @@ A defect needing a design or product decision always waits for the owner.
 | **Fix all defects** | `Defects outside the task: fix defects found in <scope> in the change that found it where it belongs there, such as in the same files and on the same subject, otherwise on its own change, including broad ones where cause requires redesign; defects needing a design or product decision still wait for the owner (<chosen <date>>). [CONCORD-OBSERVATION]` |
 
 ## 7. Rework depth · CONCORD-STEWARD
+
+*In plain words:* How much agents may restructure work that already works when a bigger rewrite would pay off later.
 
 Applies to code, specifications, workflows and comparable work products. Guides how to exercise existing authority; scope, architectural rulings, preservation and owner approvals still apply.
 
@@ -77,6 +95,8 @@ Applies to code, specifications, workflows and comparable work products. Guides 
 
 ## 8. Candor · CONCORD-CANDOR
 
+*In plain words:* Whether agents warn you, unasked, when an idea looks risky. You still decide.
+
 Pushback is advice: the owner decides, and no rung loosens what waits for the owner.
 
 | Option | When to choose | Compiled line for `AGENTS.md` |
@@ -85,11 +105,52 @@ Pushback is advice: the owner decides, and no rung loosens what waits for the ow
 | **Risks (default)** | Hear about a risky idea before work builds on it | `Candor: risks; before work builds on a risky idea, push back unasked with the evidence, a recommendation and what you need from the owner, in one short Pushback section at the end of the report; the owner decides, and nothing is reopened without new evidence; under autonomy, record it with the matters for the owner’s return, take your recommendation where it lies within your authority, and continue (<chosen <date> / inferred>). [CONCORD-CANDOR]` |
 | **Proactive** | Also want good practices recommended and calcifying commitments challenged | `Candor: proactive; before work builds on a risky idea, push back unasked with the evidence, a recommendation and what you need from the owner; also recommend good practices unasked, and when an invariant, freeze or other stability commitment starts to calcify the design or stall progress, say so with evidence and propose how to relax or version it; put it all in one short Pushback section at the end of the report; the owner decides, changing a commitment still waits for the owner, and nothing is reopened without new evidence; under autonomy, record it with the matters for the owner’s return, take your recommendation where it lies within your authority, and continue (<chosen <date>>). [CONCORD-CANDOR]` |
 
+## 9. Planning expansions · CORE-EXPANSIONS
+
+*In plain words:* Whether agents suggest related improvements beyond what you asked for. A suggestion is never carried out without your go-ahead.
+
+Every proposed expansion is an uncommissioned candidate under every rung: it is never done without the owner's commission.
+
+| Option | When to choose | Compiled line for `AGENTS.md` |
+| --- | --- | --- |
+| **Strict (default)** | Agents plan and propose only what was commissioned | `Planning expansions: strict; plan and propose only commissioned scope (<chosen <date> / inferred>). [CORE-EXPANSIONS]` |
+| **Natural** | Hear about one adjacent expansion that compounds the design | `Planning expansions: natural; when planning substantial work, look for 1 natural expansion, or say in a line why the work is self-contained, and propose it under Proposed expansions (uncommissioned) (<chosen <date>>). [CORE-EXPANSIONS]` |
+| **Exploratory** | Also hear a speculative bet and what finished work reveals | `Planning expansions: exploratory; when planning substantial work, look for 2 natural expansions and 1 labeled speculative bet, and when finishing a feature or stage propose the grounded expansions real evidence reveals; put each under Proposed expansions (uncommissioned) (<chosen <date>>). [CORE-EXPANSIONS]` |
+
+## 10. Issues and tasks · COMPASS-TRACKER-ACCESS
+
+*In plain words:* Whether agents may change your list of issues or tasks, such as GitHub Issues or a Jira board: only read it, update and close what their own work finishes, or keep the whole list for you.
+
+Under every option, keep secrets and personal data out of items, and where the setting does not allow a change, give the owner the comment or change to make.
+
+| Option | When to choose | Compiled line for `AGENTS.md` |
+| --- | --- | --- |
+| **Update what they finish (default)** | Items close when the work that solves them is done | `Issues and tasks: comment on items your work touches and close those your finished work resolves, also through a merged pull request’s closing words such as “Closes #12”; create, edit or close nothing else (<chosen <date> / inferred>). [COMPASS-TRACKER-ACCESS]` |
+| **Look only** | You keep the list yourself | `Issues and tasks: read the project’s issues and task board but change nothing, including closing an item through a pull request’s closing words such as “Closes #12” (<chosen <date>>). [COMPASS-TRACKER-ACCESS]` |
+| **Manage the list** | Agents keep the list for you | `Issues and tasks: create, edit, move and close items as the work needs, reporting each change (<chosen <date>>). [COMPASS-TRACKER-ACCESS]` |
+
+## 11. Reviews · CONCORD-REVIEW-FIX
+
+*In plain words:* When you ask an agent to review or audit something, whether it only tells you what it finds, or may also fix the small, clear problems.
+
+An agent checking its own unfinished work is not reviewing and fixes what it finds. A reviewer another agent briefed always reports to that agent.
+
+| Option | When to choose | Compiled line for `AGENTS.md` |
+| --- | --- | --- |
+| **Report only (default)** | You decide what happens with each finding | `Reviews: report findings and change nothing, unless the task also asks for fixes (<chosen <date> / inferred>). [CONCORD-REVIEW-FIX]` |
+| **Fix small findings** | Small, clear problems should not wait for you | `Reviews: fix findings that are small, clear and testable, and report each fix; report the rest, and leave design and product decisions to the owner (<chosen <date>>). [CONCORD-REVIEW-FIX]` |
+
+## Your own defaults for every project
+
+*In plain words:* If you want the same choices in every new project, keep them in one file on your computer, and new adoptions start from it.
+
+The file is `~/.praxevant/defaults.md`, in the home folder of the owner who runs the adoption: compiled lines from this file, one per setting, and optionally the feedback level as `Feedback to Praxevant: <important | regular | none>`. Where it exists, an adoption installs each line in place of that setting's default, marked `(chosen <date>)` with the date of the adoption, and lists in the final report which choices came from it. A feedback level there answers the essential question, so it is not asked. [CORE-SETTINGS]
+
+- What the owner says in the request or later comes first. A line that matches no option here is reported, not installed.
+- The project's own main file is the only authority afterwards. Changing the owner's file changes no project, and an update reads it only for settings the update adds.
+- Read nothing else from that folder, and create or change the file only when the owner asks, for example “use these choices in my other projects too”. The final report says that this is possible.
+- Where several people own the project, use the file only if the owner says so.
+
 ## A setting the owner keeps overriding
 
 A session or task override ends with that work. When the owner asks for the same departure from a setting in more than one task, the agent offers to record it as a standing directive in the owner’s words and with its date, even where no option above says it, and records it only once they confirm. [CONCORD-BOUNDS]
-
-## Scope by adoption set
-
-- **Full Praxevant, Agent OS Kernel, or Concord:** Install all eight standing settings.
-- **Standalone Engineering Pillars (or Compass/Invariant without Concord):** Install only the operational settings affecting that workflow (typically `Delivery`, `Outside the project`, `Defects outside the task`, and `Rework depth` when editing code/specs or running checks; `Fan-out` when starting subagents), or all eight if the owner opts into the Agent OS Kernel.

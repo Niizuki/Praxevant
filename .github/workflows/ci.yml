@@ -33,6 +33,9 @@ jobs:
         run: |
           python3 -W error modules/invariant/tools/list_instruction_reads.py --self-test
           python3 -W error modules/invariant/tools/compare_installed.py --self-test
+          python3 -W error modules/invariant/tools/update_installed.py --self-test
+      - name: Check Folio's reference script
+        run: python3 -W error modules/folio/tools/check_links.py --self-test
       - name: Check Concord's reference script
         run: python3 -W error modules/concord/tools/check_leftover_branch.py --self-test
       - name: Check the trial scorer

@@ -4,16 +4,11 @@ This folder is for the agent adopting Compass (part of Praxevant’s [**Agent OS
 
 ## Questions for the owner
 
-Ask these together with the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) in one batch near the start, giving a recommendation and default for each.
-
-| Question | Ask when | Without an answer |
-| --- | --- | --- |
-| How proactively should agents propose planning expansions? (`strict`, `natural`, or `exploratory`) | Always (part of the top-level adoption batch; record in `planning.md`, or the owner section when Compass is not adopted) | Strict (commissioned scope only; inferred). |
-| What may agents change in the tracker, and may they create or close items? | The project uses a tracker | Agents read it and change nothing. |
+Compass asks the owner nothing of its own at adoption. Its planning-expansion and tracker rules read [owner settings](../../../adoption/owner-settings.md) that every adoption installs; the adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) cover the rest.
 
 ## Light adoption
 
-Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Planning](../instructions/planning.md) and fill in its placeholders (including `Planning expansions`). Leave [Architectural and stage audits](../instructions/audits.md), [Tracker](../instructions/reference/tracker.md), and *Check the project* steps waiting for a full adoption.
+Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Planning](../instructions/planning.md) and fill in its placeholders.
 
 ## Decision table
 

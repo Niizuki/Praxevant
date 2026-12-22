@@ -4,15 +4,13 @@
 
 **Type-Safe UI Architecture** is a Praxevant [**Engineering Pillar**](../../specification.md#two-sets). It defines semantic contracts for visual systems, presentation state and services, and can be adopted independently.
 
-**Specification draft v0.2 · For review**
-
 Prism gives application developers a controlled vocabulary for expressing what the interface should do. The UI system owns how its primitives look and behave. Presentation logic models what the user can see and do, and services report outcomes in application terms.
 
 For example, an editor requests a destructive action and supplies the project name. The desktop library can present a dialog and the touch library can present a sheet. The workflow consumes the same confirmation outcome and can distinguish a refused deletion from one whose completion is unknown. Each library can have its own visual identity.
 
 ## Specification
 
-The [v0.2 specification](specification/README.md) contains the manifesto and all 18 requirements. Read it in order or start with the topic you need.
+The [specification](specification/README.md) contains the manifesto and all 18 requirements. Read it in order or start with the topic you need.
 
 1. [Principles and terminology](specification/principles.md)
 2. [Visual vocabulary and layout](specification/visual-system.md)
@@ -30,7 +28,7 @@ The [v0.2 specification](specification/README.md) contains the manifesto and all
 - [Runnable .NET 10 / Blazor vertical slice](samples/ProjectEditor/README.md) implements the Project Editor with pure presentation logic, a Blazor UI system, Roslyn boundary analyzers, and xUnit/bUnit tests.
 - [Adopting this pillar](adopt/README.md) guides adoption, workflow tracing, and assessment against the specification.
 
-See the [v0.1 review decisions and open questions](docs/v0.1-review.md), Praxevant’s [change history](../../CHANGELOG.md), and [CC0 1.0 public domain dedication](LICENSE).
+See the [v0.1 review decisions and open questions](docs/v0.1-review.md) and Praxevant’s [change history](../../CHANGELOG.md).
 
 ## Logical boundaries
 
@@ -46,3 +44,5 @@ flowchart LR
 ```
 
 [Read the logical responsibilities and requirements](specification/principles.md#3-semantic-intent-and-logical-boundaries).
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

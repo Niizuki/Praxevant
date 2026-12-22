@@ -6,7 +6,7 @@ The owner asked for every open feedback issue to be acted on. Each row records w
 
 | Issue | Kind | Disposition |
 | --- | --- | --- |
-| #22 Prism should require a lightweight frontend | problem | Changed. Added [TSUI-18](../../modules/prism/specification/conformance.md) and Prism's [adoption section](../../modules/prism/adopt/README.md#a-project-without-a-user-interface). Retired Foundation's EI-DEV-UI so that the rule lives only in Prism. |
+| #22 Prism should require a lightweight frontend | problem | Changed. Added [TSUI-18](../../modules/prism/specification/conformance.md) and Prism's [adoption section](../../modules/prism/adopt/README.md#every-project). Retired Foundation's EI-DEV-UI so that the rule lives only in Prism. |
 | #23 Rationale for every pillar | problem | Changed. [Deciding each pillar](../../adoption/README.md#deciding-each-pillar) asks for one row per pillar with its decision, who decided and why. |
 | #24 Persist deferred and limited pillars | problem | Changed. The adoption record keeps each pillar not fully adopted with its trigger, and the main file's new Praxevant section points to it. |
 | #25 Retrofit costs before deferring | problem | Changed. Deciding each pillar compares now with later and recommends small steps that avoid rework. |

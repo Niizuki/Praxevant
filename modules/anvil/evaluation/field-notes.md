@@ -15,7 +15,7 @@ Non-normative record of concrete incidents from applying Anvil. Its purpose is t
 ```markdown
 ### <YYYY-MM-DD> — <short title>
 
-- **Context:** domain, language/stack, agent and model if known, Anvil version string, adoption form.
+- **Context:** domain, language/stack, agent and model if known, Praxevant revision, adoption form.
 - **Requirement(s):** identifiers involved (for example ANVIL-EFFECTIVENESS, ANVIL-CHALLENGE-MATERIAL).
 - **What happened:** the observation, with counts and commands.
 - **Evidence class:** observed positive / observed negative / challenged and restored / independent corroboration / inferred.

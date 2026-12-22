@@ -15,5 +15,5 @@ Compare identifier typing, library-addition authority, attitudes toward new abst
 
 - [ ] Verify each engine has tests of its own, recording any exercised only through downstream consumers.
 - [ ] List dependency cycles between engines and every bypass of public contracts (including internal-visibility grants or reflection), which project-reference checks alone miss; record each as open work or a justified exception.
-- [ ] Find every file setting dependency versions (including SDK, tool, package-manager manifests, and roll-forward settings); record where versions are split and propose centralized management with justified exceptions in Packaging and versions.
-- [ ] Propose [agent-facing capability contracts](../README.md#advocated--development-attachment-and-agent-facing-tools) where the application already exposes operations (CLI, scripts, APIs) useful to external agents.
+- [ ] Find every file setting dependency versions (including SDK, tool, package-manager manifests, and roll-forward settings); record where versions are split, and centralized management with justified exceptions, in the alignment item.
+- [ ] List in the final report, as an option, [agent-facing capability contracts](../README.md#advocated--development-attachment-and-agent-facing-tools) where the application already exposes operations (CLI, scripts, APIs) useful to external agents.

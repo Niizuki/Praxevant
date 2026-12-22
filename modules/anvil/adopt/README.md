@@ -4,15 +4,11 @@ This folder is for the agent adopting Anvil (a Praxevant [**Engineering Pillar**
 
 ## Questions for the owner
 
-Ask these together with the rest of the adoption’s questions for the owner, which Praxevant’s [adoption procedure](../../../adoption/README.md#questions-for-the-owner) lists, in one batch near the start. Give each a recommendation, and use the last column when no answer comes.
-
-| Question | Ask when | Without an answer |
-| --- | --- | --- |
-| May a review change code to fix what it finds, or only report it? | The project has no rule on it | Reviews report and change nothing. |
+Anvil asks the owner nothing of its own at adoption. Whether a review may fix what it finds is the *Reviews* [owner setting](../../../adoption/owner-settings.md), which every adoption installs. The adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) cover the rest.
 
 ## Light adoption
 
-Only when the owner asks for it, as *Light adoption* in the [adoption procedure](../../../adoption/README.md#light-adoption) describes. Install [Testing](../instructions/testing.md) and fill in its placeholders. Leave the other files and the pillar’s *Check the project* steps for a full adoption, and record them as waiting with that trigger.
+Only when the owner asks for it, as *Light adoption* in the [adoption procedure](../../../adoption/README.md#light-adoption) describes. Install [Testing](../instructions/testing.md) and fill in its placeholders.
 
 ## Decision table
 
@@ -21,7 +17,7 @@ Only when the owner asks for it, as *Light adoption* in the [adoption procedure]
 | [Testing](../instructions/testing.md) | Always | — | The test-first rule and the completion gate for every behavior change. |
 | [Proving tests](../instructions/reference/proving-tests.md) | Always | — | How to check that a test can fail, when it matters. |
 | [Changing and removing tests](../instructions/reference/changing-tests.md) | Always | — | Keeps requirements when tests change or go. |
-| [Checking claims in prose](../instructions/reference/checking-claims.md) | The project has prose that code, tests or readers are built from, such as a thesis, a specification, or a design reference that holds formulas or contracts, even where code is the main artifact | Leave it out and record it as inapplicable. | Applies fail-first checking to claims that no test runs. Praxevant’s adoption procedure describes prose-first repositories. |
+| [Checking claims in prose](../instructions/reference/checking-claims.md) | The project has prose that code, tests or readers are built from, such as a thesis, a specification, or a design reference that holds formulas or contracts, even where code is the main artifact, or documents such as readmes or records that say what its checks or tests cover | Leave it out. | Applies fail-first checking to claims that no test runs, including claims about what a check covers. Praxevant’s adoption procedure describes prose-first repositories. |
 
 ## Steps
 

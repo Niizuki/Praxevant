@@ -8,4 +8,4 @@ Praxevant improves from what happens when projects use it.
 
 The maintainer evaluates every contribution as evidence before acting on it, as [What Praxevant does with it](modules/invariant/feedback.md#what-praxevant-does-with-it) describes. Work happens in a private working repository, and this repository receives one commit per release. An accepted pull request is applied there and arrives in the next release, which its closing comment names.
 
-Praxevant is dedicated to the public domain under [CC0 1.0 Universal](LICENSE). By opening a pull request, you dedicate your contribution under the same terms.
+Praxevant is offered under [CC0 1.0 Universal](LICENSE-CC0) or the [MIT License](LICENSE-MIT), at the recipient’s choice. By opening a pull request, you dedicate your contribution under CC0 1.0 and license it under MIT, on the same terms.

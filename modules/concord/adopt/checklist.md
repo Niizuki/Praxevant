@@ -4,12 +4,11 @@ The [general checklist](general-checklist.md) sends you here once files are inst
 
 ## Fill in
 
-- [ ] Ask or infer the owner’s technical familiarity, desired involvement, and limits. Record owner-stated facts in `AGENTS.md` with dates, and inferred traits separately (marked *inferred*) in a [collaboration record](../templates/collaboration-record.md) for confirmation. [CONCORD-INVOLVEMENT]
+- [ ] Infer the owner’s technical familiarity, desired involvement, and limits, without asking. Record owner-stated facts in `AGENTS.md` with dates, and inferred traits separately (marked *inferred*) in a [collaboration record](../templates/collaboration-record.md), where the owner can correct them. [CONCORD-INVOLVEMENT]
 - [ ] Match the conversation style to the owner (`Guided`, `Collaborative`, `Delegated`, or `User-defined`). [CONCORD-CONSULTATION-STYLE]
-- [ ] Compile all eight chosen standing directives from [owner settings](../../../adoption/owner-settings.md) into `AGENTS.md`’s `## Owner` section (`Autonomy`, `Fan-out`, `Delivery`, `Merging` including branch deletion, `Outside the project`, `Defects outside the task`, `Rework depth`, and `Candor`), marking any unanswered setting *inferred*. Where the host auto-deletes merged branches, record that instead of asking; otherwise offer to turn it on unless the owner keeps merged branches.
+- [ ] Where the host auto-deletes merged branches, record that; otherwise propose turning it on in the final report.
 - [ ] Fill in the leftover-branch check in `version-control.md`, whether the host or the agent deletes merged branches: it runs before every deletion of one. Run the reference script [`check_leftover_branch.py`](../tools/check_leftover_branch.py) from a Praxevant checkout, as with `compare_installed.py`, or keep a copy in the project and refresh it on each update. It needs Python 3 and Git; add `--no-gh` where the host has no `gh`, and then look for open pull requests on the host by hand.
-- [ ] Where delivery pushes, record the remote and target branch; if there is no remote or write access, record local-only delivery until there is.
-- [ ] Set the review round limit in Closing work (`<3>` by default, or risk-based if set by the owner).
+- [ ] Set the review round limit in Closing work (`<3>` by default, or risk-based or set per area by its role if the owner sets it).
 
 ## Where disagreements usually arise
 

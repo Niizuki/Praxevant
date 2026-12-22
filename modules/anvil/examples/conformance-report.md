@@ -7,13 +7,13 @@ To show how a gap is recorded, this assessment assumes one addition to the walkt
 ## Header
 
 - **Task:** Add `PromoCodeValidator.Validate` (subtotal minimum, UTC expiry, typed failure reasons).
-- **Specification:** Anvil `0.1.5-draft`, core + `software-engineering` profile. [ANVIL-VERSION]
+- **Specification:** Anvil at Praxevant `0.2.2`, core + `software-engineering` profile. [ANVIL-VERSION]
 - **Assessed artifact:** working tree at commit `<sha>` plus the uncommitted diff reviewed in the completion report.
 - **Assessor:** independent reviewer reading the transcript, command output and diff; the agent's own report was treated as a claim, not as evidence.
 
 ## Requirement classification
 
-Statuses: **met**, **justified exception**, **not applicable**, **unmet**, **unknown**.
+Statuses: Praxevant’s [statuses](../../../adoption/templates/adoption-record.md#statuses); a requirement met through an allowed exception says so.
 
 | Requirement | Status | Evidence or reason |
 |---|---|---|
@@ -28,10 +28,10 @@ Statuses: **met**, **justified exception**, **not applicable**, **unmet**, **unk
 | ANVIL-CHALLENGE-DISPOSAL, ANVIL-STG-INTEGRITY | met | Worktree and patch removed in `finally`; `git status` matched the pre-challenge state; final `dotnet test`: 24 passed. |
 | ANVIL-EVIDENCE, ANVIL-EVIDENCE-CONTENT, ANVIL-REPORT-CONTENT, ANVIL-REPORT-TRUTH | met | Report cites exact commands, counts and test identifiers; distinguishes detected, surviving and unrun checks. |
 | ANVIL-PROPORTIONALITY, ANVIL-EFFORT, ANVIL-VALUE-NOT-VOLUME to ANVIL-NO-MINIMIZE | met | Six focused cases and two mutants for two predicates; no ritual tests of private helpers. |
-| ANVIL-FINAL-BASELINES (static analysis) | justified exception | `dotnet format --verify-no-changes` not run: no formatter configuration exists in the project. Disclosed in the report. [ANVIL-EXCEPTIONS] |
+| ANVIL-FINAL-BASELINES (static analysis) | met, by exception | `dotnet format --verify-no-changes` not run: no formatter configuration exists in the project. Disclosed in the report. [ANVIL-EXCEPTIONS] |
 | ANVIL-PLATFORM-HONESTY, ANVIL-HONESTY (platform evidence) | **unknown** | The walkthrough identifies neither the test host nor the target platforms. The assessor cannot establish platform coverage from the reported run. |
 | ANVIL-DEFAULT, ANVIL-TASK-AUTHORITY, ANVIL-OPTOUTS | met | Construction task explicitly requested; no opt-outs given; no external or destructive verification used. |
-| ANVIL-STATIC-GUARANTEES, ANVIL-FIXTURE-CONTROL, ANVIL-UI-BEHAVIOR, ANVIL-FOLLOW-REQUIREMENTS to ANVIL-NO-SILENT-SKIP, ANVIL-RETIRE-CRITERIA to ANVIL-RETIRE-AUTHORITY | not applicable | No new type-level invariant, no data-driven fixture under test, no UI, no requirement change, no audit. |
+| ANVIL-STATIC-GUARANTEES, ANVIL-FIXTURE-CONTROL, ANVIL-UI-BEHAVIOR, ANVIL-FOLLOW-REQUIREMENTS to ANVIL-NO-SILENT-SKIP, ANVIL-RETIRE-CRITERIA to ANVIL-RETIRE-AUTHORITY | inapplicable | No new type-level invariant, no data-driven fixture under test, no UI, no requirement change, no audit. |
 | ANVIL-BUGS-REFACTORS, ANVIL-TEST-PURPOSE, ANVIL-NO-RITUAL, ANVIL-PROJECT-MECHANISMS, ANVIL-STG-CONSTRUCT, ANVIL-STG-VERIFY, ANVIL-STG-CONCLUDE, ANVIL-SCALE-REUSE, ANVIL-EXISTING-BEHAVIOR | met | Minimal implementation; project commands from `AGENTS.md`; checks scaled to one increment. |
 
 ## Conclusion

@@ -47,22 +47,22 @@ goes in OTHER_REPOSITORY_PATHS.
     PATH-UNTRACKED a path written as code is not tracked by Git with that exact case
 """
 from dataclasses import dataclass
+import hashlib
 import posixpath
 import re
 import subprocess
 import sys
 from collections.abc import Iterator
-from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
-import cmarkgfm
-from cmarkgfm.cmark import Options
 
 ROOT = Path(__file__).resolve().parent.parent
+# The link, anchor and code-path checks are Folio's reference script, shared with adopters.
+sys.path.insert(0, str(ROOT / "modules" / "folio" / "tools"))
+import check_links as links  # noqa: E402
 
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
-HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$", re.M)
 # Heuristic only: catches common slips, cannot prove domain neutrality.
 NEUTRAL_TERMS = re.compile(
     r"(?<![\w.])(C#|\.NET|dotnet|Python|Java|JavaScript|TypeScript|Rust|xUnit|NUnit|"
@@ -87,14 +87,12 @@ RETIRED_SECTION = "## Retired identifiers"
 RETIRED_ROW = re.compile(r"^\| ([A-Z][A-Z0-9-]+) \|", re.M)
 # Link syntax left in rendered text: an inline link, a reference link with a
 # label, or a link with a space before its destination.
-UNRENDERED = re.compile(r"\]\([^)\n]*\)|\]\[[^\]\n]+\]|\] \([^\s)]+\)")
-SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:", re.I)
 LISTED = re.compile(r"\| `([\w/-]+\.md)` \|$", re.M)
 TERTIARY_REF = re.compile(r"`(reference/[\w-]+\.md)`")
-CODE_PATH = re.compile(r"(?<!`)`((?:[\w.-]+/)+[\w-][\w.-]*\.[A-Za-z0-9]+)`(?!`)")
 # Paths in an adopting project whose first folder also exists here.
 OTHER_REPOSITORY_PATHS = {
     ".github/copilot-instructions.md",
+    "docs/adoption/praxevant.json",
     "docs/adoption/status.md",
     "docs/engineering/configuration.md",
     "docs/engineering/testing.md",
@@ -112,32 +110,13 @@ class Finding:
         return f"{self.code:<14} {self.path}: {self.message}"
 
 
-def slugify(heading: str) -> str:
-    """Approximate GitHub's heading anchors."""
-    heading = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
-    heading = heading.strip().lower()
-    heading = re.sub(r"[^\w\- ]", "", heading)
-    return heading.replace(" ", "-")
-
-
-def anchors_of(text: str) -> set[str]:
-    seen: dict[str, int] = {}
-    result: set[str] = set()
-    for match in HEADING.finditer(FENCE.sub("", text)):
-        base = slugify(match.group(2))
-        count = seen.get(base, 0)
-        seen[base] = count + 1
-        result.add(base if count == 0 else f"{base}-{count}")
-    return result
-
-
 def read_files() -> dict[str, str]:
     # Ask Git for the files so that nested worktrees and build output stay out.
     listed = subprocess.run(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "*.md"],
         cwd=ROOT, check=True, capture_output=True,
     ).stdout.decode("utf-8")
-    names = sorted(name for name in set(listed.split("\0")) if name)
+    names = sorted(name for name in set(listed.split("\0")) if name) + sorted(LICENCES)
     return {n: (ROOT / n).read_text(encoding="utf-8") for n in names if (ROOT / n).is_file()}
 
 
@@ -146,98 +125,14 @@ def tracked_files() -> set[str]:
     return {name for name in listed.stdout.decode("utf-8").split("\0") if name}
 
 
-def tracked_folders(tracked: set[str]) -> set[str]:
-    folders = {posixpath.dirname(name) for name in tracked}
-    while missing := {posixpath.dirname(f) for f in folders} - folders:
-        folders |= missing
-    return folders
-
-
-class _Rendered(HTMLParser):
-    """Link targets and the plain text outside code, read from rendered HTML."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.targets: list[str] = []
-        self.text: list[str] = []
-        self.in_code = 0
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        values = dict(attrs)
-        if tag in ("code", "pre"):
-            self.in_code += 1
-            self.text.append("\n")
-        target = values.get("href") if tag == "a" else values.get("src") if tag == "img" else None
-        if target is not None:
-            self.targets.append(target)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in ("code", "pre") and self.in_code:
-            self.in_code -= 1
-
-    def handle_data(self, data: str) -> None:
-        if not self.in_code:
-            self.text.append(data)
-
-
-def rendered(text: str) -> _Rendered:
-    html = cmarkgfm.github_flavored_markdown_to_html(text, options=Options.CMARK_OPT_UNSAFE)
-    reader = _Rendered()
-    reader.feed(html)
-    reader.close()
-    return reader
-
-
 def check_tracked_links(texts: dict[str, str], tracked: set[str]) -> list[Finding]:
     """Links must render, reach a tracked file with exact case and name a heading there."""
-    folders = tracked_folders(tracked)
-    anchors: dict[str, set[str]] = {}
-    findings = []
-    for name, text in texts.items():
-        page = rendered(text)
-        # Join the text across tags, as an autolink can split unrendered syntax,
-        # but never across code, which holds link syntax on purpose.
-        for match in UNRENDERED.finditer("".join(page.text)):
-            findings.append(Finding("LINK-RENDER", name, f"not rendered as a link: {match.group(0)}"))
-        for href in page.targets:
-            if SCHEME.match(href):
-                continue
-            target, _, fragment = unquote(href).partition("#")
-            path = posixpath.normpath(posixpath.join(posixpath.dirname(name), target)) if target else name
-            if target and path not in tracked and path.rstrip("/") not in folders:
-                findings.append(Finding("LINK-UNTRACKED", name, f"{target} is not tracked with that case"))
-                continue
-            if fragment and path.endswith(".md"):
-                if path not in anchors:
-                    source = texts.get(path)
-                    if source is None and (ROOT / path).is_file():
-                        source = (ROOT / path).read_text(encoding="utf-8")
-                    anchors[path] = anchors_of(source or "")
-                if fragment not in anchors[path]:
-                    findings.append(Finding("ANCHOR", name, f"no heading for {href}"))
-    return findings
+    return [Finding(f.code, f.path, f.message) for f in links.check_tracked_links(texts, tracked, ROOT)]
 
 
 def check_code_paths(texts: dict[str, str], tracked: set[str]) -> list[Finding]:
     """A path written as code must name a tracked file or folder, as a link would."""
-    entries = tracked | tracked_folders(tracked)
-    findings = []
-    for name, text in texts.items():
-        folder = posixpath.dirname(name)
-        bases = [folder]
-        while bases[-1]:
-            bases.append(posixpath.dirname(bases[-1]))
-        for path in CODE_PATH.findall(FENCE.sub("", text)):
-            first = path.split("/")[0]
-            if first in (".", ".."):
-                anchored = [folder]
-            else:
-                anchored = [b for b in bases if posixpath.join(b, first) in entries]
-            if not anchored or path in OTHER_REPOSITORY_PATHS:
-                continue
-            if not any(posixpath.normpath(posixpath.join(b, path)) in entries for b in anchored):
-                findings.append(Finding("PATH-UNTRACKED", name, f"`{path}` is not tracked with that case"))
-    return findings
+    return [Finding(f.code, f.path, f.message) for f in links.check_code_paths(texts, tracked, OTHER_REPOSITORY_PATHS)]
 
 
 def pillar_of(name: str) -> str | None:
@@ -356,6 +251,30 @@ def check_project_files(texts: dict[str, str]) -> list[Finding]:
     return [Finding("FILE-LIST", TEMPLATE, f"{name} {problem}") for name, problem in sorted(problems)]
 
 
+# Fingerprints of the official licence texts, words only, with MIT's copyright line generalised.
+# CC0: https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt; MIT: choosealicense.com.
+LICENCES = {
+    "LICENSE-CC0": "05d9f1a0af61535887a399e161c9d14d1f898043b61d05fe4854ed8c6460179c",
+    "LICENSE-MIT": "3eb2d64b8b901146b0b9e3667ba9e36cd1e81504e24d29bc55a2df1689ae5678",
+}
+
+
+def licence_fingerprint(text: str) -> str:
+    text = re.sub(r"(?m)^Copyright \(c\) .*$", "Copyright (c) <holder>", text)
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()
+
+
+def check_licences(texts: dict[str, str]) -> list[Finding]:
+    """A licence must be the official text word for word; only wrapping and the copyright holder may differ."""
+    findings = []
+    for name, expected in LICENCES.items():
+        if name not in texts:
+            findings.append(Finding("LICENCE-TEXT", name, "is missing"))
+        elif licence_fingerprint(texts[name]) != expected:
+            findings.append(Finding("LICENCE-TEXT", name, "differs from the official licence text"))
+    return findings
+
+
 def check_copies(texts: dict[str, str]) -> list[Finding]:
     original = texts.get(GENERAL)
     if original is None:
@@ -393,8 +312,8 @@ def check_pillar_layout(texts: dict[str, str], tracked: set[str]) -> list[Findin
         else:
             targets = {
                 posixpath.normpath(posixpath.join(posixpath.dirname(readme), unquote(href).partition("#")[0]))
-                for href in rendered(texts[readme]).targets
-                if not SCHEME.match(href)
+                for href in links.rendered(texts[readme]).targets
+                if not links.SCHEME.match(href)
             }
             if f"identity/{pillar}.svg" not in targets:
                 findings.append(Finding("PILLAR-LAYOUT", readme, f"missing identity/{pillar}.svg badge or link"))
@@ -421,7 +340,7 @@ def check_pillar_layout(texts: dict[str, str], tracked: set[str]) -> list[Findin
 
 def check(texts: dict[str, str], tracked: set[str] | None = None) -> list[Finding]:
     tracked = tracked_files() if tracked is None else tracked
-    return (check_ids(texts) + check_project_files(texts) + check_copies(texts)
+    return (check_ids(texts) + check_project_files(texts) + check_copies(texts) + check_licences(texts)
             + check_pillar_layout(texts, tracked) + check_neutral(texts)
             + check_tracked_links(texts, tracked) + check_code_paths(texts, tracked))
 
@@ -444,6 +363,10 @@ def self_test() -> int:
     )
 
     cases: list[tuple[str, dict[str, str]] | tuple[str, dict[str, str], set[str]]] = [
+        ("LICENCE-TEXT", {**clean, "LICENSE-CC0": clean["LICENSE-CC0"].replace(
+            "revocation, rescission, cancellation", "perpetual estoppel and perpetual operation")}),
+        ("LICENCE-TEXT", {**clean, "LICENSE-MIT": clean["LICENSE-MIT"].replace("NONINFRINGEMENT", "INFRINGEMENT")}),
+        ("LICENCE-TEXT", {n: s for n, s in clean.items() if n != "LICENSE-MIT"}),
         ("ID-DUP", add(keystone, "- **KEYSTONE-ENGINE** A second definition.")),
         ("ID-RECYCLED", add(keystone, "- **EI-DEV-UI** A retired ID defined again.")),
         ("ID-UNDEF", {**with_retired_brand,

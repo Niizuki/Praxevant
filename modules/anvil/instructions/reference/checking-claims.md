@@ -1,6 +1,6 @@
 # Checking claims in prose
 
-Tertiary · Anvil. Open this when changing a material claim in `<the project’s kinds of prose, such as a thesis, specification, design reference or worked example>` or other prose that code, tests or readers are built from.
+Tertiary · Anvil. Open this when changing a material claim in `<the project’s kinds of prose, such as a thesis, specification, design reference or worked example>` or other prose that code, tests or readers are built from, or when writing in any document, such as a readme or a record, what a check or test covers.
 
 A claim is material when a reader would act on it or another text depends on it.
 

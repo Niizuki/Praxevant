@@ -4,11 +4,11 @@ This folder is for the agent adopting Folio (a Praxevant [**Engineering Pillar**
 
 ## Questions for the owner
 
-Folio asks the owner nothing of its own at adoption. Who may add a check to the build follows the authority the owner records. The adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) cover the rest.
+Folio asks the owner nothing of its own at adoption. The adoption’s [questions for the owner](../../../adoption/README.md#questions-for-the-owner) cover the rest.
 
 ## Light adoption
 
-Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Documentation](../instructions/documentation.md) and fill in its placeholders and the archive path in the main file — leaving only automated check proposals and the pillar’s *Check the project* steps waiting for a full adoption.
+Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Documentation](../instructions/documentation.md) and fill in its placeholders and the archive path in the main file.
 
 ## Decision table
 

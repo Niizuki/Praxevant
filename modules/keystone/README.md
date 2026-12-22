@@ -40,3 +40,5 @@ Where justified, design capabilities for external agents as first-class consumer
 ## Composition
 
 See [strongly typed artifacts](artifacts.md) for external payloads, [the capability boundary walkthrough](examples/capability-boundaries.md) for engine sizing and ID migration examples, and [Folio](../folio/README.md) for discoverable organization. [Adopting this pillar](adopt/README.md). Conformance evidence consists of a boundary map, representative contracts, dependency checks and consumer tests. Report attachment and agent-tool policy where applicable.
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

@@ -1,6 +1,6 @@
 # Project editor
 
-This example accompanies the [Prism v0.2 specification](../specification/README.md).
+This example accompanies the [Prism specification](../specification/README.md).
 
 This example applies the requirements to a project editor. The outcomes and visual treatments are illustrative.
 
@@ -41,9 +41,9 @@ Evidence for this example could show that direct and generated composition enter
 
 ## Worked conformance claim
 
-The scope, records, and results below are hypothetical. They show how an application could document a proposed Prism v0.2 claim and decide whether the evidence is sufficient.
+The scope, records, and results below are hypothetical. They show how an application could document a proposed Prism claim and decide whether the evidence is sufficient.
 
-**Claim category.** Workflow claim · Prism v0.2 draft
+**Claim category.** Workflow claim · Prism at Praxevant `0.2.2`
 
 **Claimed workflow.** From the project list or an incoming deep link, open a project, edit and save its information, navigate back with or without unsaved changes, handle invalid deep links, or request deletion and return to the list. This covers draft validation, guarded back navigation, permission refusal, dismissal, uncertain completion, status recovery, and a late outcome after selecting another project.
 

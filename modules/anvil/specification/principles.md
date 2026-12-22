@@ -1,6 +1,6 @@
 # Principles and terminology
 
-Status: normative, Anvil 0.1.5-draft.
+Status: normative.
 
 The keywords MUST, MUST NOT, SHOULD, SHOULD NOT and MAY express mandatory requirements, prohibitions, recommended practices with justified exceptions, and optional behavior, respectively. Requirements apply within authorized scope and supported capabilities; Anvil never grants additional authority.
 

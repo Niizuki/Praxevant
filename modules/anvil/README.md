@@ -4,7 +4,7 @@
 
 **Verified Construction Architecture** is a Praxevant [**Engineering Pillar**](../../specification.md#two-sets). It defines disciplined, evidence-driven construction by autonomous and assisted agents. It can be adopted independently.
 
-**Version 0.1.6-draft · Open specification · Model-agnostic**
+**Open specification · Model-agnostic**
 
 Anvil’s central principle is that an agent should establish not only whether a result passes verification, but also whether that verification can detect meaningful errors.
 
@@ -14,7 +14,7 @@ Anvil makes good engineering practice the default, with transparent, proportiona
 
 Point an agent at Praxevant (or this pillar) and the target repository. For an authorized adoption task, the agent reads the specification, inspects the target project’s existing instructions and verification tools, and integrates the directives in [instructions](instructions/testing.md) into the project’s instructions following [the adoption guide](adopt/README.md). If the user requests only a review, explanation or evaluation, do not modify anything.
 
-Projects with stricter parity, authority-boundary, architectural-graph, bounded-review, multi-platform or interactive-testing needs can opt in to prewritten blocks in [optional add-ons](adopt/optional-addons.md).
+Projects with stricter parity, local-check, multi-platform or interactive-testing needs can opt in to prewritten blocks in [optional add-ons](adopt/optional-addons.md).
 
 ## Specification
 
@@ -42,4 +42,6 @@ Anvil does not guarantee correctness, absence of defects, or reliable adherence 
 
 ## Scope
 
-Anvil is currently documentation only. There is no runtime, dependency, agent plugin, executable enforcement mechanism or planned requirement to build one. Repository link and identifier checks live in Praxevant’s [specification checker](../../tools/check_spec.py). See [LICENSE.md](LICENSE.md) for licensing and Praxevant’s [change history](../../CHANGELOG.md) for version history.
+Anvil is currently documentation only. There is no runtime, dependency, agent plugin, executable enforcement mechanism or planned requirement to build one. Repository link and identifier checks live in Praxevant’s [specification checker](../../tools/check_spec.py). See Praxevant’s [change history](../../CHANGELOG.md) for version history.
+
+Licence: part of Praxevant, under [CC0 1.0 or MIT](../../README.md#licence).

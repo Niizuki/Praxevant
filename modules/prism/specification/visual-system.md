@@ -1,6 +1,6 @@
 # Visual vocabulary and layout
 
-**Prism v0.2 draft** · [Specification index](README.md)
+**Prism** · [Specification index](README.md)
 
 ## 4. Controlled visual vocabulary
 

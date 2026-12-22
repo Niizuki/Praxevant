@@ -1,6 +1,6 @@
 # Prism Project Editor (.NET 10 / Blazor + Roslyn vertical slice)
 
-This runnable sample implements the [Project editor example](../../examples/project-editor.md) to verify [Prism v0.2 draft](../../specification/README.md) boundaries in real .NET 10 code. Historical `Tsui.*` C# namespaces/identifiers and diagnostic IDs (`TSUI003`, `TSUI005`, `TSUI013`) are kept intact in the runnable sample code.
+This runnable sample implements the [Project editor example](../../examples/project-editor.md) to verify [Prism’s](../../specification/README.md) boundaries in real .NET 10 code. Historical `Tsui.*` C# namespaces/identifiers and diagnostic IDs (`TSUI003`, `TSUI005`, `TSUI013`) are kept intact in the runnable sample code.
 
 ## Project layout and Prism boundaries
 
@@ -16,7 +16,7 @@ This runnable sample implements the [Project editor example](../../examples/proj
 
 ## Running tests and the app
 
-Run all unit, bUnit, and Roslyn analyzer tests (42 passing tests covering v0.2 draft boundaries):
+Run all unit, bUnit, and Roslyn analyzer tests (42 passing tests covering Prism’s boundaries):
 
 ```powershell
 dotnet test modules/prism/samples/ProjectEditor/Tsui.ProjectEditor.sln
