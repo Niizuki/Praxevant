@@ -139,6 +139,16 @@ public interface ITsuiFocusRegistry
 {
     void Register(object key, ElementReference element);
     void Unregister(object key);
+
+    /// <summary>
+    /// Keeps focus out of the page behind a dialog until <see cref="DialogClosed"/>.
+    /// </summary>
+    void DialogOpened();
+
+    /// <summary>
+    /// Frees the page and focuses the control with this key, unless presentation requested another target.
+    /// </summary>
+    void DialogClosed(object? returnFocusKey);
 }
 
 /// <summary>

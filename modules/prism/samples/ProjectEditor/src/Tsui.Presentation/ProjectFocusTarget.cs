@@ -15,6 +15,7 @@ public abstract record ProjectFocusTarget
     public sealed record Field(ProjectFieldId Id) : ProjectFocusTarget;
     public sealed record ListItem(ProjectId Id) : ProjectFocusTarget;
     public sealed record ListHeader : ProjectFocusTarget;
+    public sealed record DeleteAction : ProjectFocusTarget;
     public sealed record RecoveryAction : ProjectFocusTarget;
 }
 

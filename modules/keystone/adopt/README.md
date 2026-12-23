@@ -8,13 +8,14 @@ Keystone asks the owner nothing of its own at adoption. The adoption’s [questi
 
 ## Light adoption
 
-Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Code boundaries](../instructions/code-boundaries.md) and fill in its placeholders.
+Only when requested as [Light adoption](../../../adoption/README.md#light-adoption). Install [Code boundaries](../instructions/code-boundaries.md) and [Contracts](../instructions/reference/contracts.md), and fill in their placeholders.
 
 ## Decision table
 
 | File | Install when | Otherwise | Why |
 | --- | --- | --- | --- |
 | [Code boundaries](../instructions/code-boundaries.md) | Always | — | Capability boundaries, library adapters, engine configs, and whole-space typed IDs. |
+| [Contracts](../instructions/reference/contracts.md) | Always | — | What a contract must answer, whatever its form. |
 | [Packaging and versions](../instructions/reference/packaging.md) | The project has dependencies or publishes packages | Leave it out. | Centralized version management and safe package releases. |
 | [Files, templates and queries](../instructions/reference/files-and-queries.md) | Code depends on file, template, or query structures | Leave it out. | Typed structural contracts and build/startup checks. |
 | [Tools for agents](../instructions/reference/agent-tools.md) | The project exposes operations to external agents (protocol or documented CLI/API) | Leave it out. | Accurate capability contracts, parity of auth/audit, and protocol independence. |

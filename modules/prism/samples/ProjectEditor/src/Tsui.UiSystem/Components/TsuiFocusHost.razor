@@ -2,7 +2,11 @@
 @inject IFocusDriver FocusDriver
 
 <CascadingValue Value="_registry" IsFixed="true">
-    @ChildContent
+    @* While a dialog is open, inert keeps focus, clicks and assistive technology out of everything else. *@
+    <div inert="@(_openDialogs > 0)">
+        @ChildContent
+    </div>
+    @Dialogs
 </CascadingValue>
 
 @code {
@@ -10,10 +14,17 @@
     [Parameter] public TTarget? FocusTarget { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Modal dialogs. A dialog inside <see cref="ChildContent"/> would become inert together with the page.
+    /// </summary>
+    [Parameter] public RenderFragment? Dialogs { get; set; }
+
     private readonly Dictionary<object, ElementReference> _anchors = new();
     private readonly FocusRegistry _registry;
     private long? _lastAppliedSequence;
     private bool _pendingDeferredCheck;
+    private int _openDialogs;
+    private object? _returnFocusKey;
 
     public TsuiFocusHost()
     {
@@ -27,16 +38,28 @@
 
     private async Task TryApplyPendingFocusAsync()
     {
-        if (FocusSequence is not { } seq || seq == _lastAppliedSequence || FocusTarget is null)
+        // Focus stays in an open dialog. A request that arrives meanwhile waits until it closes.
+        if (_openDialogs > 0)
         {
             return;
         }
 
-        if (_anchors.TryGetValue(FocusTarget, out var element))
+        var returnFocusKey = _returnFocusKey;
+        _returnFocusKey = null;
+
+        // A request from presentation takes precedence over returning focus after a dialog.
+        if (FocusSequence is { } seq
+            && seq != _lastAppliedSequence
+            && FocusTarget is not null
+            && _anchors.TryGetValue(FocusTarget, out var element))
         {
             _lastAppliedSequence = seq;
             _pendingDeferredCheck = false;
             await FocusDriver.FocusElementAsync(element);
+        }
+        else if (returnFocusKey is not null && _anchors.TryGetValue(returnFocusKey, out var returnElement))
+        {
+            await FocusDriver.FocusElementAsync(returnElement);
         }
     }
 
@@ -61,5 +84,19 @@
         }
 
         public void Unregister(object key) => host._anchors.Remove(key);
+
+        public void DialogOpened()
+        {
+            host._openDialogs++;
+            host.StateHasChanged();
+        }
+
+        // Focus moves after the render that removes the dialog and the inert attribute.
+        public void DialogClosed(object? returnFocusKey)
+        {
+            host._openDialogs--;
+            host._returnFocusKey = returnFocusKey;
+            host.StateHasChanged();
+        }
     }
 }

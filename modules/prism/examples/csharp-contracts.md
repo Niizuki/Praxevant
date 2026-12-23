@@ -18,6 +18,7 @@ public abstract record ProjectFocusTarget
     public sealed record Field(ProjectFieldId Id) : ProjectFocusTarget;
     public sealed record ListItem(ProjectId Id) : ProjectFocusTarget;
     public sealed record ListHeader : ProjectFocusTarget;
+    public sealed record DeleteAction : ProjectFocusTarget;
 }
 
 public sealed record FocusRequest<TTarget>(long Sequence, TTarget Target);
@@ -56,24 +57,33 @@ Application composition binds those semantic requests to UI-system contracts:
 
 ```xml
 <TsuiFocusHost TTarget="ProjectFocusTarget" Request="Presenter.State.FocusRequest">
-    <TsuiTextField Label="Project name"
-                   Value="Presenter.State.DraftName"
-                   FocusKey="new ProjectFocusTarget.Field(ProjectFieldId.Name)"
-                   OnValueChanged="Presenter.UpdateName" />
-
-    <TsuiDestructiveConfirmation Pending="Presenter.State.PendingConfirmation"
-                                 OnOutcome="Presenter.HandleDeleteConfirmation" />
+    <ChildContent>
+        <TsuiTextField Label="Project name"
+                       Value="Presenter.State.DraftName"
+                       FocusKey="new ProjectFocusTarget.Field(ProjectFieldId.Name)"
+                       OnValueChanged="Presenter.UpdateName" />
+        <TsuiButton Label="Delete project"
+                    FocusKey="new ProjectFocusTarget.DeleteAction()"
+                    OnClick="Presenter.RequestDelete" />
+    </ChildContent>
+    <Dialogs>
+        <TsuiDestructiveConfirmation Pending="Presenter.State.PendingConfirmation"
+                                     ReturnFocusKey="new ProjectFocusTarget.DeleteAction()"
+                                     OnOutcome="Presenter.HandleDeleteConfirmation" />
+    </Dialogs>
 </TsuiFocusHost>
 ```
 
 Inside the UI system, `TsuiFocusHost` enforces two behavioral invariants required by PRISM-INTERACTIONS:
 
 1. **Sequence deduplication.** Focus is applied only when `Request.Sequence` advances, so routine re-renders (such as typing in a field) never yank focus back.
-2. **Deferred mount handling.** If the target anchor mounts on the next render pass (for example, returning to a list header), `TsuiFocusHost` retains the pending `Sequence` until that `FocusKey` registers or a newer `Sequence` supersedes it. `TsuiDestructiveConfirmation` separately owns focus containment, Escape dismissal, and focus return.
+2. **Deferred mount handling.** If the target anchor mounts on the next render pass (for example, returning to a list header), `TsuiFocusHost` retains the pending `Sequence` until that `FocusKey` registers or a newer `Sequence` supersedes it.
 
-## 2. Navigation and deep links as a transport adapter
+The dialogs own focus entry and Escape dismissal. `TsuiFocusHost` makes the page behind an open dialog inert and returns focus to the control named in `ReturnFocusKey`, unless presentation requested another target.
 
-Under [PRISM-SEMANTIC-CONTRACTS](../specification/principles.md#3-semantic-intent-and-logical-boundaries), [PRISM-INTERACTIONS](../specification/presentation.md#7-presentation-state-and-interactions), and [PRISM-TRANSPORT](../specification/service-contracts.md#8-service-and-api-contracts), raw URLs, query strings, and router APIs belong behind an adapter boundary. Presentation works only with typed destinations and explicit parse outcomes.
+## 2. Navigation and deep links behind an adapter
+
+Under [PRISM-SEMANTIC-CONTRACTS](../specification/principles.md#3-semantic-intent-and-logical-boundaries), [PRISM-INTERACTIONS](../specification/presentation.md#7-presentation-state-and-interactions), and [PRISM-NAVIGATION](../specification/service-contracts.md#8-service-and-api-contracts), raw URLs, query strings, and router APIs belong behind an adapter boundary. Presentation works only with typed destinations and explicit parse outcomes.
 
 ```csharp
 public enum EditorSection { Overview, Settings }

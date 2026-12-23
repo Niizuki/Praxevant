@@ -306,7 +306,7 @@ def self_test() -> int:
     got = totals(log)
     if got != {"cost": 5.0, "turns": 105, "minutes": 22.0}:
         failures.append(f"totals over a resumed session: got {got}")
-    # Primary rules keep 15 verbatim items while grouped Waits for the owner lines and compiled owner settings stay separate.
+    # Primary rules keep 16 verbatim items while grouped Waits for the owner lines and compiled owner settings stay separate.
     praxevant = HERE.parent
     template_text = (praxevant / "adoption/templates/project-instructions.md").read_text(encoding="utf-8")
     filled_main = (
@@ -320,8 +320,8 @@ def self_test() -> int:
         proj.mkdir()
         (proj / "AGENTS.md").write_text(filled_main, encoding="utf-8")
         fid = fidelity(proj, praxevant)
-        if fid["primary"] != "15/15":
-            failures.append(f"primary fidelity: got {fid['primary']}, want 15/15")
+        if fid["primary"] != "16/16":
+            failures.append(f"primary fidelity: got {fid['primary']}, want 16/16")
     with tempfile.TemporaryDirectory() as tmp3:
         tdir = Path(tmp3)
         # 5. Missing transcript scores telemetry as None cleanly without crashing.

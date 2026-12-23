@@ -104,29 +104,19 @@ public sealed class TsuiBoundaryAnalyzer : DiagnosticAnalyzer
         {
             if (invocation.Arguments.Length >= 2)
             {
-                if (invocation.Arguments[1].Value.ConstantValue is { HasValue: true, Value: string markup })
-                {
-                    if (string.IsNullOrWhiteSpace(markup))
-                    {
-                        return;
-                    }
+                ReportRawMarkup(context, invocation, invocation.Arguments[1].Value);
+            }
 
-                    var match = HtmlTagRegex.Match(markup);
-                    if (match.Success)
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            PrimitiveOwnershipRule,
-                            invocation.Syntax.GetLocation(),
-                            match.Groups[1].Value));
-                    }
-                }
-                else
-                {
-                    context.ReportDiagnostic(Diagnostic.Create(
-                        PrimitiveOwnershipRule,
-                        invocation.Syntax.GetLocation(),
-                        "MarkupString"));
-                }
+            return;
+        }
+
+        // Razor compiles @((MarkupString)"<button>") to AddContent. Its other overloads encode text or render fragments.
+        if (string.Equals(targetMethod.Name, "AddContent", StringComparison.Ordinal))
+        {
+            var content = invocation.Arguments.FirstOrDefault(a => IsMarkupString(a.Parameter?.Type));
+            if (content is not null)
+            {
+                ReportRawMarkup(context, invocation, UnwrapMarkupString(content.Value));
             }
 
             return;
@@ -162,6 +152,66 @@ public sealed class TsuiBoundaryAnalyzer : DiagnosticAnalyzer
                     ConsumerStylingRule,
                     invocation.Syntax.GetLocation(),
                     "<dynamic attribute>"));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reports markup that contains a tag, and markup whose text is not known at compile time.
+    /// </summary>
+    private static void ReportRawMarkup(
+        OperationAnalysisContext context,
+        IInvocationOperation invocation,
+        IOperation markupText)
+    {
+        var element = "MarkupString";
+        if (markupText.ConstantValue is { HasValue: true, Value: string markup })
+        {
+            var match = HtmlTagRegex.Match(markup);
+            if (!match.Success)
+            {
+                return;
+            }
+
+            element = match.Groups[1].Value;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            PrimitiveOwnershipRule,
+            invocation.Syntax.GetLocation(),
+            element));
+    }
+
+    private static bool IsMarkupString(ITypeSymbol? type)
+    {
+        if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
+        {
+            type = nullable.TypeArguments[0];
+        }
+
+        return string.Equals(
+            type?.ToDisplayString(),
+            "Microsoft.AspNetCore.Components.MarkupString",
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Returns the text inside casts to MarkupString and calls to its constructor.
+    /// </summary>
+    private static IOperation UnwrapMarkupString(IOperation value)
+    {
+        while (true)
+        {
+            switch (value)
+            {
+                case IConversionOperation conversion:
+                    value = conversion.Operand;
+                    break;
+                case IObjectCreationOperation { Arguments.Length: 1 } creation when IsMarkupString(creation.Type):
+                    value = creation.Arguments[0].Value;
+                    break;
+                default:
+                    return value;
             }
         }
     }

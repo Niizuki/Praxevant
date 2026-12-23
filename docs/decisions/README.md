@@ -14,7 +14,7 @@ Architectural and governance decisions for Praxevant, organized as topical files
 | [Builds, development UI, and external tools](build-and-external-tools.md) | 2026-12-21 | Accepted |
 | [Adopter feedback and in-use evaluation](adopter-feedback-and-evaluation.md) | 2026-12-20 | Accepted |
 | [Adoption trials](adoption-trials.md) | 2026-12-21 | Accepted |
-| [Topical decisions and structured archive](topical-decisions-and-archive.md) | 2026-12-14 | Accepted |
+| [Topical decisions and structured archive](topical-decisions-and-archive.md) | 2026-12-23 | Accepted |
 
 ## Settled alternatives
 
@@ -30,6 +30,7 @@ These were considered and set aside during design. Reopen one only with new evid
 | A required manifest, profile schema or adoption tool | Plain Markdown records stay the authority. Since 0.2.2 an [optional tool and manifest](adoption-workflow-and-alignment.md#updates-are-made-by-a-tool-and-judged-by-an-agent) help with updates. |
 | An official PHP baseline | None planned. PHP projects can still adopt. |
 | Numbering every rule | Stable IDs, which survive insertions. |
+| One naming, version and layout scheme for contracts | `KEYSTONE-CONTRACT` says what a contract answers. The project keeps its own form ([trial](../audits/contracts-guide-2026-12-23.md)). |
 | Numbered or date-keyed ADRs | Topical decision files updated in place, with superseded records moved to a structured archive ([FOLIO-TOPICAL](../../modules/folio/README.md#opinionated--organize-by-domain-and-proximity), [FOLIO-ARCHIVE](../../modules/folio/README.md#opinionated--organize-by-domain-and-proximity)). |
 | One project file per rule | One per task. Every extra file is another one to miss. |
 | Keeping observations out of external trackers | A tracker may hold them. Phases stay as notes on the parent item. |

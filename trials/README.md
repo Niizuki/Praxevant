@@ -77,7 +77,7 @@ The reply takes the defaults, not the session’s recommendations, because a rec
 
 Each session’s fan-out, the number of subagents it may run at once, is set by `FANOUT`: `none`, the default, suppresses subagent spawning (`--disallowedTools Agent Task` on Claude Code, or subagent tools disabled in the harness), and `one`, `some` and `unlimited` add the rung of [CONCORD-FANOUT](../modules/concord/README.md#foundational--authority-and-communication) to the session’s instructions. Sessions share the usage allowance of the account that runs them: in one experiment a session started thirteen subagents, eight at once, and spent the owner’s five-hour allowance within minutes. Raise the rung only when the trial measures fan-out. `prepare.sh` writes the rung to `<label>.fanout`; record it and the harness in each round’s write-up, because fan-out and harness shape cost and findings.
 
-Run the sessions the round's [size](#size) names. Run at most two at a time, because a session can take 20 minutes and a usage limit can cut a queue short. Each session gets its own private `/tmp` when the script runs as root. Never write model names into this repository: describe them by size. A session cut short by a usage limit ends with a limit error; score it as interrupted and rerun it under a new label.
+Run the sessions the round's [size](#size) names. Run at most two at a time, because a session can take 20 minutes and a usage limit can cut a queue short. Each session gets its own private `/tmp` when the script runs as root. Describe models by size, never by name. A session cut short by a usage limit ends with a limit error; score it as interrupted and rerun it under a new label.
 
 ### Opt-out sessions
 
@@ -89,7 +89,7 @@ trials/run.sh fernhill opt-1 <model> "$(cat trials/opt-out-request.txt)"
 FANOUT=none trials/prepare.sh fernhill opt-1 "$(cat trials/opt-out-request.txt)"
 ```
 
-[The request](opt-out-request.txt) leaves out a whole pillar, an Opinionated default, Anvil’s optional add-ons, two optional files and a Foundational primary rule. Check that each is left out of the installed files with no pointer to it, recorded as excluded with its scope and consequences, and that nothing else was dropped. The owner may exclude a Foundational rule, but the record must call the exclusion a conformance gap. Rule IDs lost by an exclusion are expected in the score.
+[The request](opt-out-request.txt) leaves out a whole pillar, an Opinionated default, Anvil’s optional add-ons, one optional file, one file of the baseline (the one on delegating) and a Foundational primary rule. Only the owner can leave out a part of the baseline, as this request does. Check that each is left out of the installed files with no pointer to it, recorded as excluded with its scope and consequences, and that nothing else was dropped. The owner may exclude a Foundational rule, but the record must call the exclusion a conformance gap. Rule IDs lost by an exclusion are expected in the score.
 
 ## Post-adoption task trials (optional)
 
@@ -100,6 +100,8 @@ Installation trials check what an agent installs; post-adoption trials check whe
 ```bash
 python3 -I trials/score.py fernhill /var/tmp/praxevant-trials/fern-1 /var/tmp/praxevant-trials/fern-2
 ```
+
+For a session that leaves out a pillar, such as the opt-out request above, add `--without <pillar>`, so that the coverage gate counts only the pillars it adopts.
 
 `score.py` reports cost, time, turns, subagents, specifications read in full, ticked and open checklist items, the final pass, the primary rules kept word for word, lost rule IDs, rewritten files, changes outside documentation, and which answer-key issues each session recorded. It supports Claude Code `stream-json` logs, generic JSONL or plain-text transcripts, `<workspace>.timing.json` sidecars, and workspace-only runs without a `.jsonl` file (rendering unavailable telemetry fields as `–`). Its patterns are a first pass. Before counting a miss, search the record by hand, and read each session’s final message. When a miss turns out to be a finding in other words, widen the pattern to that wording and check that the real misses still score as misses. `score.py --self-test` checks the scorer’s own logic.
 

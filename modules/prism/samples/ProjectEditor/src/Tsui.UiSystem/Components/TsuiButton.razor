@@ -4,8 +4,9 @@
         @ref="_buttonRef"
         class="tsui-btn @IntentClass"
         disabled="@Disabled"
+        aria-disabled="@(InProgress ? "true" : null)"
         aria-label="@AriaLabel"
-        @onclick="OnClick">
+        @onclick="HandleClick">
     @if (IconGlyph is not null)
     {
         <span aria-hidden="true">@IconGlyph</span>
@@ -21,16 +22,25 @@
     [Parameter, EditorRequired] public ButtonContent Content { get; set; } = default!;
     [Parameter] public ActionIntent Intent { get; set; } = ActionIntent.Secondary;
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// The action is running. The button ignores clicks but keeps focus, which a browser takes from a disabled one.
+    /// </summary>
+    [Parameter] public bool InProgress { get; set; }
+
     [Parameter] public object? FocusKey { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
 
     private ElementReference _buttonRef;
+    internal ElementReference Element => _buttonRef;
     private readonly TsuiFocusAnchor _focusAnchor = new();
 
     protected override void OnAfterRender(bool firstRender) =>
         _focusAnchor.Sync(FocusRegistry, FocusKey, _buttonRef);
 
     public void Dispose() => _focusAnchor.Clear(FocusRegistry);
+
+    private Task HandleClick() => InProgress ? Task.CompletedTask : OnClick.InvokeAsync();
 
     private string IntentClass => Intent switch
     {

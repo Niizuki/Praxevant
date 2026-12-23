@@ -5,10 +5,32 @@ On **2026-12-13**, Praxevant retired the formal-acronym prefixes (`PX-*`, `P1`�
 The `Scope` column classifies each identifier:
 
 - `instruction`: carried directly in installed task files (`modules/<pillar>/instructions/**`), the [project template](../adoption/templates/project-instructions.md), or [`adoption/owner-settings.md`](../adoption/owner-settings.md).
-- `spec-only`: defined in a specification and carried in [adoption checklists](../adoption/README.md) or project collaboration records (`CONCORD-INVOLVEMENT`, `CONCORD-CONSULTATION-STYLE`) rather than installed task files.
+- `spec-only`: defined in a specification and carried in [adoption checklists](../adoption/README.md) or project collaboration records (`CONCORD-CONSULTATION-STYLE`) rather than installed task files.
 - `retired`: withdrawn identifier replaced by a newer brand identifier.
 
 ## Normative deltas by instruction file
+
+### 0.2.7
+
+Most installed files gain a line or two that their specification already had, so let [`update_installed.py`](../modules/invariant/tools/update_installed.py) from this release carry them over. What changes, and what is left for you to fill in or decide:
+
+- **Main file, lists under `## Owner`** [CONCORD-BOUNDS]: *Tests & reviews* names marking a test as expected to fail; *Git & public* waits for a branch with unmerged work or a workspace whose removal would lose uncommitted work, not for a clean workspace; the *Never* line on secrets also names issues and pull requests.
+- **Main file, new line** [FOLIO-NAME, new]: *Name what must not get buried*, below *Comment only what code cannot say*. Rename nothing for it; name things as work touches them.
+- [`reference/contracts.md`](../modules/keystone/instructions/reference/contracts.md) [KEYSTONE-CONTRACT, new]: a new file, with a row in the main file and a pointer in `code-boundaries.md`, whose row on engines now leaves the content of a contract to it. Fill in how the project names and versions contracts today; introduce no scheme for it. A light adoption of Keystone installs it too. Existing contracts are read against it when work touches them.
+- **Main file, reading line and task table:** re-read an instruction file that changes while you work; the rows for `audits.md`, `code-boundaries.md`, `reliable-code.md` and `decisions.md` name more work; a new row names `reference/tracker.md`. A project that keeps issues, such as on GitHub, but left that file out installs it now; one without issues or a tracker leaves the row out.
+- [`decisions.md`](../modules/concord/instructions/decisions.md): fill in where questions and observations are recorded, and the path of the collaboration record; a project without one leaves that sentence out. Move any standing authority, exclusion or temporary mandate that record still holds to the main file’s owner section, with its date and scope. Where the owner chose *Proactive deep rework*, that choice is a standing delegation within its scope.
+- [`closing-work.md`](../modules/concord/instructions/closing-work.md) [CONCORD-REVIEW]: a fresh reviewer is for work delivered on its own, a substantial change or a stage; you review a phase inside it yourself.
+- [`closing-work.md`](../modules/concord/instructions/closing-work.md) and [`audits.md`](../modules/compass/instructions/audits.md) [CONCORD-REVIEW-FIX]: you fix your own unfinished work; a reviewer you brief only reports. A project whose owner lets briefed reviewers fix keeps that as a recorded deviation.
+- [`documentation.md`](../modules/folio/instructions/documentation.md) [FOLIO-SPLIT, new]: one row and one bullet. List the live documents past about 20,000 characters that hold separable subjects in the alignment item.
+- [`reference/writing-instructions.md`](../modules/invariant/instructions/reference/writing-instructions.md) [INVARIANT-IDENTITY, new ID, split from INVARIANT-CLASSIFY; INVARIANT-INS-TRACE]: each rule has a name of its own, and a copy is compared clause by clause.
+- [`ui.md`](../modules/prism/instructions/ui.md) [PRISM-NAVIGATION, new ID, split from PRISM-TRANSPORT]: rows for navigation, unconfirmed operations and custom drawing.
+- [`audits.md`](../modules/compass/instructions/audits.md) [COMPASS-AUD-STRUCTURE, COMPASS-AUD-PROPOSE, new IDs for sections that had none].
+- [`rule-feedback.md`](../modules/invariant/instructions/reference/rule-feedback.md): a security problem in Praxevant goes to the owner or through private reporting, and the first in-use review is due after three merges or at the first checkpoint, whichever is sooner.
+- **Moved clause:** running builds on change, not on a schedule, moved from `FOUNDATION-WARNINGS` to `FOUNDATION-PIPELINE`. A project that excluded either checks the other.
+- [`reference/delegating.md`](../modules/concord/instructions/reference/delegating.md): copy the lines for a brief from the file each time.
+- **Owner settings:** no option and no compiled line changes; only the placeholder of a default's marker does. Leave installed lines as they are.
+- **A project that forbids every force push** also changes the *Git & public* line of the main file’s waiting list to `force-pushing any branch`, and lists the changed line under `--deviations`.
+- **Tool:** a project updated to 0.2.5 or 0.2.6 with the tool checks that its own list items in the main file still stand in their lists.
 
 ### 0.2.6
 
@@ -137,7 +159,9 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `PX-PROPORTIONATE-FORMALISM` | `CORE-PROPORTIONATE-FORMALISM` | spec-only |
 | `PX-SETTINGS` | `CORE-SETTINGS` | instruction |
 | `PX-FEEDBACK` | `CORE-FEEDBACK` | instruction |
-| — *(new)* | `CORE-EXPANSIONS` | spec-only |
+| — *(new)* | `CORE-EXPANSIONS` | instruction |
+| — *(new)* | `CORE-ALIGNMENT` | instruction |
+| — *(new)* | `CORE-BASELINE` | spec-only |
 
 ## Anvil
 
@@ -209,6 +233,12 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `SE-INT-2` | `ANVIL-PLATFORM-HONESTY` | instruction |
 | `SE-REL-1` | `ANVIL-UNRELIABLE-DEFECT` | instruction |
 | `SE-ADP-1` | `ANVIL-PROJECT-MECHANISMS` | spec-only |
+| — *(new)* | `ANVIL-CHECKS` | instruction |
+| — *(new)* | `ANVIL-RESULTS-KEPT` | instruction |
+| — *(new)* | `ANVIL-ADDON-PARITY` | spec-only |
+| — *(new)* | `ANVIL-ADDON-RECEIPTS` | spec-only |
+| — *(new)* | `ANVIL-ADDON-PLATFORMS` | spec-only |
+| — *(new)* | `ANVIL-ADDON-INTERACTIVE` | spec-only |
 
 ## Prism
 
@@ -232,6 +262,7 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `TSUI-16` | `PRISM-ENFORCEMENT` | instruction |
 | `TSUI-17` | `PRISM-VERIFICATION` | instruction |
 | `TSUI-18` | `PRISM-DEV-UI` | instruction |
+| — *(new)* | `PRISM-NAVIGATION` | instruction |
 
 ## Keystone
 
@@ -287,6 +318,9 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `SIA-AUD-FINDINGS` | `COMPASS-AUD-FINDINGS` | instruction |
 | `SIA-AUD-REUSE` | `COMPASS-AUD-REUSE` | instruction |
 | `SIA-AUD-CONSOLIDATION` | `COMPASS-AUD-CONSOLIDATION` | instruction |
+| — *(new)* | `COMPASS-TRACKER-ACCESS` | instruction |
+| — *(new)* | `COMPASS-AUD-STRUCTURE` | instruction |
+| — *(new)* | `COMPASS-AUD-PROPOSE` | instruction |
 
 ## Folio
 
@@ -306,12 +340,15 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `EKA-LANGUAGE` | `FOLIO-LANGUAGE` | instruction |
 | `EKA-CHECK` | `FOLIO-CHECK` | instruction |
 | — *(new)* | `FOLIO-ARCHIVE` | instruction |
+| — *(new)* | `FOLIO-NAME` | instruction |
+| — *(new)* | `FOLIO-SPLIT` | instruction |
+| — *(new)* | `KEYSTONE-CONTRACT` | instruction |
 
 ## Concord
 
 | Previous ID | Current ID | Scope |
 | --- | --- | --- |
-| `AEC-INVOLVEMENT` | `CONCORD-INVOLVEMENT` | spec-only |
+| `AEC-INVOLVEMENT` | `CONCORD-INVOLVEMENT` | instruction |
 | `AEC-RECOMMEND` | `CONCORD-RECOMMEND` | instruction |
 | `AEC-STEWARD` | `CONCORD-STEWARD` | instruction |
 | `AEC-BOUNDS` | `CONCORD-BOUNDS` | instruction |
@@ -329,6 +366,9 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `AEC-SWEEP` | `CONCORD-SWEEP` | instruction |
 | `AEC-CONSULTATION-STYLE` | `CONCORD-CONSULTATION-STYLE` | spec-only |
 | `AEC-TOOL` | `KEYSTONE-AGENT-TOOLS` *(remixed to Keystone)* | instruction |
+| — *(new)* | `CONCORD-CANDOR` | instruction |
+| — *(new)* | `CONCORD-EXCEPTION` | instruction |
+| — *(new)* | `CONCORD-REVIEW-FIX` | instruction |
 
 ## Foundation
 
@@ -381,6 +421,7 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `SIA-EVOLUTION` | `INVARIANT-EVOLUTION` | instruction |
 | `SIA-TRANSMISSION` | `INVARIANT-TRANSMISSION` | instruction |
 | `SIA-CLASSIFY` | `INVARIANT-CLASSIFY` | instruction |
+| — *(new)* | `INVARIANT-IDENTITY` | instruction |
 | `SIA-BOUNDARY` | `INVARIANT-BOUNDARY` | instruction |
 | `SIA-FRICTION` | `INVARIANT-FRICTION` | instruction |
 | `SIA-FEEDBACK` | `INVARIANT-FEEDBACK` | instruction |

@@ -46,6 +46,7 @@ goes in OTHER_REPOSITORY_PATHS.
     LINK-UNTRACKED a relative link's target is not tracked by Git with that exact case
     LINK-RENDER    link syntax renders as plain text, as with a raw space or an undefined label
     PATH-UNTRACKED a path written as code is not tracked by Git with that exact case
+    LICENCE-TEXT   a licence file is missing or differs from the official text
 """
 from dataclasses import dataclass
 import hashlib

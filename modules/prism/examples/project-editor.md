@@ -29,9 +29,9 @@ Both use their own UI system's vocabulary and preserve the same task semantics. 
 | The editor treats a timeout as a definite failure and repeats the delete without contract guarantees. | Violates PRISM-OPERATIONS. |
 | An approved project preview renders its own geometry but traps focus and blocks navigation back to the editor. | Violates PRISM-A11Y-USE and PRISM-EXTENSIONS. |
 | An ownership check rejects a native button in a hand-written toolbar. The claim includes a generated toolbar and supplies no evidence that the checked boundary covers it. | Insufficient evidence under PRISM-ENFORCEMENT. |
-| The navigation adapter parses a malformed project URL into an explicit invalid-route outcome, and presentation shows a recovery screen with a path back to the project list. | Consistent with PRISM-SEMANTIC-CONTRACTS and PRISM-TRANSPORT. |
-| Presentation reads query parameters directly from the platform router to decide which project section to open. | Violates PRISM-BOUNDARIES and PRISM-TRANSPORT. Raw route formats and platform router APIs belong behind the navigation adapter. |
-| Pressing the browser back button with an unsaved draft invokes the shared unsaved-changes interaction; choosing to stay keeps the draft, restores focus, and leaves the current location unchanged. | Consistent with PRISM-A11Y-USE, PRISM-INTERACTIONS, and PRISM-TRANSPORT. |
+| The navigation adapter parses a malformed project URL into an explicit invalid-route outcome, and presentation shows a recovery screen with a path back to the project list. | Consistent with PRISM-SEMANTIC-CONTRACTS and PRISM-NAVIGATION. |
+| Presentation reads query parameters directly from the platform router to decide which project section to open. | Violates PRISM-BOUNDARIES and PRISM-NAVIGATION. Raw route formats and platform router APIs belong behind the navigation adapter. |
+| Pressing the browser back button with an unsaved draft invokes the shared unsaved-changes interaction; choosing to stay keeps the draft, restores focus, and leaves the current location unchanged. | Consistent with PRISM-A11Y-USE, PRISM-INTERACTIONS, and PRISM-NAVIGATION. |
 | The delete operation returns a typed “forbidden” outcome with a message the service wrote. The editor and a command-line client both show that message unchanged and enter the permission-failure state from the outcome. | Consistent with PRISM-OPERATIONS and PRISM-TRANSPORT. |
 | The editor shows a specific hint only when the refusal message contains “already exists”. | Violates PRISM-TRANSPORT. The conflict needs a typed outcome. |
 | A headless renderer used in tests decides from project data whether deletion is available, instead of reading the availability in presentation state. | Violates PRISM-BOUNDARIES. Presentation logic decides availability once, and every renderer uses it. |
@@ -43,7 +43,7 @@ Evidence for this example could show that direct and generated composition enter
 
 The scope, records, and results below are hypothetical. They show how an application could document a proposed Prism claim and decide whether the evidence is sufficient.
 
-**Claim category.** Workflow claim · Prism at Praxevant `0.2.6`
+**Claim category.** Workflow claim · Prism at Praxevant `0.2.7`
 
 **Claimed workflow.** From the project list or an incoming deep link, open a project, edit and save its information, navigate back with or without unsaved changes, handle invalid deep links, or request deletion and return to the list. This covers draft validation, guarded back navigation, permission refusal, dismissal, uncertain completion, status recovery, and a late outcome after selecting another project.
 
@@ -80,7 +80,8 @@ Representative scenarios include long project names, desktop keyboard and screen
 | PRISM-EXPLICIT-STATE | E3 exercises editable drafts, valid submission, refusal, uncertain completion, and late outcomes. |
 | PRISM-INTERACTIONS | E1 supplies the confirmation and unsaved-changes contracts. E3 and E5 exercise dismissal, guarded back navigation, feedback, and recovery. The touch accessibility evaluation is pending under PRISM-A11Y-CONTRACTS and PRISM-A11Y-USE. |
 | PRISM-OPERATIONS | E3 and E4 exercise typed validation, refusal, unknown completion, and status recovery. Streaming and subscription events are inapplicable because this workflow uses requests and responses. |
-| PRISM-TRANSPORT | E2 checks transport and router isolation and E4 covers service adapter behavior, remote compatibility, and deep-link parsing. The independently evolving client-service condition is inapplicable to the desktop service adapter and service, which ship together. |
+| PRISM-NAVIGATION | E2 checks router isolation and E4 covers deep-link parsing. |
+| PRISM-TRANSPORT | E2 checks transport isolation and E4 covers service adapter behavior and remote compatibility. The independently evolving client-service condition is inapplicable to the desktop service adapter and service, which ship together. |
 | PRISM-EXTENSIONS | E2 shows who governs the boundary and that direct rendering is rejected. Surface-specific approval and operation duties are inapplicable because the workflow uses standard primitives throughout. |
 | PRISM-SCOPE | The declaration identifies the workflow claim category, version, complete workflow, libraries, adapters, declared accessibility targets, and explicit supported context combinations. This register records the evidence, inapplicability reasons, and pending evaluations. |
 | PRISM-ENFORCEMENT | E1–E4 show repeatable checks, including negative cases, path coverage, and representative valid behavior across the two profiles. |

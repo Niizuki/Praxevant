@@ -5,6 +5,7 @@ The [general checklist](general-checklist.md) sends you here once files are inst
 ## Fill in
 
 - [ ] Decide whether an engine here is a project, package, or domain folder, and list the engines and their owners in Code boundaries. Use that granularity for every check below.
+- [ ] Fill in how contracts are named and versioned from what the project does now, and leave a stricter form it already has in force. Introduce no scheme: where it has none, write “the module’s name, without versions”.
 - [ ] If the project publishes no package, omit Packaging and versions’ clauses on published dependency ranges, abstraction packages, and pre-`1.0` releases, recording them as waiting until the first published package.
 
 ## Where disagreements usually arise

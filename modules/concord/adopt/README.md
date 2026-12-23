@@ -23,7 +23,7 @@ Only when requested as [Light adoption](../../../adoption/README.md#light-adopti
 | [Decisions](../instructions/decisions.md) | Always | — | Owner escalation, tool refusals, outside changes, out-of-task defects, and process safety. |
 | [Closing work](../instructions/closing-work.md) | Always | — | Vertical completeness, readiness checks, fresh falsification reviews, and review round bounds. |
 | [Git and publishing](../instructions/version-control.md) | The project uses Git | Leave it out. | Safe commits, PRs, merges, rewrites, and workspace sweeps. |
-| [Delegating and working in parallel](../instructions/reference/delegating.md) | Always, with or without Concord: it is part of the [baseline](../../../specification.md#baseline-and-essential-questions), and costs nothing until a task delegates | Never left out. | Scope isolation, target `AGENTS.md` reloading, and fan-out sharing. |
+| [Delegating and working in parallel](../instructions/reference/delegating.md) | Always, with or without Concord: it is part of the [baseline](../../../specification.md#baseline-and-essential-questions), and costs nothing until a task delegates | Only at the owner’s explicit request. | Scope isolation, target `AGENTS.md` reloading, and fan-out sharing. |
 | [Working while the owner is away](../instructions/reference/working-unattended.md) | The owner may allow unattended or standing autonomous runs | Leave it out. | Mandate limits, stop/steer/wind-down handling, and return handoffs. |
 
 ## Steps

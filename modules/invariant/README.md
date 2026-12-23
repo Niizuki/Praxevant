@@ -20,7 +20,9 @@ Apply the same checks to changes in Invariant. Define scope, evidence and comple
 
 **INVARIANT-CLASSIFY** Use the [composition classes](../../specification.md#adoption-classes) at the scope of each guarantee. Ask what would fail if the rule were removed. Test whether a concrete alternative preserves the same purpose and guarantees. A preference needs a rationale, benefits, trade-offs and circumstances favoring the alternative. If reasonable doubt about necessity remains, presume Foundational and record what would resolve it. Review for both inflated necessity and weakened guarantees when the specification evolves.
 
-Check each excludable requirement’s stable ID, scope and dependencies. Carry the identity through renames and splits by recording the mapping and reviewing the change with affected adopters. Verify that a persisted user exclusion affects only its intended scope. A change to one preference cannot silently break another adopted guarantee. A project-specific gap belongs in its adoption record.
+**INVARIANT-IDENTITY** Give every obligation an ID of its own, one obligation to an ID, as [FOLIO-NAME](../folio/README.md#opinionated--organize-by-domain-and-proximity) says of names in general; an obligation without one is a defect, because no check can miss what has no name. Split an ID that holds several when a change next touches it. Check each excludable requirement’s stable ID, scope and dependencies. Carry the identity through renames and splits by recording the mapping and reviewing the change with affected adopters. Verify that a persisted user exclusion affects only its intended scope. A change to one preference cannot silently break another adopted guarantee. A project-specific gap belongs in its adoption record.
+
+INVARIANT-IDENTITY was an unnamed paragraph under INVARIANT-CLASSIFY until 2026-12-23. A profile that met or excluded INVARIANT-CLASSIFY before then covered both.
 
 ## Review pillar boundaries
 

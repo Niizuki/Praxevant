@@ -14,7 +14,7 @@ Only when requested as [Light adoption](../../../adoption/README.md#light-adopti
 
 | File | Install when | Otherwise | Why |
 | --- | --- | --- | --- |
-| [Documentation](../instructions/documentation.md) | Always | — | Where documents, decisions and archives live, and how they stay current. The comment rule (FOLIO-CLARITY) and archive search exclusion (FOLIO-ARCHIVE) are primary and sit in the main file so every task reads them up front. |
+| [Documentation](../instructions/documentation.md) | Always | — | Where documents, decisions and archives live, and how they stay current. The comment rule (FOLIO-CLARITY), the naming rule (FOLIO-NAME) and the archive search exclusion (FOLIO-ARCHIVE) are primary and sit in the main file so every task reads them up front. |
 
 ## Steps
 

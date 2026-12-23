@@ -10,7 +10,10 @@ public sealed class ProjectEditorPresenter
 {
     private readonly IProjectService _service;
     private readonly INavigationAdapter _navigation;
+    private readonly Dictionary<ProjectId, DeleteResolutionState> _deleteStates = [];
     private long _focusSequence;
+    private long _editSequence;
+    private long _lastDraftEdit;
 
     public ProjectEditorState State { get; private set; }
 
@@ -46,6 +49,14 @@ public sealed class ProjectEditorPresenter
 
     public void OpenRoute(NavigationParseResult parseResult)
     {
+        // A refusal has been seen once its project was open, so it does not return with the project.
+        if (State.ActiveProjectId is { } leaving
+            && State.DeleteState is DeleteResolutionState.Refused
+            && !(parseResult is NavigationParseResult.Matched(AppRoute.ProjectDetail opening) && opening.Id == leaving))
+        {
+            _deleteStates.Remove(leaving);
+        }
+
         switch (parseResult)
         {
             case NavigationParseResult.InvalidRoute invalid:
@@ -60,6 +71,7 @@ public sealed class ProjectEditorPresenter
                 break;
 
             case NavigationParseResult.Matched(AppRoute.ProjectList):
+                var replacesView = State.ActiveProjectId is not null || State.InvalidRouteLocation is not null;
                 SetState(State with
                 {
                     CurrentRoute = new AppRoute.ProjectList(),
@@ -74,7 +86,10 @@ public sealed class ProjectEditorPresenter
                     SaveError = null,
                     SaveDiagnosticReference = null,
                     DeleteState = new DeleteResolutionState.Idle(),
-                    PendingNavigationTarget = null
+                    PendingNavigationTarget = null,
+                    FocusRequest = replacesView
+                        ? NextFocus(new ProjectFocusTarget.ListHeader())
+                        : State.FocusRequest
                 });
                 break;
 
@@ -92,6 +107,7 @@ public sealed class ProjectEditorPresenter
                     return;
                 }
 
+                _lastDraftEdit = 0;
                 SetState(State with
                 {
                     CurrentRoute = detail,
@@ -99,13 +115,13 @@ public sealed class ProjectEditorPresenter
                     ActiveProjectId = match.Id,
                     ActiveRevision = match.Revision,
                     DraftName = match.Name.Value,
-                    DraftDueDate = match.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    DraftDueDate = FormatDate(match.DueDate),
                     NameValidationError = null,
                     DateValidationError = null,
                     HasUnsavedChanges = false,
                     SaveError = null,
                     SaveDiagnosticReference = null,
-                    DeleteState = new DeleteResolutionState.Idle(),
+                    DeleteState = _deleteStates.GetValueOrDefault(match.Id, new DeleteResolutionState.Idle()),
                     PendingNavigationTarget = null,
                     FocusRequest = NextFocus(new ProjectFocusTarget.Field(ProjectFieldId.Name))
                 });
@@ -115,19 +131,16 @@ public sealed class ProjectEditorPresenter
 
     public void UpdateDraftName(string rawName)
     {
-        var active = GetActiveSavedProject();
+        _lastDraftEdit = ++_editSequence;
         var nameError = NonEmptyText.TryCreate(rawName, out _)
             ? null
             : "Project name is required.";
-        var dirty = active is not null &&
-            (!string.Equals(rawName, active.Name.Value, StringComparison.Ordinal) ||
-             !string.Equals(State.DraftDueDate, active.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), StringComparison.Ordinal));
 
         SetState(State with
         {
             DraftName = rawName,
             NameValidationError = nameError,
-            HasUnsavedChanges = dirty,
+            HasUnsavedChanges = DiffersFrom(GetActiveSavedProject(), rawName, State.DraftDueDate),
             SaveError = null,
             SaveDiagnosticReference = null
         });
@@ -135,19 +148,16 @@ public sealed class ProjectEditorPresenter
 
     public void UpdateDraftDueDate(string rawDate)
     {
-        var active = GetActiveSavedProject();
+        _lastDraftEdit = ++_editSequence;
         var dateError = TryParseIsoDate(rawDate, out _)
             ? null
             : "Enter a valid date as YYYY-MM-DD.";
-        var dirty = active is not null &&
-            (!string.Equals(State.DraftName, active.Name.Value, StringComparison.Ordinal) ||
-             !string.Equals(rawDate, active.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), StringComparison.Ordinal));
 
         SetState(State with
         {
             DraftDueDate = rawDate,
             DateValidationError = dateError,
-            HasUnsavedChanges = dirty,
+            HasUnsavedChanges = DiffersFrom(GetActiveSavedProject(), State.DraftName, rawDate),
             SaveError = null,
             SaveDiagnosticReference = null
         });
@@ -177,24 +187,28 @@ public sealed class ProjectEditorPresenter
 
         SetState(State with { IsSaving = true, SaveError = null, SaveDiagnosticReference = null });
 
+        var submittedName = State.DraftName;
+        var editsAtRequest = _editSequence;
         var outcome = await _service.SaveAsync(new ProjectSaveRequest(activeId, validName, validDate), ct);
+
+        // A failure changed nothing, so it does not concern a project opened since.
+        if (outcome is not ProjectSaveOutcome.Saved && State.ActiveProjectId != activeId)
+        {
+            SetState(State with { IsSaving = false });
+            return;
+        }
+
         switch (outcome)
         {
             case ProjectSaveOutcome.Saved saved:
-                var updatedList = ReplaceProject(State.Projects, saved.Project);
-                var stillViewingSame = State.ActiveProjectId == saved.Project.Id;
+                ApplySaved(saved.Project, editedSinceRequest: _lastDraftEdit > editsAtRequest);
+                break;
+
+            case ProjectSaveOutcome.NameConflict conflict when State.DraftName != submittedName:
                 SetState(State with
                 {
-                    Projects = updatedList,
-                    ActiveRevision = stillViewingSame ? saved.Project.Revision : State.ActiveRevision,
-                    DraftName = stillViewingSame ? saved.Project.Name.Value : State.DraftName,
-                    DraftDueDate = stillViewingSame
-                        ? saved.Project.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                        : State.DraftDueDate,
-                    HasUnsavedChanges = stillViewingSame ? false : State.HasUnsavedChanges,
                     IsSaving = false,
-                    SaveError = null,
-                    SaveDiagnosticReference = null
+                    SaveError = $"Your changes were not saved. A project named '{conflict.ConflictingName}' already exists."
                 });
                 break;
 
@@ -239,10 +253,9 @@ public sealed class ProjectEditorPresenter
         }
 
         var displayName = string.IsNullOrWhiteSpace(State.DraftName) ? activeId.Value : State.DraftName;
-        SetState(State with
-        {
-            DeleteState = new DeleteResolutionState.PendingConfirmation(activeId, displayName, State.HasUnsavedChanges)
-        });
+        SetDeleteState(
+            activeId,
+            new DeleteResolutionState.PendingConfirmation(activeId, displayName, State.HasUnsavedChanges));
     }
 
     public async Task HandleDeleteConfirmationAsync(ConfirmationOutcome outcome, CancellationToken ct = default)
@@ -254,11 +267,11 @@ public sealed class ProjectEditorPresenter
 
         if (outcome == ConfirmationOutcome.Dismissed)
         {
-            SetState(State with { DeleteState = new DeleteResolutionState.Idle() });
+            SetDeleteState(pending.Id, new DeleteResolutionState.Idle());
             return;
         }
 
-        SetState(State with { DeleteState = new DeleteResolutionState.InProgress() });
+        BeginDeleteRequest(pending.Id);
 
         var result = await _service.DeleteAsync(pending.Id, ct);
         switch (result)
@@ -268,28 +281,19 @@ public sealed class ProjectEditorPresenter
                 break;
 
             case ProjectDeleteOutcome.Forbidden:
-                SetState(State with
-                {
-                    DeleteState = new DeleteResolutionState.Refused(
-                        "Deletion was refused because permission was revoked. Your draft is preserved.")
-                });
+                SetDeleteState(pending.Id, new DeleteResolutionState.Refused(
+                    "Deletion was refused because permission was revoked." + DraftNote(pending.Id)));
                 break;
 
             case ProjectDeleteOutcome.UnknownCompletion unknown:
-                SetState(State with
-                {
-                    DeleteState = new DeleteResolutionState.UnknownOutcome(pending.Id, unknown.Reference)
-                });
+                SetDeleteState(pending.Id, new DeleteResolutionState.UnknownOutcome(pending.Id, unknown.Reference));
                 break;
 
             case ProjectDeleteOutcome.ServiceUnavailable unavailable:
-                SetState(State with
-                {
-                    DeleteState = new DeleteResolutionState.Refused(
-                        unavailable.Reference is { } r
-                            ? $"Service unavailable while deleting (ref: {r.Value})."
-                            : "Service unavailable while deleting.")
-                });
+                SetDeleteState(pending.Id, new DeleteResolutionState.Refused(
+                    unavailable.Reference is { } r
+                        ? $"Service unavailable while deleting (ref: {r.Value})."
+                        : "Service unavailable while deleting."));
                 break;
         }
     }
@@ -301,7 +305,7 @@ public sealed class ProjectEditorPresenter
             return;
         }
 
-        SetState(State with { DeleteState = new DeleteResolutionState.InProgress() });
+        BeginDeleteRequest(unknown.Id);
 
         var status = await _service.CheckDeleteStatusAsync(unknown.Id, ct);
         switch (status)
@@ -311,19 +315,13 @@ public sealed class ProjectEditorPresenter
                 break;
 
             case ProjectDeleteStatusOutcome.StillExists exists:
-                SetState(State with
-                {
-                    Projects = ReplaceProject(State.Projects, exists.Project),
-                    DeleteState = new DeleteResolutionState.Refused(
-                        "Status check confirmed the project was not deleted. Your draft is preserved.")
-                });
+                ApplyRemoteUpdate(exists.Project);
+                SetDeleteState(unknown.Id, new DeleteResolutionState.Refused(
+                    "Status check confirmed the project was not deleted." + DraftNote(unknown.Id)));
                 break;
 
             case ProjectDeleteStatusOutcome.StillUnknown stillUnknown:
-                SetState(State with
-                {
-                    DeleteState = new DeleteResolutionState.UnknownOutcome(unknown.Id, stillUnknown.Reference)
-                });
+                SetDeleteState(unknown.Id, new DeleteResolutionState.UnknownOutcome(unknown.Id, stillUnknown.Reference));
                 break;
         }
     }
@@ -355,11 +353,11 @@ public sealed class ProjectEditorPresenter
             DraftName = State.HasUnsavedChanges ? State.DraftName : incoming.Name.Value,
             DraftDueDate = State.HasUnsavedChanges
                 ? State.DraftDueDate
-                : incoming.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : FormatDate(incoming.DueDate)
         });
     }
 
-    public void ApplyRemoteDeletion(ProjectId deletedId)
+    public async Task ApplyRemoteDeletionAsync(ProjectId deletedId, CancellationToken ct = default)
     {
         var index = -1;
         for (var i = 0; i < State.Projects.Count; i++)
@@ -376,6 +374,7 @@ public sealed class ProjectEditorPresenter
             return;
         }
 
+        _deleteStates.Remove(deletedId);
         var remaining = State.Projects.Where(p => p.Id != deletedId).ToList();
         if (State.ActiveProjectId != deletedId)
         {
@@ -397,15 +396,24 @@ public sealed class ProjectEditorPresenter
             DraftDueDate = string.Empty,
             HasUnsavedChanges = false,
             DeleteState = new DeleteResolutionState.Idle(),
+            PendingNavigationTarget = null,
             FocusRequest = NextFocus(fallback)
         });
+        await _navigation.NavigateAsync(new AppRoute.ProjectList(), ct);
     }
 
     public async Task RequestNavigationAsync(AppRoute destination, CancellationToken ct = default)
     {
         if (State.HasUnsavedChanges)
         {
-            SetState(State with { PendingNavigationTarget = destination });
+            SetState(State with
+            {
+                PendingNavigationTarget = destination,
+                // One question at a time: leaving replaces a delete confirmation that was not answered.
+                DeleteState = State.DeleteState is DeleteResolutionState.PendingConfirmation
+                    ? new DeleteResolutionState.Idle()
+                    : State.DeleteState
+            });
             return;
         }
 
@@ -437,11 +445,12 @@ public sealed class ProjectEditorPresenter
 
     private async Task ApplyConfirmedDeletionAsync(ProjectId deletedId, CancellationToken ct)
     {
+        _deleteStates.Remove(deletedId);
         var remaining = State.Projects.Where(p => p.Id != deletedId).ToList();
         if (State.ActiveProjectId == deletedId)
         {
+            // The draft goes first, or the unsaved-changes guard would stop this navigation.
             var listRoute = new AppRoute.ProjectList();
-            await _navigation.NavigateAsync(listRoute, ct);
             SetState(State with
             {
                 CurrentRoute = listRoute,
@@ -452,17 +461,90 @@ public sealed class ProjectEditorPresenter
                 DraftDueDate = string.Empty,
                 HasUnsavedChanges = false,
                 DeleteState = new DeleteResolutionState.Idle(),
+                PendingNavigationTarget = null,
                 FocusRequest = NextFocus(new ProjectFocusTarget.ListHeader())
             });
+            await _navigation.NavigateAsync(listRoute, ct);
             return;
         }
 
+        SetState(State with { Projects = remaining });
+    }
+
+    /// <summary>
+    /// Records the delete state of one project. It is shown only while that project is open.
+    /// </summary>
+    private void SetDeleteState(ProjectId id, DeleteResolutionState next)
+    {
+        if (next is DeleteResolutionState.Idle or DeleteResolutionState.PendingConfirmation)
+        {
+            _deleteStates.Remove(id);
+        }
+        else
+        {
+            _deleteStates[id] = next;
+        }
+
+        if (State.ActiveProjectId == id)
+        {
+            SetState(State with { DeleteState = next });
+        }
+    }
+
+    /// <summary>
+    /// Marks the request as running. The control that started it becomes unavailable, so focus moves to the editor.
+    /// </summary>
+    private void BeginDeleteRequest(ProjectId id)
+    {
+        SetDeleteState(id, new DeleteResolutionState.InProgress());
+        SetState(State with { FocusRequest = NextFocus(new ProjectFocusTarget.Field(ProjectFieldId.Name)) });
+    }
+
+    private string DraftNote(ProjectId id) =>
+        State.ActiveProjectId == id ? " Your draft is preserved." : string.Empty;
+
+    /// <summary>
+    /// Applies a completed save. A newer record, a deletion and text typed since the request all take precedence.
+    /// </summary>
+    private void ApplySaved(ProjectRecord saved, bool editedSinceRequest)
+    {
+        var known = State.Projects.FirstOrDefault(p => p.Id == saved.Id);
+        if (known is null)
+        {
+            SetState(State with { IsSaving = false });
+            return;
+        }
+
+        var current = saved.Revision >= known.Revision ? saved : known;
+        var projects = ReplaceProject(State.Projects, current);
+        if (State.ActiveProjectId != saved.Id)
+        {
+            SetState(State with { Projects = projects, IsSaving = false });
+            return;
+        }
+
+        var name = editedSinceRequest ? State.DraftName : current.Name.Value;
+        var dueDate = editedSinceRequest ? State.DraftDueDate : FormatDate(current.DueDate);
         SetState(State with
         {
-            Projects = remaining,
-            DeleteState = new DeleteResolutionState.Idle()
+            Projects = projects,
+            ActiveRevision = current.Revision,
+            DraftName = name,
+            DraftDueDate = dueDate,
+            HasUnsavedChanges = DiffersFrom(current, name, dueDate),
+            IsSaving = false,
+            SaveError = null,
+            SaveDiagnosticReference = null
         });
     }
+
+    private static bool DiffersFrom(ProjectRecord? saved, string draftName, string draftDueDate) =>
+        saved is not null &&
+        (!string.Equals(draftName, saved.Name.Value, StringComparison.Ordinal) ||
+         !string.Equals(draftDueDate, FormatDate(saved.DueDate), StringComparison.Ordinal));
+
+    private static string FormatDate(DateOnly date) =>
+        date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private ProjectRecord? GetActiveSavedProject() =>
         State.ActiveProjectId is { } id

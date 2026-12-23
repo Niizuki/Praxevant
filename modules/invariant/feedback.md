@@ -72,7 +72,7 @@ The table gives the defaults. The project’s owner can replace any of them with
 
 If you cannot post, for example because the repository is private to you or no GitHub access is configured, keep the finished draft in the local entry and tell the owner. Never send it elsewhere. A pull request you cannot open becomes an issue.
 
-Report a security problem in Praxevant itself, such as a check script that runs input it should not trust, through private vulnerability reporting on the public repository, never as an issue.
+Report a security problem in Praxevant itself, such as a check script that runs input it should not trust, through private vulnerability reporting on the public repository, never as an issue. At the level *none*, or before the owner has answered, give it to the owner instead.
 
 ## Format
 

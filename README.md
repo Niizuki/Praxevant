@@ -60,13 +60,13 @@ From then on, "adopt Praxevant" or "update Praxevant" is enough in any project, 
 - **Clear limits.** What the agent does on its own, what it asks you first, and what it never does, whatever the settings.
 - **Settings you change with one sentence,** such as whether the agent may merge its own work, or keep going while you're away.
 
-**How much it adds.** Only the rules and guides your project needs are copied in, not this whole repository. A full adoption adds about 17,000 words, roughly 28,000 tokens, of which an ordinary session reads only a part:
+**How much it adds.** Only the rules and guides your project needs are copied in, not this whole repository. A full adoption adds about 21,000 words, roughly 35,000 tokens, of which an ordinary session reads only a part:
 
-- the main file, about 2,000 words (3,000 tokens), read by every session
-- the task guides, about 10,000 words in all, each opened only when a task needs it
-- the adoption's own records, about 5,000 words, mostly history that agents seldom open
+- the main file, about 2,400 words (4,000 tokens), read by every session
+- the task guides, about 13,000 words in all, each opened only when a task needs it
+- the adoption's own records, about 6,000 words, mostly history that agents seldom open
 
-These are typical figures from ten test adoptions; your own project rules come on top.
+These are figures from the latest full test adoptions; your own project rules come on top.
 
 Adopting changes none of your code. Bringing the code in line with the rules is separate work, and you decide what to do and when. Everything lives in your repository as plain text files, with no service to sign up for and nothing that has to keep running, so you can read it, edit it or delete it.
 
@@ -80,9 +80,9 @@ How agents work, in any repository.
 
 | Pillar | What it covers | Last changed |
 | --- | --- | --- |
-| [Concord](modules/concord/README.md) | Working with you, Git, delegation and reviews | 0.2.5 |
-| [Compass](modules/compass/README.md) | Planning larger work in stages, and audits | 0.2.5 |
-| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read | 0.2.6 |
+| [Concord](modules/concord/README.md) | Working with you, Git, delegation and reviews | 0.2.7 |
+| [Compass](modules/compass/README.md) | Planning larger work in stages, and audits | 0.2.7 |
+| [Invariant](modules/invariant/README.md) | Rules that stay clear, true and read | 0.2.7 |
 
 ### Software engineering
 
@@ -90,15 +90,15 @@ What agents build.
 
 | Pillar | What it covers | Last changed |
 | --- | --- | --- |
-| [Anvil](modules/anvil/README.md) | Tests and evidence that something works | 0.2.5 |
-| [Prism](modules/prism/README.md) | User interfaces from shared, typed parts | 0.2.4 |
-| [Keystone](modules/keystone/README.md) | Clear boundaries between parts of the code | 0.2.4 |
-| [Folio](modules/folio/README.md) | Documentation that stays findable and correct | 0.2.5 |
-| [Foundation](modules/foundation/README.md) | Security, settings, data and technology | 0.2.4 |
+| [Anvil](modules/anvil/README.md) | Tests and evidence that something works | 0.2.7 |
+| [Prism](modules/prism/README.md) | User interfaces from shared, typed parts | 0.2.7 |
+| [Keystone](modules/keystone/README.md) | Clear boundaries between parts of the code | 0.2.7 |
+| [Folio](modules/folio/README.md) | Documentation that stays findable and correct | 0.2.7 |
+| [Foundation](modules/foundation/README.md) | Security, settings, data and technology | 0.2.7 |
 
 ## Where it stands
 
-This is version **0.2.6**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
+This is version **0.2.7**. Praxevant is in regular use in nine of its maintainer's projects, among them a simulation game, a database specification and an analysis tool with a web interface, and what happens there shapes each release. Rules may still change before 1.0, and your agent can [update an installed copy](adoption/README.md#updating-an-existing-adoption) while keeping everything that is yours.
 
 Tried it? [Tell us what helped and what got in the way](CONTRIBUTING.md).
 

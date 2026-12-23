@@ -109,7 +109,7 @@ agent, since it usually records what is installed, as an "Adopted at" line does.
 
 In the main file, each owner-setting line that matches a compiled line in BASE
 adoption/owner-settings.md, whose `<placeholders>` include the
-`(<chosen <date> / inferred>)` marker, is replaced by the same option's line in
+`(<chosen <date> / inferred <date>>)` marker, is replaced by the same option's line in
 NEW when that changed, keeping MINE's fills and marker text as written. A setting
 line matching no option is left for the agent when its setting changed, and a
 setting new upstream is reported with its default line, not added. A setting
@@ -574,6 +574,12 @@ def merge(rel: str, base: Doc, new: Doc, mine: Doc, deviations: list[tuple[str |
         after = [k for k in range(i1, len(bu)) if k not in removed]
         if before and before[0] in mapping and j1 > 0:
             anchor = mapping[before[0]][0]
+            if nu[j1].start > nu[j1 - 1].end and mu[anchor].kind in ("list", "table"):
+                # The addition starts a new block, so the project's own last items of the list or rows of the
+                # table before it stay with that list or table.
+                while (anchor + 1 < len(mu) and mu[anchor + 1].start == mu[anchor].end
+                       and mu[anchor + 1].kind == mu[anchor].kind and anchor + 1 not in held):
+                    anchor += 1
             at = mu[anchor].end
             lines = new.lines[nu[j1 - 1].end:nu[j2 - 1].end]
             follow = next((m for m in range(anchor + 1, len(mu)) if m not in leaving), None)
@@ -699,6 +705,11 @@ class Setting:
     def norm(self) -> str:
         return normalize(self.line)
 
+    @property
+    def rule(self) -> str:
+        """The compiled line without the wording of its `<chosen ...>` marker, which every option fills its own way."""
+        return BARE.sub(lambda found: "<marker>" if setting_key(found.group(0)) == "marker" else found.group(0), self.norm)
+
     def pattern(self) -> tuple[re.Pattern[str], list[str]]:
         norm = self.norm
         parts, keys, last = [], [], 0
@@ -777,9 +788,10 @@ def merge_settings(base_text: str, new_text: str, mine: Doc, touched: set[int], 
     new_by_key = {(s.section, s.label): s for s in new}
     base_keys = {(s.section, s.label) for s in base}
     base_sections = {s.section for s in base}
-    changed = {s.section for s in base if (s.section, s.label) not in new_by_key
-               or new_by_key[(s.section, s.label)].norm != s.norm}
-    changed |= {s.section for s in new if (s.section, s.label) not in base_keys}
+    # An option whose name or marker wording alone changed is no change: a project holds the compiled line, filled.
+    base_lines = {(s.section, s.rule) for s in base}
+    new_lines = {(s.section, s.rule) for s in new}
+    changed = {section for section, _ in base_lines ^ new_lines}
     labels: dict[str, set[str]] = {}
     for setting in base:
         labels.setdefault(setting.norm.split(":")[0], set()).add(setting.section)
@@ -798,9 +810,9 @@ def merge_settings(base_text: str, new_text: str, mine: Doc, touched: set[int], 
                                      *(f"new option: {s.norm}" for s in new if s.section in sections)])
             continue
         setting, keys, matched = max(found, key=lambda f: len(BARE.sub("", f[0].norm)))
-        successor = new_by_key.get((setting.section, setting.label))
-        if successor is not None and successor.norm == setting.norm:
+        if (setting.section, setting.rule) in new_lines:
             continue
+        successor = new_by_key.get((setting.section, setting.label))
         if index in touched:
             report.agent.append(["conflict: setting line also changed by the project template; carry the setting"
                                  " change by hand", f"yours: {unit.norm}",
@@ -826,7 +838,7 @@ def merge_settings(base_text: str, new_text: str, mine: Doc, touched: set[int], 
         report.agent.append([f"new setting: {default.title}, not added", f"default: {default.line}"])
     for setting in new:
         if setting.section in base_sections and (setting.section, setting.label) not in base_keys \
-                and " + " not in setting.label:
+                and (setting.section, setting.rule) not in base_lines and " + " not in setting.label:
             report.notes.append(f"new setting option: {setting.title}: {setting.label}: {setting.line}")
     return edits
 
@@ -1799,7 +1811,38 @@ def self_test() -> int:
         displaced_rc, _, displaced_proj, _ = cases["moved-and-displaced"].result()
         blocks = [cases[f"block-{n}"].result() for n in range(3)]
 
+        def merged(base_text: str, new_text: str, mine_text: str) -> str:
+            doc = Doc(mine_text.encode("utf-8"))
+            changes, _ = merge("x.md", Doc(base_text.encode("utf-8")), Doc(new_text.encode("utf-8")), doc, [],
+                               Report("x.md", "x.md"))
+            return doc.render(apply_edits(doc, changes)).decode("utf-8")
+
+        # The project ended upstream's list or table with an entry of its own; new text goes below that entry.
+        own_last = merged("# A\n\n- one\n\n## B\n", "# A\n\n- one\n\nNever:\n- x\n\n## B\n",
+                          "# A\n\n- one\n- ours\n  goes on\n- ours too\n\n## B\n")
+        own_row = merged("# A\n\n| a |\n\n## B\n", "# A\n\n| a |\n\nNever.\n\n## B\n", "# A\n\n| a |\n| ours |\n\n## B\n")
+        own_apart = merged("# A\n\n- one\n\n## B\n", "# A\n\n- one\n\nNever.\n\n## B\n",
+                           "# A\n\n- one\n\n- ours\n\n## B\n")
+        # Upstream renames an option and leaves its compiled line as it is.
+        renamed_new = settings_base.replace("**Ask (default)**", "**Ask first (default)**")
+        renamed = Report("AGENTS.md", "AGENTS.md")
+        renamed_edits = merge_settings(settings_base, renamed_new, Doc(
+            b"- Outside: ask first; stop by PID (inferred 2026-01-02). [X-OUT]\n- Outside: our own words.\n"),
+            set(), renamed)
+        # Upstream words the marker of every option differently and leaves the rest of each line as it is.
+        remarked = Report("AGENTS.md", "AGENTS.md")
+        remarked_edits = merge_settings(settings_base, settings_base.replace("/ inferred>", "/ inferred <date>>"), Doc(
+            b"- Outside: ask first; stop by PID (inferred 2026-01-02). [X-OUT]\n- Outside: our own words.\n"),
+            set(), remarked)
+
         expected = {
+            "a marker worded differently is no change": not (
+                remarked_edits or remarked.agent or remarked.applied or remarked.notes),
+            "insert below the project's own last items": own_last == (
+                "# A\n\n- one\n- ours\n  goes on\n- ours too\n\nNever:\n- x\n\n## B\n"),
+            "insert below the project's own last row": own_row == "# A\n\n| a |\n| ours |\n\nNever.\n\n## B\n",
+            "insert above the project's own later list": own_apart == "# A\n\n- one\n\nNever.\n\n- ours\n\n## B\n",
+            "renamed setting option is no change": not renamed_edits and not renamed.agent and not renamed.notes,
             "init detects pillars": made.get("pillars") == {"one": base, "two": base} and init_rc == 0,
             "init records paths": (made.get("main"), made.get("installed"), made.get("deviations"), made.get("revision"))
                                   == ("AGENTS.md", "docs/engineering", "docs/adoption/deviations.txt", base),

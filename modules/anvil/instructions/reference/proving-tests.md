@@ -9,4 +9,4 @@ Tertiary · Anvil. Open this to check that a test can fail by breaking the code 
 
 If no safe copy is possible, skip this and say so. Never break the working code instead. [ANVIL-CONFIRM-RECHALLENGE]
 
-New tests often miss a believable mistake, such as a removed field or an index left unclamped, that only an older test or none catches. If the test still passes, do not claim it catches that mistake. Improve the test, or pick another mistake if this one breaks no requirement. Repeat the check if you later change the code or the test. [ANVIL-CHALLENGE-SURVIVED, ANVIL-CONFIRM-RECHALLENGE]
+New tests often miss a believable mistake, such as a removed field or an index left unclamped, that only an older test or none catches. If the test still passes, do not claim it catches that mistake. Improve the test, or name the mistake in your report as not caught. Pick another one if it breaks no requirement. Repeat the check if you later change the code or the test. [ANVIL-CHALLENGE-SURVIVED, ANVIL-CONFIRM-RECHALLENGE]

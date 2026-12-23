@@ -24,8 +24,8 @@
 
 ## Opinionated · Strict builds
 
-- **FOUNDATION-WARNINGS.** Treat compiler, analyzer, linter and dependency-audit warnings as errors identically locally and in CI from project start (or baseline legacy warnings in existing code, block new ones and shrink the baseline incrementally). Suppress individual warnings only by code at minimal scope with an adjacent rationale, prove warnings-as-errors with a deliberate warning test, run builds on changes rather than schedules, and fix newly surfaced dependency-audit failures in their own change.
-- **FOUNDATION-PIPELINE.** Set check execution location with the owner (local script, self-hosted runners or hosted CI), keeping to that recorded dated choice until reopened. Recommend the smallest option meeting merge, platform and release needs, keeping CI aligned with local commands. Before recommending hosted CI, check repo visibility, plan terms, runner types and budget limits — noting that private hosted runs consume billing-owner quota — and record the choice and reopening triggers without inventing quota numbers.
+- **FOUNDATION-WARNINGS.** Treat compiler, analyzer, linter and dependency-audit warnings as errors identically locally and in CI from project start (or baseline legacy warnings in existing code, block new ones and shrink the baseline incrementally). Suppress individual warnings only by code at minimal scope with an adjacent rationale, prove warnings-as-errors with a deliberate warning test, and fix newly surfaced dependency-audit failures in their own change.
+- **FOUNDATION-PIPELINE.** Set check execution location with the owner (local script, self-hosted runners or hosted CI), keeping to that recorded dated choice until reopened. Recommend the smallest option meeting merge, platform and release needs, keeping CI aligned with local commands and running it on changes rather than schedules. Before recommending hosted CI, check repo visibility, plan terms, runner types and budget limits — noting that private hosted runs consume billing-owner quota — and record the choice and reopening triggers without inventing quota numbers.
 
 ## Advocated and recommended capabilities
 

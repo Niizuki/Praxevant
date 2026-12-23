@@ -2,6 +2,10 @@
 
 | Date | Scope | Method | Disposition |
 | --- | --- | --- | --- |
+| 2026-12-23 | Adoption trials, minimal round with an opt-out session, revision `d435402`, and one bare session at `47aae0e` with the contracts guide | Three sessions on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included | [All gates met; three patterns of the answer key widened](adoption-trials-0.2.7.md) |
+| 2026-12-23 | A draft guide for contracts, on three contracts and one module without one, from four adopting projects | Two fresh readers applied it, with the code and tests at hand; nothing run | [Adopted in a changed form as `KEYSTONE-CONTRACT`](contracts-guide-2026-12-23.md) |
+| 2026-12-23 | The whole repository at `a0d91c0`, for lost and buried rules and contradictions | Six fresh readers, each with its own part: specifications against installed files, installed files against each other, decisions and history, and everything else | [About thirty lost or buried clauses and the contradictions fixed; one question for the owner](lost-rules-2026-12-23.md) |
+| 2026-12-23 | Eleventh-round feedback, issues #397 and #398, one in-use evaluation from one project at 0.2.6 | Each finding evaluated against the rules at `a0d91c0` | [All dispositioned; one sentence added](adopter-feedback-2026-12-eleventh-round.md) |
 | 2026-12-22 | Adoption trials, minimal round, revision `4f0178c` | One bare session on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims included; the update tool's dry run in four adopting projects | [All gates met](adoption-trials-0.2.6.md) |
 | 2026-12-22 | A public reader's review of 0.2.4, issue #393 | Each new point checked in the code; the tool fix pinned by self-test cases that failed first | [Two defects fixed; one question for the owner](adopter-feedback-2026-12-tenth-round.md#after-the-release-a-public-review-of-024-393) |
 | 2026-12-22 | Adoption trials, minimal round with an opt-out session, revision `44a07e7` | Two sessions on `Fernhill`, one bare and one opting out, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included; the install-and-update skill tried in three short sessions | [All gates met; the closing checklist now asks for the three zones](adoption-trials-0.2.5.md) |
@@ -40,4 +44,4 @@ For a new review, record the date, exact scope and exclusions, revision, evidenc
 | Should a production-readiness audit be Advocated? | [Foundation](../../modules/foundation/technology-selection.md#transitions-and-preservation) | Before the first production adoption |
 | How should a tracker adapter handle identity, sync direction and conflicting edits? | [Compass](../../modules/compass/README.md#external-trackers) | When someone starts building one |
 | Which candidate additions does each pillar need, such as localization in Prism or migration checks in Anvil? | [Invariant](../../modules/invariant/README.md#review-pillar-boundaries) | At that pillar’s next review |
-| Is the name Praxevant legally clear? | [Decisions](../decisions/working-identity.md) | Before any public release |
+| Is the name Praxevant legally clear? | [Decisions](../decisions/working-identity.md) | Overdue: Praxevant has been public since 2026-12-19. The owner decides when |

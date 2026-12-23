@@ -1,33 +1,28 @@
 @if (IsOpen)
 {
-    <div class="tsui-dialog-backdrop" @onkeydown="HandleKeyDown">
-        <div class="tsui-dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="@_titleId"
-             tabindex="-1">
-            <h2 id="@_titleId">Unsaved changes</h2>
+    <TsuiDialog Title="Unsaved changes"
+                DismissLabel="@UiText.Create("Stay and keep editing")"
+                DismissIntent="ActionIntent.Primary"
+                ReturnFocusKey="ReturnFocusKey"
+                OnDismiss="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Stay))">
+        <ChildContent>
             <p>You have unsaved edits. Leave this project and discard your draft?</p>
-            <div class="tsui-stack tsui-stack--horizontal">
-                <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Stay and keep editing")))"
-                            Intent="ActionIntent.Primary"
-                            OnClick="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Stay))" />
-                <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Discard changes")))"
-                            Intent="ActionIntent.Destructive"
-                            OnClick="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Discard))" />
-            </div>
-        </div>
-    </div>
+        </ChildContent>
+        <ConfirmAction>
+            <TsuiButton Content="@(new ButtonContent.LabelOnly(UiText.Create("Discard changes")))"
+                        Intent="ActionIntent.Destructive"
+                        OnClick="@(() => OnOutcome.InvokeAsync(UiUnsavedResult.Discard))" />
+        </ConfirmAction>
+    </TsuiDialog>
 }
 
 @code {
     [Parameter] public bool IsOpen { get; set; }
+
+    /// <summary>
+    /// Focus key of the control that receives focus after the dialog, unless presentation requested another target.
+    /// </summary>
+    [Parameter, EditorRequired] public object? ReturnFocusKey { get; set; }
+
     [Parameter] public EventCallback<UiUnsavedResult> OnOutcome { get; set; }
-
-    private readonly string _titleId = $"tsui-unsaved-{Guid.NewGuid():N}";
-
-    private Task HandleKeyDown(KeyboardEventArgs args) =>
-        args.Key == "Escape"
-            ? OnOutcome.InvokeAsync(UiUnsavedResult.Stay)
-            : Task.CompletedTask;
 }

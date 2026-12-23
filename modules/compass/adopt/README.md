@@ -16,7 +16,7 @@ Only when requested as [Light adoption](../../../adoption/README.md#light-adopti
 | --- | --- | --- | --- |
 | [Planning](../instructions/planning.md) | Always | — | Plans, dependency gates, stages/roadmaps, deferred matters, and the central open-records index. |
 | [Architectural and stage audits](../instructions/audits.md) | Always | — | Scoped stage/campaign closures, design dispositions, counterfactual reviews, and audit freshness tracking. |
-| [Tracker](../instructions/reference/tracker.md) | The project uses Jira or another tracker | Leave it out, and remove the tracker line in Planning. | Authoritative tracker records, status rules, and verification handoff comments. |
+| [Tracker](../instructions/reference/tracker.md) | The project uses GitHub issues, Jira or another tracker | Leave it out, and remove the tracker line in Planning and the tracker row in the main file. | Authoritative tracker records, status rules, and verification handoff comments. |
 
 ## Steps
 

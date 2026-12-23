@@ -135,19 +135,21 @@ public sealed class PresenterTests
     }
 
     [Fact]
-    public void RemoteDeletionOfActiveProject_MovesFocusToSurvivingNeighborOrHeader()
+    public async Task RemoteDeletionOfActiveProject_LeavesItsAddressAndMovesFocusToSurvivingNeighborOrHeader()
     {
-        var (presenter, _, _) = CreateSut();
+        var (presenter, _, nav) = CreateSut();
         presenter.OpenRoute(NavigationRouteCodec.Parse("/projects/alpha"));
 
-        presenter.ApplyRemoteDeletion(Id("alpha"));
+        await presenter.ApplyRemoteDeletionAsync(Id("alpha"));
 
+        // Without this the address keeps naming the deleted project, and a reload finds nothing there.
+        Assert.Equal([new AppRoute.ProjectList()], nav.NavigatedRoutes);
         Assert.IsType<AppRoute.ProjectList>(presenter.State.CurrentRoute);
         Assert.Equal(new ProjectFocusTarget.ListItem(Id("beta")), presenter.State.FocusRequest?.Target);
 
         // Re-open beta and delete the final project -> falls back to ListHeader
         presenter.OpenRoute(NavigationRouteCodec.Parse("/projects/beta"));
-        presenter.ApplyRemoteDeletion(Id("beta"));
+        await presenter.ApplyRemoteDeletionAsync(Id("beta"));
         Assert.Equal(new ProjectFocusTarget.ListHeader(), presenter.State.FocusRequest?.Target);
     }
 
@@ -185,6 +187,58 @@ public sealed class PresenterTests
 
         Assert.Equal("/projects/does-not-exist", presenter.State.InvalidRouteLocation);
         Assert.Equal(new ProjectFocusTarget.RecoveryAction(), presenter.State.FocusRequest?.Target);
+    }
+
+    [Fact]
+    public async Task ConfirmingDelete_MovesFocusToTheEditor_BecauseTheDeleteActionBecomesUnavailable()
+    {
+        var (presenter, service, _) = CreateSut();
+        presenter.OpenRoute(NavigationRouteCodec.Parse("/projects/alpha"));
+        presenter.RequestDelete();
+        var sequence = presenter.State.FocusRequest!.Sequence;
+        service.NextDeleteOutcome = new ProjectDeleteOutcome.UnknownCompletion(null);
+
+        await presenter.HandleDeleteConfirmationAsync(ConfirmationOutcome.Confirmed);
+
+        Assert.Equal(new ProjectFocusTarget.Field(ProjectFieldId.Name), presenter.State.FocusRequest?.Target);
+        Assert.True(presenter.State.FocusRequest!.Sequence > sequence);
+
+        // Checking removes the banner that holds the focused button, so focus moves again.
+        sequence = presenter.State.FocusRequest!.Sequence;
+        service.NextStatusOutcome = new ProjectDeleteStatusOutcome.StillUnknown(null);
+        await presenter.CheckDeleteStatusAsync();
+
+        Assert.Equal(new ProjectFocusTarget.Field(ProjectFieldId.Name), presenter.State.FocusRequest?.Target);
+        Assert.True(presenter.State.FocusRequest!.Sequence > sequence);
+    }
+
+    [Theory]
+    [InlineData("/projects/alpha")]
+    [InlineData("/projects/missing")]
+    public void ReturningToTheList_FocusesItsHeader_BecauseThePreviousViewIsGone(string from)
+    {
+        var (presenter, _, _) = CreateSut();
+        presenter.OpenRoute(NavigationRouteCodec.Parse("/projects"));
+        Assert.Null(presenter.State.FocusRequest); // the first view takes no focus
+
+        presenter.OpenRoute(NavigationRouteCodec.Parse(from));
+        presenter.OpenRoute(NavigationRouteCodec.Parse("/projects"));
+
+        Assert.Equal(new ProjectFocusTarget.ListHeader(), presenter.State.FocusRequest?.Target);
+    }
+
+    [Fact]
+    public async Task UnsavedChangesQuestion_ReplacesAnUnansweredDeleteConfirmation()
+    {
+        var (presenter, _, _) = CreateSut();
+        presenter.OpenRoute(NavigationRouteCodec.Parse("/projects/alpha"));
+        presenter.UpdateDraftName("Alpha draft");
+        presenter.RequestDelete();
+
+        await presenter.RequestNavigationAsync(new AppRoute.ProjectList()); // for example browser Back
+
+        Assert.NotNull(presenter.State.PendingNavigationTarget);
+        Assert.IsType<DeleteResolutionState.Idle>(presenter.State.DeleteState);
     }
 
     private sealed class FakeProjectService : IProjectService

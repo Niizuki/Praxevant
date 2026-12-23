@@ -4,7 +4,7 @@
 
 ## Working names
 
-Praxevant replaces Vermilith. Praxivarius is the fallback if a substantive naming issue arises. Formal clearance remains pending. Folio, Foundation and Invariant supersede the earlier display names Codex, Bedrock and Axiom. Their formal specification names and acronyms carry over.
+Praxevant replaces Vermilith. Praxivarius is the fallback if a substantive naming issue arises. Formal clearance remains pending. Folio, Foundation and Invariant supersede the earlier display names Codex, Bedrock and Axiom. Their formal specification names carry over; their acronyms were [retired](pillar-layout-and-identifiers.md) on 2026-12-13.
 
 ## Adaptive light/dark styling in all nine identity SVG marks
 

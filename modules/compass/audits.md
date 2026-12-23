@@ -26,11 +26,11 @@ Use Concord’s independent fresh-context falsification protocol ([CONCORD-REVIE
 
 ## Temporal review
 
-**Advocated.** Propose periodic architectural fitness audits (including legacy that outlived its use) and re-audits after major boundary shifts, accumulated workarounds, temporary hacks or pre-production milestones.
+**COMPASS-AUD-PROPOSE · Advocated.** Propose periodic architectural fitness audits (including legacy that outlived its use) and re-audits after major boundary shifts, accumulated workarounds, temporary hacks or pre-production milestones.
 
 ## Counterfactual Architecture Review
 
-**Advocated during substantial architectural audits; recommended during ordinary work** when simple changes repeatedly ripple across boundaries or invite workarounds:
+**COMPASS-AUD-STRUCTURE · Advocated during substantial architectural audits; recommended during ordinary work** when simple changes repeatedly ripple across boundaries or invite workarounds:
 
 1. State the problem, present arrangement, essential requirements, assumptions and exploration scope.
 2. Test plausible structural shifts: **Transposition** (invert ownership/direction), **Subtraction** (remove a component), **Consolidation**, **Decomposition**, **Reconstruction** (design fresh from current requirements) or **Constraint reversal**.
@@ -44,6 +44,6 @@ Use Concord’s independent fresh-context falsification protocol ([CONCORD-REVIE
 
 ## Findings, coverage and freshness
 
-- **COMPASS-AUD-FINDINGS · Foundational.** Persist substantial audits in discoverable documentation recording date, objective, method, revision, boundaries, exclusions, reviewer independence, evidence, recommendations and dispositions. Expose each major area’s last audit revision, open findings and changes that stale earlier coverage (dates alone never establish freshness). Disposition every defect as fixed/verified, routed to committed remediation, blocked on a named owner decision or rejected with evidence — **never kept as an idea** unless an opportunity. Fix defects only as the *Reviews* owner setting allows ([CONCORD-REVIEW-FIX](../concord/README.md#foundational--authority-and-communication)). Route a material defect that stays unfixed, name it in the closing report, and keep every claim it affects open.
+- **COMPASS-AUD-FINDINGS · Foundational.** Persist substantial audits in discoverable documentation recording date, objective, method, revision, boundaries, exclusions, reviewer independence, evidence, recommendations and dispositions. Expose each major area’s last audit revision, open findings and changes that stale earlier coverage (dates alone never establish freshness). Disposition every defect as fixed/verified, routed to committed remediation, blocked on a named owner decision or rejected with evidence — **never kept as an idea** unless an opportunity. Fix defects in your own unfinished work, such as the stage you are closing; as a reviewer another agent briefed, fix nothing and report to it; otherwise fix only as the *Reviews* owner setting allows ([CONCORD-REVIEW-FIX](../concord/README.md#foundational--authority-and-communication)). Route a material defect that stays unfixed, name it in the closing report, and keep every claim it affects open.
 - **COMPASS-AUD-REUSE · Opinionated.** Inspect prior audit coverage, intervening diffs, open findings and stale assumptions before starting a substantial audit so valid evidence is reused cleanly and gaps get fresh checks.
 - **COMPASS-AUD-CONSOLIDATION · Opinionated.** Place audit registers under [Folio](../folio/README.md). Periodically merge duplicate findings, promote lasting decisions and negative results to owners, and prune resolved/obsolete reports while retaining active obligations and relied-upon evidence.

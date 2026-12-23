@@ -7,7 +7,7 @@ To show how a gap is recorded, this assessment assumes one addition to the walkt
 ## Header
 
 - **Task:** Add `PromoCodeValidator.Validate` (subtotal minimum, UTC expiry, typed failure reasons).
-- **Specification:** Anvil at Praxevant `0.2.6`, core + `software-engineering` profile. [ANVIL-VERSION]
+- **Specification:** Anvil at Praxevant `0.2.7`, core + `software-engineering` profile. [ANVIL-VERSION]
 - **Assessed artifact:** working tree at commit `<sha>` plus the uncommitted diff reviewed in the completion report.
 - **Assessor:** independent reviewer reading the transcript, command output and diff; the agent's own report was treated as a claim, not as evidence.
 

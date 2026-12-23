@@ -16,6 +16,6 @@ The Opinionated adoption class applies throughout this document, including nativ
 
 ## Typed queries
 
-**KEYSTONE-TYPED-DATA.** Prefer language-integrated queries or a suitable typed framework where viable. When SQL is warranted, own the statement as an artifact, with typed inputs, result shape, nullability and parameter binding. A search query may select an optional date predicate and bind its typed value. Keep identifiers and query structure controlled. Exercise the actual provider against a representative version of the supported schema with the predicate present and absent, and verify parameter and result mappings. A query wrapper can express these guarantees without reproducing SQL grammar.
+**KEYSTONE-TYPED-DATA.** Prefer language-integrated queries or a suitable typed framework where viable. When SQL is warranted, own the statement as an artifact, with typed inputs, result shape, nullability and parameter binding. A search query may select an optional date predicate and bind its typed value. Keep identifiers and query structure controlled. Exercise the actual provider against a representative version of the supported schema with the predicate present and absent, never on production data, and verify parameter and result mappings. A query wrapper can express these guarantees without reproducing SQL grammar.
 
 [Keystone](README.md) · [Application configuration](../foundation/configuration.md) · [Verification](../anvil/specification/verification.md).

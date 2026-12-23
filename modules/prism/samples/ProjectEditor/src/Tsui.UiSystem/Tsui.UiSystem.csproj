@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <SupportedPlatform Include="browser" />
+    <InternalsVisibleTo Include="Tsui.ProjectEditor.Tests" />
   </ItemGroup>
 
   <ItemGroup>

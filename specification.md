@@ -35,7 +35,7 @@ Authors take concrete positions, explain benefits, costs and credible alternativ
 
 Classify a pillar, profile, section or individual rule at the narrowest meaningful scope. A selected extension can contain Foundational requirements. MUST, SHOULD and MAY express normative strength inside the selected scope. When uncertain whether a requirement is Foundational or Opinionated, presume Foundational until a reasoned alternative preserves its guarantees.
 
-Give each Foundational requirement and each independently excludable preference a stable identifier so a project can name what it meets, misses or excludes. Retain identifiers across moves and renames. Resolve prior profiles by their recorded revision and meaning, mapping retired or split IDs to their successors. Never recycle an ID. Persist exclusions and replacements with their scope and dependent guarantees; exclusions never silently propagate or reset on update. Disclose new Opinionated defaults on update without reopening settled choices or turning disclosure into an approval gate.
+Give every rule a stable identifier, one obligation to an identifier, so a project can name what it meets, misses or excludes. Retain identifiers across moves and renames. Resolve prior profiles by their recorded revision and meaning, mapping retired or split IDs to their successors. Never recycle an ID. Persist exclusions and replacements with their scope and dependent guarantees; exclusions never silently propagate or reset on update. Disclose new Opinionated defaults on update without reopening settled choices or turning disclosure into an approval gate.
 
 ## Foundational
 
@@ -71,7 +71,7 @@ Priority decides where a rule lives in a project’s instructions; adoption clas
 
 Rank a rule by how often it applies and what missing it costs. A rare rule that prevents serious harm is primary. The main file holds the Core Kernel (project overview, commands, the baseline’s owner settings and primary rules, Praxevant status/feedback and task tables) plus the primary bullets owned by the selected pillar(s). It names every standalone task file and when to open it; a secondary file may own the pointer to a child reference file inside its own pillar so the root table stays small. Organize those files by task, each belonging to one pillar so a project can adopt any selection.
 
-The [project template](adoption/templates/project-instructions.md) holds the primary rules. In this repository, every pillar follows a uniform directory layout (`README.md` with its SVG badge, subtitle, explicit set declaration from [Two sets](#two-sets) and `adopt/README.md` link; `adopt/` for setup files never copied to projects, including its set declaration in `adopt/README.md`; and `instructions/` for task files, with no duplicate `adoption/` folders or nested repo chrome), verified by `tools/check_spec.py`. Only the owner can remove an applicable primary rule from a project.
+The [project template](adoption/templates/project-instructions.md) holds the primary rules. In this repository, every pillar follows a uniform directory layout (`README.md` with its SVG badge, explicit set declaration from [Two sets](#two-sets) and `adopt/README.md` link; `adopt/` for setup files never copied to projects, including its set declaration in `adopt/README.md`; and `instructions/` for task files, with no duplicate `adoption/` folders or nested repo chrome), verified by `tools/check_spec.py`. Only the owner can remove an applicable primary rule from a project.
 
 ## Baseline and essential questions
 

@@ -19,7 +19,7 @@ public sealed class AnalyzerTests
 
         namespace Microsoft.AspNetCore.Components.Rendering
         {
-            public sealed class RenderTreeBuilder
+            public sealed partial class RenderTreeBuilder
             {
                 public void OpenElement(int seq, string name) { }
                 public void CloseElement() { }
@@ -35,6 +35,30 @@ public sealed class AnalyzerTests
         namespace System.Net.Http
         {
             public sealed class HttpClient { }
+        }
+        """;
+
+    // Separate from Stubs because these signatures name a UI type, which the presentation rule reports.
+    private const string ContentStubs = """
+        namespace Microsoft.AspNetCore.Components
+        {
+            public readonly struct MarkupString
+            {
+                public MarkupString(string value) { Value = value; }
+                public string Value { get; }
+                public static explicit operator MarkupString(string value) => new MarkupString(value);
+            }
+        }
+
+        namespace Microsoft.AspNetCore.Components.Rendering
+        {
+            public sealed partial class RenderTreeBuilder
+            {
+                public void AddContent(int seq, string text) { }
+                public void AddContent(int seq, object text) { }
+                public void AddContent(int seq, MarkupString markup) { }
+                public void AddContent(int seq, MarkupString? markup) { }
+            }
         }
         """;
 
@@ -251,7 +275,44 @@ public sealed class AnalyzerTests
         Assert.Empty(diagnostics);
     }
 
-    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)
+    [Theory]
+    [InlineData("(MarkupString)\"<button>Raw</button>\"", "button")]
+    [InlineData("new MarkupString(\"<button>Raw</button>\")", "button")]
+    [InlineData("(MarkupString?)new MarkupString(\"<button>Raw</button>\")", "button")]
+    [InlineData("(MarkupString)html", "MarkupString")]
+    [InlineData("markup", "MarkupString")]
+    public async Task Composition_RejectsRawHtmlPassedToAddContentAsMarkupString(string content, string reported)
+    {
+        var diagnostic = Assert.Single(await AnalyzeAsync(AddContentSource(content), ContentStubs));
+
+        Assert.Equal(TsuiBoundaryAnalyzer.PrimitiveOwnershipId, diagnostic.Id);
+        Assert.Contains($"'{reported}'", diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("\"<button>\"")] // a string is encoded, so it renders as text
+    [InlineData("(object)html")]
+    [InlineData("(MarkupString)\"plain text without tags\"")]
+    public async Task Composition_AllowsAddContentThatCannotRenderAnElement(string content) =>
+        Assert.Empty(await AnalyzeAsync(AddContentSource(content), ContentStubs));
+
+    private static string AddContentSource(string content) => $$"""
+        using Tsui.Contracts;
+        using Microsoft.AspNetCore.Components;
+        using Microsoft.AspNetCore.Components.Rendering;
+
+        [assembly: TsuiLogicalArea(TsuiLogicalArea.Composition)]
+
+        public sealed class ContentComponent
+        {
+            public void Build(RenderTreeBuilder builder, string html, MarkupString markup)
+            {
+                builder.AddContent(0, {{content}});
+            }
+        }
+        """;
+
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source, params string[] extraStubs)
     {
         var references = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
@@ -264,7 +325,8 @@ public sealed class AnalyzerTests
             syntaxTrees:
             [
                 CSharpSyntaxTree.ParseText(Stubs),
-                CSharpSyntaxTree.ParseText(source)
+                CSharpSyntaxTree.ParseText(source),
+                .. extraStubs.Select(stub => CSharpSyntaxTree.ParseText(stub))
             ],
             references: references,
             options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

@@ -45,6 +45,25 @@ public sealed class UiSystemAndCompositionTests : BunitContext
     }
 
     [Fact]
+    public void TsuiButton_InProgress_IgnoresClicksWithoutBeingDisabled()
+    {
+        var clicks = 0;
+        var cut = Render<TsuiButton>(p => p
+            .Add(x => x.Content, new ButtonContent.LabelOnly(UiText.Create("Save")))
+            .Add(x => x.InProgress, true)
+            .Add(x => x.OnClick, () => clicks++));
+
+        cut.Find("button").Click();
+
+        Assert.Equal(0, clicks);
+        Assert.False(cut.Find("button").HasAttribute("disabled"));
+
+        cut.Render(p => p.Add(x => x.InProgress, false));
+        cut.Find("button").Click();
+        Assert.Equal(1, clicks);
+    }
+
+    [Fact]
     public void TsuiFocusHost_FocusesOncePerSequence_AndDoesNotRefocusOnRerender()
     {
         var driver = new RecordingFocusDriver();
@@ -78,6 +97,7 @@ public sealed class UiSystemAndCompositionTests : BunitContext
     [Fact]
     public void TsuiDestructiveConfirmation_HasDialogSemantics_AndHandlesCancelAndConfirm()
     {
+        Services.AddSingleton<IFocusDriver>(new RecordingFocusDriver());
         UiConfirmationResult? outcome = null;
         var cut = Render<TsuiDestructiveConfirmation>(p => p
             .Add(x => x.IsOpen, true)

@@ -1,0 +1,55 @@
+@implements IDisposable
+@inject IFocusDriver FocusDriver
+
+@* The backdrop is focusable so that Escape still reaches the dialog after a click beside it. *@
+<div class="tsui-dialog-backdrop" tabindex="-1" @onkeydown="HandleKeyDown">
+    <div class="tsui-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="@_titleId"
+         aria-describedby="@_descriptionId"
+         tabindex="-1">
+        <h2 id="@_titleId">@Title</h2>
+        <div id="@_descriptionId">@ChildContent</div>
+        <div class="tsui-stack tsui-stack--horizontal">
+            <TsuiButton @ref="_dismissButton"
+                        Content="@(new ButtonContent.LabelOnly(DismissLabel))"
+                        Intent="DismissIntent"
+                        OnClick="OnDismiss" />
+            @ConfirmAction
+        </div>
+    </div>
+</div>
+
+@code {
+    // Shared mechanics of every modal dialog: it is open for as long as it is rendered. Focus enters at the
+    // dismiss action, the least destructive one. The focus host keeps focus inside and returns it afterwards.
+
+    [CascadingParameter] private ITsuiFocusRegistry? FocusRegistry { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public UiText DismissLabel { get; set; }
+    [Parameter] public ActionIntent DismissIntent { get; set; } = ActionIntent.Secondary;
+    [Parameter] public object? ReturnFocusKey { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? ConfirmAction { get; set; }
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private readonly string _titleId = $"tsui-dlg-{Guid.NewGuid():N}";
+    private readonly string _descriptionId = $"tsui-dlg-desc-{Guid.NewGuid():N}";
+    private TsuiButton _dismissButton = default!;
+
+    protected override void OnInitialized() => FocusRegistry?.DialogOpened();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await FocusDriver.FocusElementAsync(_dismissButton.Element);
+        }
+    }
+
+    public void Dispose() => FocusRegistry?.DialogClosed(ReturnFocusKey);
+
+    private Task HandleKeyDown(KeyboardEventArgs args) =>
+        args.Key == "Escape" ? OnDismiss.InvokeAsync() : Task.CompletedTask;
+}

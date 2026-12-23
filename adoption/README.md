@@ -52,7 +52,7 @@ Only when the owner explicitly asks for it (a bare request stays a full adoption
 | Kernel | Invariant | [Writing rules and feedback on rules](../modules/invariant/adopt/README.md#light-adoption) |
 | Engineering | Anvil | [Testing](../modules/anvil/adopt/README.md#light-adoption) |
 | Engineering | Prism | [User interface](../modules/prism/adopt/README.md#light-adoption) |
-| Engineering | Keystone | [Code boundaries](../modules/keystone/adopt/README.md#light-adoption) |
+| Engineering | Keystone | [Code boundaries and Contracts](../modules/keystone/adopt/README.md#light-adoption) |
 | Engineering | Folio | [Documentation](../modules/folio/adopt/README.md#light-adoption) |
 | Engineering | Foundation | [Reliable code](../modules/foundation/adopt/README.md#light-adoption) |
 
