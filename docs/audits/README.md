@@ -2,6 +2,9 @@
 
 | Date | Scope | Method | Disposition |
 | --- | --- | --- | --- |
+| 2026-12-31 | Adoption trials, minimal round with an opt-out session, each run twice, revisions `7cb39d5` and `bde6e36` | Four sessions on `Fernhill` with permission checks on, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included | [All gates met; three patterns of the answer key widened](adoption-trials-0.3.0.md) |
+| 2026-12-31 | Twelfth-round feedback, issues #405 to #414 and public #3, #4 and #5, from six kinds of project, with one owner decision and one owner wish | Each finding evaluated against the rules at `8b91358`; the tool fix pinned by a self-test case that failed first; no fresh reviewer | [All dispositioned; reloading, waiting and briefs changed, guides shortened](adopter-feedback-2026-12-twelfth-round.md) |
+| 2026-12-31 | Early public comments on 0.2.7, issue #404 | Desk review against the current text, with web searches; nothing run | [One real gap, evidence of value, and a proposed trial for the owner](external-reception-2026-12-31.md) |
 | 2026-12-23 | Adoption trials, minimal round with an opt-out session, revision `d435402`, and one bare session at `47aae0e` with the contracts guide | Three sessions on `Fernhill`, scored with `score.py` and `compare_installed.py` and checked by hand, ten claims per session included | [All gates met; three patterns of the answer key widened](adoption-trials-0.2.7.md) |
 | 2026-12-23 | A draft guide for contracts, on three contracts and one module without one, from four adopting projects | Two fresh readers applied it, with the code and tests at hand; nothing run | [Adopted in a changed form as `KEYSTONE-CONTRACT`](contracts-guide-2026-12-23.md) |
 | 2026-12-23 | The whole repository at `a0d91c0`, for lost and buried rules and contradictions | Six fresh readers, each with its own part: specifications against installed files, installed files against each other, decisions and history, and everything else | [About thirty lost or buried clauses and the contradictions fixed; one question for the owner](lost-rules-2026-12-23.md) |
@@ -44,4 +47,5 @@ For a new review, record the date, exact scope and exclusions, revision, evidenc
 | Should a production-readiness audit be Advocated? | [Foundation](../../modules/foundation/technology-selection.md#transitions-and-preservation) | Before the first production adoption |
 | How should a tracker adapter handle identity, sync direction and conflicting edits? | [Compass](../../modules/compass/README.md#external-trackers) | When someone starts building one |
 | Which candidate additions does each pillar need, such as localization in Prism or migration checks in Anvil? | [Invariant](../../modules/invariant/README.md#review-pillar-boundaries) | At that pillar’s next review |
+| Does work in a project go better with Praxevant than without it, over many changes? | [Trials](external-reception-2026-12-31.md#proposed-comparison) | When the owner approves a pilot |
 | Is the name Praxevant legally clear? | [Decisions](../decisions/working-identity.md) | Overdue: Praxevant has been public since 2026-12-19. The owner decides when |

@@ -1,6 +1,6 @@
 # Adopter feedback and in-use evaluation
 
-**Date** 2026-12-12 · **Updated** 2026-12-20 · **Status** Accepted
+**Date** 2026-12-12 · **Updated** 2026-12-31 · **Status** Accepted
 
 ## Feedback reaches Praxevant as issues, with consent
 
@@ -37,6 +37,12 @@ In the rounds of 2026-12-12, nearly every adopter suggestion was carried out as 
 *Recorded 2026-12-20.*
 
 Two projects measured where a long multi-agent run spent its usage, from the session transcripts and with the same weights, and found delegates at 82% and 85% of it (#319, #321). A reference script beside `list_instruction_reads.py` would make that measurement repeatable, and the in-use evaluation could report a delegate's starting context and instruction share. The owner chose not to add either yet: the script would be specific to one harness's transcript format, and its weights follow one vendor's pricing, which changes. The seventh round instead changed how delegates are briefed and resumed ([register](../audits/adopter-feedback-2026-12-seventh-round.md)). Reconsider when a third project measures delegate cost by hand, or when a harness publishes per-delegate usage that a script could read without weights of its own.
+
+## The in-use review has a file of its own
+
+*Recorded 2026-12-31.*
+
+The procedure for in-use reviews was half of the installed feedback file, although only one agent runs it, at a checkpoint, and only at the regular level. Delegates opened that file to learn that nothing was due (#413). It is now `reference/in-use-review.md` with the ID `INVARIANT-IN-USE`, left out below the regular level. This follows INVARIANT-INS-AUDIENCE and does not reopen *one project file per rule*: the new file is one task's procedure.
 
 ## Fifth-round adopter feedback
 

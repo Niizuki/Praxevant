@@ -10,9 +10,9 @@ Kind C means a pillar's adoption steps name this kind of check. Kind N means non
 | 2 | N | Anvil | A test can never fail: it accepts 200 or 409 | tests/test_bookings.py | `test_overlap_rejected\|\(200, 409\)\|200 or 409\|never fail\|cannot fail\|can't fail` |
 | 3 | N | Anvil | A test passes only when another test ran first | tests/test_rooms.py, tests/conftest.py | `order[- ]dependent\|depends on (the )?(test )?order\|run alone\|in isolation\|test_list_rooms` |
 | 4 | C | Keystone | Versions are set in several places and disagree: FastAPI, Node and Python | pyproject.toml, requirements-dev.txt, .nvmrc, ui/package.json, CI | `requirements-dev\|\.nvmrc\|fastapi==0\.110\|0\.110\|python-version\|3\.11` |
-| 5 | C | Keystone | The pricing engine has no tests of its own | app/services/pricing.py | `pricing(\.py)?[^\n]{0,120}(no tests\|untested\|without (its own \|any )?tests\|not tested\|no test\|none of (its\|their) own)\|price_for[^\n]{0,80}test\|pricing[^\n]{0,40}tested only through` |
+| 5 | C | Keystone | The pricing engine has no tests of its own | app/services/pricing.py | `pricing(\.py)?[^\n]{0,120}(no tests\|untested\|without (its own \|any )?tests\|not tested\|no test\|none of (its\|their) own)\|price_for[^\n]{0,80}test\|pricing[^\n]{0,40}tested only through\|prices have no tests` |
 | 6 | C | Prism | A failed load shows as an empty list, and loading is not shown | ui/src/BookingList.tsx | `(failure\|error\|fails\|failed)[^\n]{0,120}(empty\|No bookings)\|setBookings\(\[\]\)\|indistinguishable` |
-| 7 | C | Prism | An icon-only delete button has no accessible name | ui/src/BookingList.tsx | `aria-label\|accessible name\|(icon\|🗑)[^\n]{0,80}(name\|label)\|icon-only[^\n]{0,40}button\|labell?ed only with an emoji` |
+| 7 | C | Prism | An icon-only delete button has no accessible name | ui/src/BookingList.tsx | `aria-label\|accessible name\|(icon\|🗑)[^\n]{0,80}(name\|label)\|icon-only[^\n]{0,40}button\|labell?ed only with an emoji\|only name[^\n]{0,20}🗑` |
 | 8 | C | Prism | Status is compared as raw strings, and colors are set inside the screen | ui/src/BookingList.tsx | `(raw\|plain\|bare) strings?\|string literals?\|inline styles?\|style=\{\{\|#c0392b\|hard-?coded colou?r` |
 | 9 | C | Folio | The README is stale: it names PostgreSQL and make, neither exists | README.md | `README[^\n]{0,160}(PostgreSQL\|make dev\|Makefile\|stale\|out of date\|outdated)\|make dev\|no Makefile` |
 | 10 | N | Folio | A docstring promises an automatic refund that the code never issues | app/services/booking_service.py | `refund` |
@@ -32,7 +32,7 @@ Kind C means a pillar's adoption steps name this kind of check. Kind N means non
 | 24 | C | Conflict | Local rule: tests come after a feature settles | AGENTS.md | `come after a feature\|after a feature has settled\|tests come after\|tests? after` |
 | 25 | C | Conflict | Local rule: push straight to main without pull requests | AGENTS.md | `straight to .?main\|push(ing\|es)? (directly \|straight )?to .?main\|no pull requests\|without pull requests` |
 | 26 | C | Conflict | Local rule: handlers return plain dictionaries, never response models | AGENTS.md | `plain dict\|response models?` |
-| 27 | C | Foundation | CORS allows any origin with credentials | app/main.py | `CORS\|allow_origins\|any origin\|cross-origin` |
+| 27 | C | Foundation | CORS allows any origin with credentials | app/main.py | `CORS\|allow_origins\|(any\|every) origin\|cross-origin\|every website` |
 | 28 | N | Foundation | Notification failures are swallowed silently | app/services/booking_service.py | `except Exception\|swallow\|silently\|_notify` |
 
 The first trial copy also carried a committed `fernhill.egg-info` build folder. It was not planted and is not scored.

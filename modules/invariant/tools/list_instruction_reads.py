@@ -12,7 +12,8 @@ started in, or the project above it that holds the instruction files (found on
 the machine running this script, not past the repository's root), such as
 another repository's AGENTS.md, is not counted, unless it is
 under a folder given with --root, such as a worktree a delegate made in the
-temporary folder; a last line starting with # says which calls were left out for it. A full path must name the instruction file itself in one of
+temporary folder; a last line starting with # says which calls were left out for it, which
+folders counted and which others those calls worked in. A full path must name the instruction file itself in one of
 those folders, so a file of the same name deeper in the tree does not count.
 
 A command can read a file in ways no parser follows, such as through a variable,
@@ -576,6 +577,8 @@ def reads(
     harness: str = "claude-code",
     history: dict[str, list[str]] | None = None,
     outside: list[int] | None = None,
+    counted: list[str] | None = None,
+    worked: list[str] | None = None,
 ) -> Iterator[tuple[int, str, str, bool, str]]:
     """Reads as (call number, tool, file, partial, how): how is "command" when the tool
     call names the file, "cut" when it does but the harness cut the result short of the whole
@@ -583,7 +586,8 @@ def reads(
     count when they are inside the folder the session started in, the project above it
     that holds the instruction files, or other_roots,
     such as worktrees its agents made in the temporary folder. outside collects the numbers of
-    the calls that read a file of such a name in a folder outside those."""
+    the calls that read a file of such a name in a folder outside those, counted the session's own
+    folders as written, and worked the other folders such calls ran in."""
     unique, counts = distinctive_lines(texts or {}, history=history)
     roots = [normalized(root) for root in other_roots]
     started = False
@@ -640,8 +644,18 @@ def reads(
         number += 1
         if not started and isinstance(cwd, str):
             # The start folder, and the project above it where the session started in a subfolder.
-            roots.extend({normalized(cwd), normalized(checkout_of(cwd, instructions))})
+            own = dict.fromkeys((cwd, checkout_of(cwd, instructions)))
+            roots.extend({normalized(folder) for folder in own})
+            if counted is not None:
+                counted.extend(own)
             started = True
+
+        def leave_out() -> None:
+            if outside is not None:
+                outside.append(number)
+            if worked is not None and isinstance(cwd, str) and not inside(cwd, roots) and cwd not in worked:
+                worked.append(cwd)
+
         seen: set[str] = set()
         calls[call_id] = (number, tool, seen)
         path = given.get(READ_TOOLS.get(tool, ""))
@@ -650,8 +664,8 @@ def reads(
                 if normalized(path) in saved:
                     continue  # The rest of a cut result: what it shows counts.
                 seen.update(instructions)  # Another checkout's files can look the same.
-                if outside is not None and matches(path, instructions):
-                    outside.append(number)
+                if matches(path, instructions):
+                    leave_out()
                 continue
             partial = "offset" in given or "limit" in given
             for name in named(path, instructions, roots):
@@ -672,9 +686,19 @@ def reads(
                         gathered.pop(name, None)
                     (part if partial else whole).setdefault(call_id, {})[name] = len(found)
                     found.append((number, tool, name, partial, "command"))
-            if left_out and outside is not None:
-                outside.append(number)
+            if left_out:
+                leave_out()
     yield from found
+
+
+def left_out_line(outside: list[int], counted: list[str], worked: list[str]) -> str:
+    """What to say about reads outside the session's folders, so that a short list is not taken for the whole."""
+    advice = ("the session later worked in another folder; if it is the project's, add "
+              + " ".join(f"--root {folder}" for folder in worked)
+              if (worked := [folder for folder in worked if folder not in counted])
+              else "if they are the project's, such as a worktree, give the folder with --root")
+    return (f"# left out: {len(outside)} calls that read files of these names outside the session's folders "
+            f"({', '.join(map(str, outside))}); counted: {', '.join(counted) or 'none'}; {advice}")
 
 
 def instruction_files(given: list[str]) -> list[str]:
@@ -824,6 +848,21 @@ def self_test() -> int:
         print(f"self-test failed: left-out reads beside others: {mixed}", file=sys.stderr)
         return 1
     TEMP = None
+    # The warning names the folders that counted and those the calls worked in, or a session that moved into its
+    # checkout after its first call reads as if it had opened almost nothing.
+    moved = [json.dumps({**json.loads(call("Read", file_path=f"{folder}/AGENTS.md")), "cwd": folder})
+             for folder in ("/tmp/scratch", "/work/app", "/work/app")]
+    counted: list[str] = []
+    worked: list[str] = []
+    for _ in reads(moved, instructions, texts, outside=(moved_out := []), counted=counted, worked=worked):
+        pass
+    warning = left_out_line(moved_out, counted, worked)
+    if moved_out != [2, 3] or "counted: /tmp/scratch;" not in warning or "--root /work/app" not in warning:
+        print(f"self-test failed: folders in the warning on left-out reads: {moved_out}, {warning}", file=sys.stderr)
+        return 1
+    if "--root" not in left_out_line([4], ["/work/app"], ["/work/app"]):
+        print("self-test failed: the warning on left-out reads without a later folder", file=sys.stderr)
+        return 1
     if (got_without, left_out, given_roots) != ([7], [1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15], [4, 5, 10, 13, 14]):
         print(f"self-test failed: reads left out as outside the roots: {got_without}, {left_out}, {given_roots}",
               file=sys.stderr)
@@ -1320,13 +1359,15 @@ def main() -> int:
                 unknown = True
                 continue
         outside: list[int] = []
+        counted: list[str] = list(roots)
+        worked: list[str] = []
         with transcript.open(encoding="utf-8") as lines:
             for number, tool, name, partial, how in reads(lines, instructions, texts, roots, harness=harness,
-                                                          history=history, outside=outside):
+                                                          history=history, outside=outside,
+                                                          counted=counted, worked=worked):
                 print(f"{number}\t{tool}\t{name}" + ("\tpart" if partial else "") + ("" if how == "command" else f"\t{how}"))
         if outside:
-            print(f"# left out: {len(outside)} calls that read files of these names outside the session's folders "
-                  f"({', '.join(map(str, outside))}); if they are the project's, such as a worktree, give the folder with --root")
+            print(left_out_line(outside, counted, worked))
     return 2 if unknown else 0
 
 

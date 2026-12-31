@@ -1,6 +1,12 @@
 # Owner settings and authority
 
-**Date** 2026-12-12 · **Updated** 2026-12-22 · **Status** Accepted
+**Date** 2026-12-12 · **Updated** 2026-12-31 · **Status** Accepted
+
+## A briefed reviewer may correct wording
+
+*Recorded 2026-12-31.*
+
+Since 0.2.7 a reviewer another agent briefed changed nothing. The owner decided on 2026-12-26 that a reviewer may fix wording, and that this goes for all agents (#407). It holds in every project, under either *Reviews* option, for the briefing agent’s own unfinished work, because that agent could make the same correction itself. For work the owner asked to have reviewed, the *Reviews* setting still decides, so an owner’s *report only* keeps the meaning it had when they chose it. A change of meaning is always reported.
 
 ## Fan-out is a project-wide owner setting
 

@@ -115,6 +115,9 @@ line matching no option is left for the agent when its setting changed, and a
 setting new upstream is reported with its default line, not added. A setting
 line the template change also touched is left for the agent.
 
+A row the template adds to the main file for an instruction file that already
+existed at BASE and that MINE has not installed is left for the agent, not added.
+
 Upstream files added, removed or renamed in an updated pillar are reported, not
 installed or removed. A copy is replaced by NEW's bytes when upstream changed it
 and MINE equals BASE apart from line endings, and otherwise left for the agent;
@@ -913,6 +916,22 @@ def instruction_files(repo: Path, rev: str, pillar: str) -> dict[str, str]:
     return {name[len(prefix):]: name for name in names if name.startswith(prefix)}
 
 
+def left_out_rows(base: Doc, new: Doc, mine: Doc, left_out: set[str], report: Report) -> Doc:
+    """NEW without the task rows it adds for a file the project left out, each reported for the agent."""
+    def names(unit: Unit) -> set[str]:
+        return set(re.findall(r"`([^`]+)`", unit.norm)) & left_out if unit.kind == "table" else set()
+    known = {name for unit in base.units for name in names(unit)}
+    drop: set[int] = set()
+    for unit in new.units:
+        missing = names(unit) - known
+        if missing and not any(match_unit(unit, own) is not None for own in mine.units):
+            report.agent.append([f"new task row names {', '.join(sorted(missing))}, which your copy leaves out:"
+                                 " install the file and add the row, or record the row as left out",
+                                 f"new: {unit.norm}"])
+            drop.update(range(unit.start, unit.end))
+    return Doc(new.render([row for k, row in enumerate(zip(new.lines, new.ends)) if k not in drop])) if drop else new
+
+
 def show(repo: Path, rev: str, path: str) -> bytes | None:
     listed = git(repo, "ls-tree", "--name-only", rev, "--", path).strip()
     return git_bytes(repo, "show", f"{rev}:{path}") if listed else None
@@ -1013,7 +1032,7 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
             return path.as_posix()
 
     def merge_into(report: Report, path: Path, rel: str, old: str, base: bytes, new: bytes,
-                   settings: tuple[str, str] | None = None) -> None:
+                   settings: tuple[str, str] | None = None, left_out: set[str] = frozenset()) -> None:
         mine_data = path.read_bytes()
         try:
             mine, edits, touched = Doc(mine_data), [], set()
@@ -1021,6 +1040,7 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
         except UnicodeDecodeError as error:
             raise UpdateError(f"{display(path)} or its upstream source is not UTF-8 text ({error.reason}); "
                               "convert it or update it by hand") from error
+        new_doc = left_out_rows(base_doc, new_doc, mine, left_out, report)
         template_changed = [u.norm for u in base_doc.units] != [u.norm for u in new_doc.units]
         settings_changed = settings is not None and normalize(settings[0]) != normalize(settings[1])
         if template_changed:
@@ -1061,7 +1081,10 @@ def update(args: argparse.Namespace, root: Path, write: bool) -> int:
         elif not main_path.exists():
             report.agent.append([f"conflict: the main file {display(main_path)} does not exist"])
         else:
-            merge_into(report, main_path, main_path.name, old, base_template, new_template, settings)
+            there = {rel for name in git(repo, "ls-tree", "--name-only", old, "modules/").splitlines()
+                     for rel in instruction_files(repo, old, name.split("/")[1])}
+            merge_into(report, main_path, main_path.name, old, base_template, new_template, settings,
+                       {rel for rel in there if not (installed / rel).exists()})
         reports.append(report)
 
     owners: dict[str, list[str]] = {}
@@ -1680,6 +1703,14 @@ def self_test() -> int:
                 "- Pace: slow (inferred 2026-01-01). [X-PACE]\n")))
 
 
+        # `g.md` was there at the last update and left out; `h.md` is new, and `f.md` is installed.
+        routed = {f"modules/p/instructions/{name}.md": f"# {name}\n" for name in "fg"}
+        routes = "# `<Project>`\n\n| Task | File |\n| --- | --- |\n| Using f | `f.md` |\n"
+        rerouted = routes + "| Using g | `g.md` |\n| Using f late | `f.md` |\n| Using h | `h.md` |\n"
+        routing = {TEMPLATE: routes, **routed}, {TEMPLATE: rerouted, "modules/p/instructions/h.md": "# h\n", **routed}
+        for name, there in (("row-left-out", {}), ("row-installed", {"docs/eng/g.md": "# g\n"})):
+            scenario(name, *routing, {"docs/eng/f.md": "# f\n", "AGENTS.md": routes.replace("`<Project>`", "Demo"), **there})
+
         # A manifest may have come with a cloned project, so no path in it may lead out of the project. Each of
         # these leads to files the update would change; `linked` cases do it through a link inside the project.
         outward = {TEMPLATE: "# `<Project>`\n\nA primary rule.\n", "modules/p/instructions/f.md": "# X\n\nOld.\n",
@@ -1769,6 +1800,8 @@ def self_test() -> int:
                     and all(read(out / rel) == text for rel, text in out_files.items()))
 
         inside_rc, _, inside_proj, _ = cases["inside-absolute"].result()
+        _, left_out_said, left_out, _ = cases["row-left-out"].result()
+        left_out, there_all = read(left_out / "AGENTS.md"), read(cases["row-installed"].result()[2] / "AGENTS.md")
         moved_rc, moved_out, moved, _ = cases["moved"].result()
         sections_rc, _, sections, _ = cases["sections"].result()
         tail_rc, tail_out, tail, _ = cases["tail"].result()
@@ -1893,6 +1926,10 @@ def self_test() -> int:
                                      and "default: Tempo: steady (<chosen <date> / inferred>). [X-TEMPO]" in apply_out
                                      and "Tempo" not in got_main),
             "template change in main file": got_main == expected_main,
+            "row for a file left out is reported, not added": (
+                left_out == rerouted.replace("`<Project>`", "Demo").replace("| Using g | `g.md` |\n", "")
+                and "names g.md, which your copy leaves out" in left_out_said),
+            "row for an installed file added": there_all == rerouted.replace("`<Project>`", "Demo"),
             "copy updated": ((project / "docs/adoption/helper.py").read_bytes() == b"print('v2')\n"
                              and "written with upstream's line endings" in apply_out),
             "edited copy is a conflict": (read(project / "docs/adoption/edited.py") == "print('mine')\n"

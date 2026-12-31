@@ -10,6 +10,20 @@ The `Scope` column classifies each identifier:
 
 ## Normative deltas by instruction file
 
+### 0.3.0
+
+Many lines of the installed files are reworded without a change of meaning, so let [`update_installed.py`](../modules/invariant/tools/update_installed.py) carry them over. What changes, and what is left for you:
+
+- **Main file, *Always*** [INVARIANT-LOADING, INVARIANT-RELOAD, new IDs for a paragraph that had none]: the opening paragraph is now two, and both belong to the [baseline](../specification.md#baseline-and-essential-questions). A project's own wording or hook for reloading after a compaction stays beside them.
+- **New file at the *regular* feedback level,** [`reference/in-use-review.md`](../modules/invariant/instructions/reference/in-use-review.md) [INVARIANT-IN-USE, split from INVARIANT-FEEDBACK]: move the filled-in checkpoints, transcript folder, command and merge count of the *In-use evaluation* section of `rule-feedback.md` there, then remove that section. Its row in the main file and the in-use paragraph of the Praxevant section name the new file. Below the regular level, install neither the file nor the row.
+- [`reference/delegating.md`](../modules/concord/instructions/reference/delegating.md) [CONCORD-DELEGATE]: the lines for every brief changed; copy them again into any brief template the project keeps. Check once whether the project's tool resumes a delegate that ended its turn.
+- [`closing-work.md`](../modules/concord/instructions/closing-work.md) and [`audits.md`](../modules/compass/instructions/audits.md) [CONCORD-REVIEW-FIX]: a briefed reviewer may correct wording. Retire a recorded deviation or open question that only asked for this. One that lets such a reviewer fix more stays.
+- [`version-control.md`](../modules/concord/instructions/version-control.md) [CONCORD-CHANGES, CONCORD-MERGE, CONCORD-SWEEP]: the rows on a merged branch and on sweeping are now sections, *After a merge* and *Sweeping*; carry the filled-in branch check over. New: using a branch name again, and running the full check once reviews are settled.
+- [`planning.md`](../modules/compass/instructions/planning.md) and [`documentation.md`](../modules/folio/instructions/documentation.md) [COMPASS-IDENTITY, FOLIO-TOPICAL]: new stages get an ID named for what they are. Rename nothing that exists.
+- [`reference/checking-claims.md`](../modules/anvil/instructions/reference/checking-claims.md) and [`reference/proving-tests.md`](../modules/anvil/instructions/reference/proving-tests.md) [ANVIL-EVIDENCE-CONTENT, ANVIL-CONFIRM-RECHALLENGE]: claimed ranges and control runs.
+- **Owner settings:** no option and no compiled line changes.
+- **Copied script:** replace a copy of [`list_instruction_reads.py`](../modules/invariant/tools/list_instruction_reads.py).
+
 ### 0.2.7
 
 Most installed files gain a line or two that their specification already had, so let [`update_installed.py`](../modules/invariant/tools/update_installed.py) from this release carry them over. What changes, and what is left for you to fill in or decide:
@@ -425,6 +439,9 @@ Behavioral and structural changes from `0.1.0` to `0.2.0` (`b5dc30e`) and `0.2.1
 | `SIA-BOUNDARY` | `INVARIANT-BOUNDARY` | instruction |
 | `SIA-FRICTION` | `INVARIANT-FRICTION` | instruction |
 | `SIA-FEEDBACK` | `INVARIANT-FEEDBACK` | instruction |
+| — *(new)* | `INVARIANT-IN-USE` | instruction |
+| — *(new)* | `INVARIANT-LOADING` | instruction |
+| — *(new)* | `INVARIANT-RELOAD` | instruction |
 | `SIA-DECLARE` | `INVARIANT-DECLARE` | spec-only |
 | `SIA-INS-EXTRACT` | `INVARIANT-INS-EXTRACT` | instruction |
 | `SIA-INS-PLACE` | `INVARIANT-INS-PLACE` | instruction |

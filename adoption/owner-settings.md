@@ -139,7 +139,7 @@ Under every option, keep secrets and personal data out of items, and where the s
 
 *In plain words:* When you ask an agent to review or audit something, whether it only tells you what it finds, or may also fix the small, clear problems.
 
-An agent checking its own unfinished work, the closing audit of its own stage included, is not reviewing and fixes what it finds. A reviewer another agent briefed changes nothing under either option and reports to that agent.
+An agent checking its own unfinished work, the closing audit of its own stage included, is not reviewing and fixes what it finds. A reviewer that agent briefs on it may correct wording that changes no meaning, listed for that agent, under either option, and reports the rest to it.
 
 | Option | When to choose | Compiled line for `AGENTS.md` |
 | --- | --- | --- |

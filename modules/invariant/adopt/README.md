@@ -14,7 +14,7 @@ The feedback question is one of the adoption’s few [questions for the owner](.
 
 ## Light adoption
 
-Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Install [Writing rules and agent instructions](../instructions/reference/writing-instructions.md) and [Feedback on rules](../instructions/reference/rule-feedback.md), and fill in their placeholders.
+Only when the owner asks for it, as [Light adoption](../../../adoption/README.md#light-adoption) in Praxevant’s adoption procedure describes. Install [Writing rules and agent instructions](../instructions/reference/writing-instructions.md) and [Feedback on rules](../instructions/reference/rule-feedback.md), at the regular feedback level also [In-use review](../instructions/reference/in-use-review.md), and fill in their placeholders.
 
 ## Decision table
 
@@ -22,6 +22,7 @@ Only when the owner asks for it, as [Light adoption](../../../adoption/README.md
 | --- | --- | --- | --- |
 | [Writing rules and agent instructions](../instructions/reference/writing-instructions.md) | Always | — | How to write and change rules and instructions so nothing is lost. |
 | [Feedback on rules](../instructions/reference/rule-feedback.md) | Always when Invariant is adopted. Also, without Invariant, whenever the owner chose a feedback level under the [feedback guide](../feedback.md). | Record the owner’s answer, “none”, in the main file. | Where to record rules that were unclear, contradictory or useful, and how much of it goes to Praxevant. |
+| [In-use review](../instructions/reference/in-use-review.md) | Whenever the owner chose the regular feedback level, with or without Invariant. | Leave it out with its row in the main file and the in-use paragraph of its Praxevant section, and in *Feedback on rules* remove the words about reviews. Record `INVARIANT-IN-USE` as not applicable at the chosen level. | How a sample of finished work is reviewed at checkpoints. |
 
 ## Steps
 

@@ -4,7 +4,7 @@ Status: normative.
 
 ## Evidence quality
 
-**ANVIL-EVIDENCE-CONTENT — Evidence content.** Verification claims MUST identify the expectation, mechanism, observed outcome and relevant artifact or state. Evidence SHOULD include a reproducible reference such as a command, test identifier, source, input, or report. Do not retain secrets or sensitive data merely to improve auditability.
+**ANVIL-EVIDENCE-CONTENT — Evidence content.** Verification claims MUST identify the expectation, mechanism, observed outcome and relevant artifact or state. A claim over a range, such as a measured duration or limit, MUST rest on cases that vary each input, alone and together, and on states between those measured, or be narrowed to the cases measured. Evidence SHOULD include a reproducible reference such as a command, test identifier, source, input, or report. Do not retain secrets or sensitive data merely to improve auditability.
 
 The following descriptive evidence classes are not a universal correctness ranking:
 
